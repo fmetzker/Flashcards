@@ -295,8 +295,8 @@
       "cargo": "Guarda Civil Municipal",
       "orgao": "Angra dos Reis — Secretaria de Segurança Pública",
       "banca": "IDIB",
-      "edital": "Edital nº 01/2026, de 18/11/2026. Prova objetiva de 60 questões com 5 alternativas: Conhecimentos Gerais (Português 10, Raciocínio Lógico-Matemático 5, Noções de Direito Administrativo e Constitucional 20 e Informática 5, 1 ponto cada) e Conhecimentos Específicos (20 questões, 2 pontos cada), 80 pontos no total (item 14.1). A redação é aplicada no mesmo turno, e as 5 horas de duração valem para as duas provas (item 16.1). Data prevista no Anexo V, que o próprio edital diz poder mudar. Inspeção de saúde, TAF, avaliação psicológica, investigação social e curso de formação ficam fora do app. Programa: Anexo II.",
-      "data": "2027-01-24",
+      "edital": "Edital nº 01/2026, de 18/11/2026. Prova objetiva de 60 questões com 5 alternativas: Conhecimentos Gerais (Português 10, Raciocínio Lógico-Matemático 5, Noções de Direito Administrativo e Constitucional 20 e Informática 5, 1 ponto cada) e Conhecimentos Específicos (20 questões, 2 pontos cada), 80 pontos no total (item 14.1). A redação é aplicada no mesmo turno, e as 5 horas de duração valem para as duas provas (item 16.1). Data prevista no Anexo V, com a redação da Retificação nº 01, de 01/12/2026, que passou a prova para 31/01/2027 e que o próprio edital diz poder mudar. Inspeção de saúde, TAF, avaliação psicológica, investigação social e curso de formação ficam fora do app. Programa: Anexo II.",
+      "data": "2027-01-31",
       "inicio": "2026-11-18",
       "duracaoMin": 300,
       "blocos": [
