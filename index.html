@@ -412,6 +412,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     </div>
   </div>
 
+  <!-- resumos que venceram para reler hoje (resumosParaReler, motor.js) -->
+  <div id="releitura-area"></div>
+
   <div id="alerta-area"></div>
 
   <div class="menu">
@@ -465,7 +468,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 <div class="tela" id="tela-resumo">
   <div class="cabQ">
     <button class="fechar" aria-label="Fechar o resumo" onclick="fecharResumo()">✕</button>
-    <span class="chips"><span class="tag azul">Estudo</span><span class="tag suave" id="res-materia"></span></span>
+    <span class="chips"><span class="tag azul" id="res-chip">Estudo</span><span class="tag suave" id="res-materia"></span></span>
   </div>
   <h1 id="res-titulo">–</h1>
   <div class="sub" id="res-sub"></div>
@@ -552,9 +555,15 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="aviso">Marque tudo que você estuda. O banco de questões passa a trazer as matérias de todos eles; a meta e o simulado usam o que estiver em foco na tela inicial. Matéria avulsa não tem prova atrás — entra na meta do dia com o peso da matéria mais leve da sua prova (nunca passa na frente do que cai nela), mas não entra no simulado.</div>
   <div id="concursos-corpo" style="margin-top:10px"></div>
 
-  <div style="margin-top:24px" class="rotulo">Conta</div>
+  <div style="margin-top:24px" class="rotulo">Conta e sincronização</div>
   <div id="conta-corpo"></div>
 
+  <!-- Backup manual (arquivo ou texto para colar num e-mail): só na versão
+       de arquivo único (offline.html), que não tem conta. Na versão
+       publicada a sincronização da conta é o caminho único e automático —
+       duas formas de guardar o mesmo progresso confundiam, e restaurar um
+       texto antigo por cima do estado sincronizado desfazia respostas. -->
+  <div id="backup-bloco" style="display:none">
   <div style="margin-top:24px" class="rotulo">Backup</div>
   <div class="aviso" id="backup-info">–</div>
   <div style="display:flex;gap:9px;margin-top:10px">
@@ -566,6 +575,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <button class="pequeno fantasma" onclick="colarProgresso()">Restaurar de texto</button>
   </div>
   <input type="file" id="arq" accept="application/json" style="display:none" onchange="importar(this)">
+  </div>
   <div id="ajustes-msg" class="aviso"></div>
 
   <div style="margin-top:24px" class="rotulo">Uso offline</div>
@@ -1517,7 +1527,11 @@ const padrao = {
   /* {"matéria|tópico|subtópico": dia} — resumos de estudo já lidos. O resumo
      aparece antes do primeiro cartão novo do trecho só enquanto não está
      aqui (resumoPendente, motor.js). */
-  resumosLidos: {}};
+  resumosLidos: {},
+  /* agenda de releitura dos resumos — ver prepararReleituras() (motor.js).
+     null de propósito, não {}: é o sinal de "ainda não montada", e um {}
+     aqui seria o MESMO objeto para todo E criado a partir de `padrao` */
+  resumosRevisao: null};
 let E = Object.assign({}, padrao, ler()||{});
 
 /* =======================================================================
@@ -2096,7 +2110,23 @@ function pintarStatusSync(){
   const pendentes = FILA.length + FILA_SIM.length;
   el.textContent = (pendentes ? pendentes+" resposta(s) aguardando envio · " : "Sincronizado · ")+ultima;
 }
+/* GATILHOS da sincronização automática — o único caminho; não existe mais
+   botão. Além do boot e de cada resposta (registrar()):
+   - a internet voltou;
+   - o app voltou para a frente (no iPhone, trocar de app e voltar não
+     recarrega a página, e sem isto o que outro aparelho mandou só chegava
+     na próxima resposta);
+   - enquanto houver resposta esperando envio, uma nova tentativa a cada
+     minuto com o app aberto — a bordo a internet vai e volta sem disparar
+     "online" de forma confiável. Sem pendência, o timer não faz nada. */
 window.addEventListener("online", ()=>sincronizar());
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") sincronizar(); });
+const TENTAR_DE_NOVO_MS = 60000;
+setInterval(()=>{
+  if(document.visibilityState === "hidden") return;
+  if(FILA.length + FILA_SIM.length === 0) return;
+  sincronizar();
+}, TENTAR_DE_NOVO_MS);
 
 /* Migração única para ids estáveis.
    Até a Fase 0 o progresso era indexado pela posição da questão no array:
@@ -2266,7 +2296,18 @@ function rodape(nome){
   } else if(nome==="estudo"){
     box.classList.remove("ativa");
   } else if(nome==="resumo"){
-    if(RES_CTX) b(RES_CTX.rotulo, lerResumoESeguir, "verde");
+    if(RES_CTX && RES_CTX.releitura){
+      const k = RES_CTX.k;
+      [[false, "Tinha esquecido", "fantasma"], [true, "Lembrava bem", "verde"]].forEach(([lembrava, txt, cls])=>{
+        const x = document.createElement("button"); x.className = cls;
+        x.innerHTML = '<span></span><small class="previsao"></small>';
+        x.children[0].textContent = txt;
+        x.children[1].textContent = textoReleitura(k, lembrava);
+        x.onclick = ()=>responderReleitura(lembrava);
+        alvo.appendChild(x);
+      });
+    }
+    else if(RES_CTX) b(RES_CTX.rotulo, lerResumoESeguir, "verde");
   } else if(nome==="rodada"){
     if(S && S.rodada && !S.rodada.acabou){
       b("Parar", sairDoEstudo, "fantasma");
@@ -2439,6 +2480,7 @@ function pintarInicio(){
   // cobre o caso comum de trocar de aparelho — o backup manual continua
   // disponível em Ajustes como rede de segurança extra, sem cobrar toda
   // semana. Ver "Bloco A" do plano de melhorias.)
+  pintarReleitura();
   const box = document.getElementById("alerta-area"); box.innerHTML="";
 
   if(BANCO_FOCO_PRONTO){
@@ -2475,6 +2517,26 @@ function pintarInicio(){
       }
     }
   }
+}
+
+/* Card "Resumos para reler" da tela inicial: só aparece com algo vencido */
+function pintarReleitura(){
+  const area = document.getElementById("releitura-area"); if(!area) return;
+  area.innerHTML = "";
+  const n = resumosParaReler().length;
+  if(!n) return;
+  const card = document.createElement("div"); card.className = "card";
+  const linha = document.createElement("div"); linha.className = "linha"; linha.style.alignItems = "center";
+  const esq = document.createElement("div");
+  const rot = document.createElement("div"); rot.className = "rotulo"; rot.textContent = "Resumos para reler";
+  const sub = document.createElement("div");
+  sub.style.cssText = "font-size:13px;color:var(--tinta2);margin-top:2px";
+  sub.textContent = n === 1 ? "1 resumo hoje" : n+" resumos hoje";
+  esq.appendChild(rot); esq.appendChild(sub);
+  const bt = document.createElement("button"); bt.className = "pequeno"; bt.textContent = "Reler";
+  bt.onclick = iniciarReleitura;
+  linha.appendChild(esq); linha.appendChild(bt);
+  card.appendChild(linha); area.appendChild(card);
 }
 
 /* Gráfico de barras (últimos 7 dias, de E.dias) e donut de proporção
@@ -2956,9 +3018,10 @@ function pintarTextoResumo(caixa, linhas){
 /* `rotulo` é o botão de baixo; `depois` roda quando a pessoa lê (ou pula pelo
    ✕): no estudo, segue para o cartão; nas Matérias, volta para a lista. Ler
    pela tela Matérias também conta como lido. */
-function mostrarResumo(k, rotulo, depois){
+function mostrarResumo(k, rotulo, depois, releitura){
   const r = RESUMOS[k]; if(!r){ depois(); return; }
-  RES_CTX = {k, rotulo, depois};
+  RES_CTX = {k, rotulo, depois, releitura: !!releitura};
+  document.getElementById("res-chip").textContent = releitura ? "Releitura" : "Estudo";
   document.getElementById("res-materia").textContent = (MATERIAS[r.m] && MATERIAS[r.m].nome) || r.m;
   document.getElementById("res-titulo").textContent = r.s || r.t;
   document.getElementById("res-sub").textContent = r.s ? r.t : "";
@@ -2975,11 +3038,44 @@ function lerResumoESeguir(){
   if(!RES_CTX) return;
   const {k, depois} = RES_CTX;
   E.resumosLidos = E.resumosLidos || {};
-  if(!E.resumosLidos[k]){ E.resumosLidos[k] = hoje(); salvar(); }
+  if(!E.resumosLidos[k]) E.resumosLidos[k] = hoje();
+  agendarPrimeiraLeitura(k);   // entra na agenda de releitura (só na 1ª vez)
+  salvar();
   RES_CTX = null;
   depois();
 }
-function fecharResumo(){ lerResumoESeguir(); }
+/* ✕ na releitura sai sem marcar nada: o resumo continua vencido */
+function fecharResumo(){
+  if(RES_CTX && RES_CTX.releitura){ RES_CTX = null; REL = null; ir("inicio"); return; }
+  lerResumoESeguir();
+}
+
+/* RELEITURA: os resumos vencidos hoje, um depois do outro. Cada um termina
+   com "Tinha esquecido" ou "Lembrava bem", que decidem quando ele volta
+   (registrarReleitura, motor.js). Separada da sessão de questões: não usa
+   S, não conta para a meta. */
+let REL = null;
+function iniciarReleitura(){
+  const lista = resumosParaReler();
+  if(!lista.length){ pintarInicio(); return; }
+  REL = {lista, pos:0};
+  mostrarResumo(lista[0], null, ()=>{}, true);
+}
+function responderReleitura(lembrava){
+  if(!RES_CTX || !REL) return;
+  registrarReleitura(RES_CTX.k, lembrava);
+  salvar();
+  REL.pos++;
+  RES_CTX = null;
+  if(REL.pos < REL.lista.length){ mostrarResumo(REL.lista[REL.pos], null, ()=>{}, true); return; }
+  REL = null;
+  mostrarToast("Releitura do dia concluída.");
+  ir("inicio");
+}
+function textoReleitura(k, lembrava){
+  const p = previsaoReleitura(k, lembrava);
+  return p.dias <= 1 ? "volta amanhã" : "volta em "+p.dias+" dias";
+}
 
 function mostrarQuestao(){
   window.scrollTo(0,0);   // cartão novo sempre começa do topo, mesmo se o anterior foi respondido rolado pra baixo
@@ -4026,11 +4122,14 @@ function pintarConta(){
     return;
   }
   if(SESSAO){
+    /* sem botão de sincronizar: é automático (ver os gatilhos junto de
+       sincronizar()); a linha de status diz como está */
     c.innerHTML =
       '<div class="aviso">Conectado como <strong></strong></div>'+
       '<div class="aviso" id="conta-status">–</div>'+
+      '<div class="aviso">Seu progresso vai para a conta sozinho: ao abrir o app, a cada resposta, '+
+        'ao voltar para o app e quando a internet volta. Sem internet, as respostas esperam no aparelho.</div>'+
       '<div style="display:flex;gap:9px;margin-top:9px">'+
-        '<button class="pequeno fantasma" id="conta-sincronizar">Sincronizar agora</button>'+
         '<button class="pequeno fantasma" id="conta-sair">Sair</button>'+
       '</div>';
     c.querySelector("strong").textContent = SESSAO.email || "–";
@@ -4039,7 +4138,6 @@ function pintarConta(){
     // precisa cair na mesma tela de login que o boot mostra sem sessão —
     // reusar o boot evita duplicar essa lógica aqui.
     document.getElementById("conta-sair").onclick = async ()=>{ await sair(); location.reload(); };
-    document.getElementById("conta-sincronizar").onclick = ()=>sincronizar();
     return;
   }
 
@@ -4941,6 +5039,7 @@ function pintarAjustes(){
     ? "O progresso está sendo salvo neste aparelho."
     : "Este ambiente não permite salvar dados: o progresso vale só enquanto a aba estiver aberta. Publicado num endereço https, salva normalmente.";
 
+  document.getElementById("backup-bloco").style.display = window.DADOS ? "" : "none";
   document.getElementById("backup-info").textContent = E.ultimoBackup
     ? "Último backup em "+E.ultimoBackup.split("-").reverse().join("/")+". A conta já sincroniza sozinha — isto aqui é só uma cópia extra, sem hora certa pra fazer."
     : "A conta já sincroniza o progresso sozinha. Isto aqui é uma cópia extra, útil se o servidor ficar fora do ar ou algo der errado — não é obrigatório.";

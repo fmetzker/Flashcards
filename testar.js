@@ -64,7 +64,9 @@ const FUNCOES = [
   'feitasHoje', 'montarLoteSessao', 'agendarRepeticao', 'resumoDoBanco',
   'materiasInscritas', 'provaMaisProxima', 'blocoDe', 'embaralhaOrdem',
   'revisoesPorDia', 'resumoPendencias', 'aplicarFoco', 'carregarConfig', 'carregarBancoParcial',
-  'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo', 'nomeNaTela',
+  'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
+  'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',
+  'registrarReleitura', 'resumosParaReler', 'nomeNaTela',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',
   'sincronizarMateriasAtivas', 'zerar', 'zerarMateria', 'checarMetasBatidas',
@@ -171,7 +173,10 @@ function carregarApp(opcoes = {}) {
        precisa. Se for, é sinal de que o app passou a buscar algo novo — e
        aí o teste tem que saber, não engolir em silêncio. */
     fetch: () => Promise.reject(new Error('fetch inesperado no teste')),
-    setTimeout, clearTimeout, setInterval, clearInterval,
+    setTimeout, clearTimeout, clearInterval,
+    /* o app repete a sincronização a cada minuto; unref() deixa o node
+       terminar no fim dos testes em vez de esperar esse relógio */
+    setInterval: (...a) => { const h = setInterval(...a); if (h && h.unref) h.unref(); return h; },
     /* fetchComPrazo() usa AbortController; sem ele no sandbox a chamada
        estoura antes de chegar na rede e o teste passa por engano */
     AbortController, TypeError, Error,

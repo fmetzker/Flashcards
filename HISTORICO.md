@@ -17,6 +17,23 @@ que o código já diz não vem: some.
 
 ---
 
+## Cinco melhorias de dezembro/2026 (v337)
+
+- **Questões que você sempre erra:** cartão com 4+ erros e 40%+ de erro ganha o
+  selo "Você costuma errar" e entra numa lista nas Estatísticas, com sessão
+  própria (modo "teimosas"), separada do Leitner.
+- **Bônus de revisão atrasada:** acertar um cartão vencido há dias conta metade
+  do atraso como intervalo aguentado (estilo Anki), podendo pular caixas.
+- **Armazenamento:** o app pede armazenamento permanente ao Safari e mostra um
+  aviso fixo enquanto uma resposta não grava; antes era um toast que sumia.
+- **Uma sincronização só:** saiu o botão "Sincronizar agora"; o app sincroniza ao
+  abrir, a cada resposta, ao voltar para a tela, ao voltar a internet e a cada
+  minuto enquanto houver resposta pendente. O backup por arquivo/texto (para
+  e-mail) ficou só no offline.html, que não tem conta.
+- **Resumo para reler:** o resumo lido vira cartão de releitura em 1, 3, 7… dias
+  ("Lembrava bem" sobe de caixa; "Tinha esquecido" volta para 1 dia). Resumos
+  já lidos entram 3 por dia. A agenda fica só no aparelho (não vai para a conta).
+
 ## Recorte do edital na fila (novembro/2026)
 
 Apareceu ao cadastrar o GCM de Angra dos Reis, cujo Raciocínio Lógico recorta a

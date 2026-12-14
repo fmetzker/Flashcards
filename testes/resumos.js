@@ -38,4 +38,58 @@ module.exports = function (APP, t) {
       APP.E.resumosLidos = lidosAntes;
     }
   });
+
+  t.grupo('resumos — releitura em intervalos crescentes');
+
+  /* resumos fabricados, com chaves que não existem em matéria nenhuma */
+  function comResumos(chaves, fn) {
+    const antes = { lidos: APP.E.resumosLidos, agenda: APP.E.resumosRevisao };
+    chaves.forEach(k => { APP.RESUMOS[k] = { m: 'teste', t: k, texto: ['x'], fontes: ['y'] }; });
+    try { fn(); }
+    finally {
+      chaves.forEach(k => { delete APP.RESUMOS[k]; });
+      APP.E.resumosLidos = antes.lidos; APP.E.resumosRevisao = antes.agenda;
+    }
+  }
+
+  t.teste('lido pela primeira vez, volta amanhã', () => comResumos(['teste|A'], () => {
+    APP.E.resumosLidos = {}; APP.E.resumosRevisao = {};
+    APP.agendarPrimeiraLeitura('teste|A');
+    t.igual(APP.E.resumosRevisao['teste|A'], { caixa: 2, prox: APP.somarDias(APP.hoje(), 1) });
+    t.igual(APP.resumosParaReler(), [], 'ainda não venceu hoje');
+    APP.agendarPrimeiraLeitura('teste|A');
+    t.igual(APP.E.resumosRevisao['teste|A'].caixa, 2, 'ler de novo pela tela Matérias não mexe na agenda');
+  }));
+
+  t.teste('lembrava bem sobe (1, 3, 7, 14 dias...); tinha esquecido volta para amanhã', () => comResumos(['teste|A'], () => {
+    APP.E.resumosLidos = {};
+    APP.E.resumosRevisao = { 'teste|A': { caixa: 2, prox: APP.hoje() } };
+    t.igual(APP.resumosParaReler(), ['teste|A']);
+    t.igual(APP.previsaoReleitura('teste|A', true).dias, 3);
+    APP.registrarReleitura('teste|A', true);
+    t.igual(APP.E.resumosRevisao['teste|A'], { caixa: 3, prox: APP.somarDias(APP.hoje(), 3) });
+    APP.registrarReleitura('teste|A', true);
+    t.igual(APP.E.resumosRevisao['teste|A'].prox, APP.somarDias(APP.hoje(), 7));
+    t.igual(APP.previsaoReleitura('teste|A', false).dias, 1);
+    APP.registrarReleitura('teste|A', false);
+    t.igual(APP.E.resumosRevisao['teste|A'], { caixa: 2, prox: APP.somarDias(APP.hoje(), 1) });
+    APP.E.resumosRevisao['teste|A'] = { caixa: APP.CAIXA_MAX, prox: APP.hoje() };
+    APP.registrarReleitura('teste|A', true);
+    t.igual(APP.E.resumosRevisao['teste|A'].caixa, APP.CAIXA_MAX, 'não passa da caixa mais alta');
+  }));
+
+  t.teste('quem já tinha lido resumos ganha agenda espalhada, 3 por dia', () =>
+    comResumos(['teste|A', 'teste|B', 'teste|C', 'teste|D', 'teste|E'], () => {
+      APP.E.resumosLidos = { 'teste|E': '2026-01-05', 'teste|A': '2026-01-01', 'teste|B': '2026-01-02',
+        'teste|C': '2026-01-03', 'teste|D': '2026-01-04' };
+      APP.E.resumosRevisao = null;
+      t.igual(APP.resumosParaReler(), ['teste|A', 'teste|B', 'teste|C'], 'hoje: os 3 lidos há mais tempo');
+      t.igual(APP.E.resumosRevisao['teste|D'].prox, APP.somarDias(APP.hoje(), 1));
+      t.igual(APP.E.resumosRevisao['teste|E'].prox, APP.somarDias(APP.hoje(), 1));
+    }));
+
+  t.teste('resumo de matéria não carregada não entra na releitura', () => comResumos([], () => {
+    APP.E.resumosRevisao = { 'naoexiste|X': { caixa: 2, prox: '2020-01-01' } };
+    t.igual(APP.resumosParaReler(), []);
+  }));
 };

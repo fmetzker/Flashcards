@@ -675,6 +675,61 @@ function resumoPendente(q){
   return null;
 }
 
+/* RELEITURA DOS RESUMOS. Depois de lido, o resumo volta para ser relido
+   em intervalos crescentes — as mesmas caixas do Leitner dos cartões
+   (INTERVALOS), a partir da caixa 2: relê amanhã, depois em 3, 7, 14, 30,
+   60 e 120 dias. "Lembrava bem" sobe uma caixa; "Tinha esquecido" volta
+   para a 2 (amanhã). A releitura não conta para a meta do dia nem para o
+   simulado: é revisão de leitura, separada das questões.
+
+   E.resumosRevisao = {chave: {caixa, prox}}. `null` quer dizer "ainda não
+   montado": na primeira vez, prepararReleituras() cria a agenda dos
+   resumos que já tinham sido lidos antes de a releitura existir,
+   espalhando-os 3 por dia a partir de hoje (os lidos há mais tempo
+   primeiro) — sem isso, todos venceriam juntos no primeiro dia. */
+const RELEITURAS_POR_DIA_NA_MIGRACAO = 3;
+function prepararReleituras(){
+  if(E.resumosRevisao && typeof E.resumosRevisao === "object") return;
+  const lidos = E.resumosLidos || {};
+  const agenda = {};
+  Object.keys(lidos)
+    .sort((a,b)=> (lidos[a] < lidos[b] ? -1 : lidos[a] > lidos[b] ? 1 : cmpId(a,b)))
+    .forEach((k,i)=>{
+      agenda[k] = {caixa:2, prox: somarDias(hoje(), Math.floor(i / RELEITURAS_POR_DIA_NA_MIGRACAO))};
+    });
+  E.resumosRevisao = agenda;
+}
+/* primeira leitura: entra na agenda para reler amanhã */
+function agendarPrimeiraLeitura(k){
+  prepararReleituras();
+  if(!E.resumosRevisao[k]) E.resumosRevisao[k] = {caixa:2, prox: proximaData(2)};
+}
+/* o que a releitura de hoje faria com o resumo: mesma conta para o botão
+   (previsão) e para a gravação, como previsaoRevisao() nos cartões */
+function caixaDaReleitura(k, lembrava){
+  const r = (E.resumosRevisao || {})[k];
+  const atual = r ? r.caixa : 1;
+  return lembrava ? Math.min(CAIXA_MAX, Math.max(2, atual + 1)) : 2;
+}
+function previsaoReleitura(k, lembrava){
+  const caixa = caixaDaReleitura(k, lembrava), data = proximaData(caixa);
+  return {caixa, data, dias: Math.round((diaUTC(data) - diaUTC(hoje()))/86400000)};
+}
+function registrarReleitura(k, lembrava){
+  prepararReleituras();
+  const caixa = caixaDaReleitura(k, lembrava);
+  E.resumosRevisao[k] = {caixa, prox: proximaData(caixa)};
+}
+/* resumos vencidos hoje, só os das matérias carregadas (RESUMOS), os mais
+   atrasados primeiro */
+function resumosParaReler(){
+  prepararReleituras();
+  const h = hoje(), ag = E.resumosRevisao;
+  return Object.keys(ag)
+    .filter(k => RESUMOS[k] && ag[k].prox <= h)
+    .sort((a,b)=> (ag[a].prox < ag[b].prox ? -1 : ag[a].prox > ag[b].prox ? 1 : cmpId(a,b)));
+}
+
 /* E.eventosProprios só cresce, e cada id é uma string de 36 caracteres.
    O comentário original estimava "poucos milhares em anos" — estimativa
    feita quando o banco era menor e a sessão terminava ao fim de um lote
