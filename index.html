@@ -303,6 +303,7 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 /* mesma cor de "Em dia" no donut da tela inicial (arco-verde) — o cartão
    revisão é o que já entrou na repetição espaçada, mesmo sinal */
 .tag.azul{background:var(--azul-luz);color:var(--azul)}
+.tag.teimosa{background:var(--coral-luz);color:var(--coral)}
 .cabQ .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
 
 .crono{font-family:var(--dado);font-size:15px;font-weight:600}
@@ -430,6 +431,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
            matéria/tópico logo abaixo), então aparece ANTES de responder —
            ver mostrarQuestao() -->
       <span class="tag" id="q-origem"></span>
+      <!-- questão que a pessoa sempre erra (ehTeimosa, motor.js): aparece
+           antes de responder, como novo/revisão — não entrega a resposta -->
+      <span class="tag teimosa" id="q-teimosa" style="display:none">Você costuma errar</span>
       <span class="tag suave" id="q-materia">–</span>
       <span class="tag" id="q-tag">–</span>
     </span>
@@ -513,6 +517,12 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <div class="stat"><span>Acurácia geral</span><span class="n" id="n-acuracia">–</span></div>
     <div class="stat"><span>Acurácia hoje</span><span class="n" id="n-acuracia-dia">–</span></div>
     <div class="stat"><span>No caderno de erros</span><span class="n" id="n-erros">0</span></div>
+  </div>
+
+  <div class="card">
+    <div class="rotulo">Questões que você sempre erra</div>
+    <div class="aviso" style="margin-top:0">Errou 4 vezes ou mais, em pelo menos 40% das respostas. Saem daqui sozinhas quando você passa a acertar.</div>
+    <div id="stats-teimosas"></div>
   </div>
 
   <div class="card">
@@ -2931,6 +2941,7 @@ function mostrarQuestao(){
   const revisao = !!E.cartoes[id];
   origem.textContent = revisao ? "Revisão" : "Novo";
   origem.classList.toggle("azul", !revisao);
+  document.getElementById("q-teimosa").style.display = ehTeimosa(id) ? "" : "none";
   /* tópico/subtópico só aparecem DEPOIS de responder (ver responder()) —
      antes disso, o próprio rótulo pode entregar a resposta: em "Classes de
      palavras", por exemplo, o subtópico "Verbo" já diz qual é a classe
@@ -2945,7 +2956,7 @@ function mostrarQuestao(){
      número do cartão; no "Revisar erros", que é fechado, o total é real. */
   document.getElementById("q-contador").textContent =
     S.rodada ? (S.rodada.n+1)+"/"+RODADA
-    : S.modo === "erros" ? (S.pos+1)+"/"+S.lista.length
+    : (S.modo === "erros" || S.modo === "teimosas") ? (S.pos+1)+"/"+S.lista.length
     : String(S.pos+1);
   document.getElementById("q-id").textContent = q.id;
   pintarEnunciado(document.getElementById("q-enunciado"), q);
@@ -2988,7 +2999,7 @@ function textoPrevisao(id, resultado){
        longo do Leitner é 120 dias, então o ano nunca desambigua nada aqui —
        só ocupa um botão que divide a largura da tela com outro */
     : "em "+p.dias+" dias · "+p.data.slice(5).split("-").reverse().join("/");
-  const repete = resultado !== "sabia" && S && S.modo !== "erros";
+  const repete = resultado !== "sabia" && S && S.modo !== "erros" && S.modo !== "teimosas";
   return "volta "+quando+(repete ? " e nesta sessão" : "");
 }
 
@@ -3066,7 +3077,7 @@ function registrar(id, resultado){
   const c = E.cartoes[id] || {caixa:1, acertos:0, erros:0, prox:hoje(), ts:null};
   /* caixaDepois() é a MESMA função que previsaoRevisao() usa para escrever a
      data no botão — não duplicar a regra aqui (motor.js) */
-  c.caixa = caixaDepois(c.caixa, resultado);
+  c.caixa = caixaDepois(c.caixa, resultado, atrasoDe(E.cartoes[id]));
   if(resultado === "sabia") c.acertos++; else c.erros++;
   const agora = new Date().toISOString();
   c.prox = proximaData(c.caixa);
@@ -3122,7 +3133,7 @@ function seguirSessao(){
      pequena e intencionalmente finita, revisar especificamente o que foi
      errado; os outros dois modos (normal, filtro) não fecham mais: só
      reabastecem, e só voltam pro Início quando isso vier vazio de verdade. */
-  if(S.modo === "erros"){ S = null; ir("inicio"); return; }
+  if(S.modo === "erros" || S.modo === "teimosas"){ S = null; ir("inicio"); return; }
 
   const mais = montarLoteSessao(S.modo, S.filtro, new Set(S.lista));
   if(mais.length===0){
@@ -3142,7 +3153,7 @@ function seguirSessao(){
    final: tenta reabastecer antes de oferecer "Mais 10" que não teria nada. */
 function pausarRodada(){
   const r = S.rodada;
-  if(!r.acabou && S.pos >= S.lista.length && S.modo !== "erros"){
+  if(!r.acabou && S.pos >= S.lista.length && S.modo !== "erros" && S.modo !== "teimosas"){
     const mais = montarLoteSessao(S.modo, S.filtro, new Set(S.lista));
     if(mais.length) S.lista = S.lista.concat(mais); else r.acabou = true;
   }
@@ -3740,6 +3751,7 @@ function pintarStats(){
   document.getElementById("n-vistas").textContent = Object.keys(E.cartoes).length;
   document.getElementById("n-acuracia").textContent = tot? Math.round(ac/tot*100)+"%" : "–";
   document.getElementById("n-erros").textContent = erros;
+  pintarTeimosas();
 
   /* acurácia do dia: soma diasCertas/diasTotal de hoje. Dias sem os dois
      campos (de antes desta métrica) somam 0/0 e não entram na conta — ver
@@ -3826,6 +3838,46 @@ function pintarStats(){
   bt.textContent = "Revisar só o caderno de erros";
   bt.onclick = ()=>iniciarSessao("erros");
   c.appendChild(bt);
+}
+
+/* Lista das questões que a pessoa sempre erra (ehTeimosa, motor.js), as
+   mais erradas primeiro, com o botão de revisar só elas à parte. Mostra as
+   primeiras 15; o resto entra na revisão do mesmo jeito. */
+function pintarTeimosas(){
+  const box = document.getElementById("stats-teimosas"); if(!box) return;
+  box.innerHTML = "";
+  const ids = listaTeimosas();
+  if(!ids.length){
+    box.innerHTML = '<div class="vazio">Nenhuma por enquanto.</div>';
+    return;
+  }
+  ids.slice(0, 15).forEach(id=>{
+    const q = porId[id], c = E.cartoes[id];
+    const linha = document.createElement("div"); linha.className = "stat";
+    const esq = document.createElement("span");
+    const txt = document.createElement("div");
+    const enun = String(q.q || "").replace(/\s+/g, " ");
+    txt.textContent = enun.length > 90 ? enun.slice(0, 88)+"…" : enun;
+    const sob = document.createElement("div");
+    sob.style.cssText = "font-size:11.5px;color:var(--tinta2)";
+    sob.textContent = ((MATERIAS[q.m]||{}).nome || q.m)+" · "+(q.s || q.t);
+    esq.appendChild(txt); esq.appendChild(sob);
+    const n = document.createElement("span"); n.className = "n";
+    n.textContent = c.erros+" de "+(c.acertos+c.erros);
+    n.title = "erros de respostas";
+    linha.appendChild(esq); linha.appendChild(n);
+    box.appendChild(linha);
+  });
+  if(ids.length > 15){
+    const mais = document.createElement("div"); mais.className = "aviso";
+    mais.textContent = "e mais "+(ids.length-15)+". Todas entram na revisão abaixo.";
+    box.appendChild(mais);
+  }
+  const bt = document.createElement("button");
+  bt.className = "pequeno"; bt.style.cssText = "width:100%;margin-top:10px";
+  bt.textContent = "Revisar essas "+ids.length+" questões";
+  bt.onclick = ()=>iniciarSessao("teimosas");
+  box.appendChild(bt);
 }
 
 /* =======================================================================

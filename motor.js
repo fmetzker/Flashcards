@@ -763,8 +763,62 @@ function proximaData(caixa){
    escolher. Duas contas paralelas da mesma coisa divergiriam sem ninguém
    perceber, e a data errada apareceria no botão que a pessoa aperta. Uma
    função, os dois caminhos. */
-function caixaDepois(caixa, resultado){
-  return resultado === "sabia" ? Math.min(CAIXA_MAX, caixa+1) : 1;
+function caixaDepois(caixa, resultado, atraso){
+  if(resultado !== "sabia") return 1;
+  return Math.min(CAIXA_MAX, Math.max(caixa+1, caixaPeloTempo(caixa, atraso)));
+}
+
+/* BÔNUS DA REVISÃO ATRASADA (como o Anki faz no "Bom").
+
+   Quem acerta um cartão que passou da data provou que lembra por MAIS tempo
+   do que o intervalo da caixa dele. Sem o bônus, o cartão de caixa 3 (3
+   dias) acertado depois de 20 dias sem ver subia só para a caixa 4 (7 dias)
+   e voltava cedo demais, gastando vaga da meta com algo já retido.
+
+   O tempo que conta é o intervalo da caixa MAIS METADE do atraso — metade,
+   como o Anki, porque o dia exato em que a pessoa ainda lembrava não é
+   conhecido: pode ter sido logo depois da data. Com esse tempo, o cartão
+   sobe para a caixa seguinte à mais alta cujo intervalo ele já aguentou.
+   Nunca sobe menos que o degrau normal, e nunca passa de CAIXA_MAX.
+
+   Caixa 1 fica de fora: é reaprendizado (errou da última vez), e quem
+   acabou de errar não ganha salto — sobe um degrau só, como sempre.
+   `atraso` em dias; ausente ou <= 0, sem bônus. */
+function caixaPeloTempo(caixa, atraso){
+  if(!(atraso > 0) || caixa <= 1) return caixa + 1;
+  const aguentou = INTERVALOS[Math.min(CAIXA_MAX, caixa) - 1] + atraso / 2;
+  let alcancada = 1;
+  for(let k = 1; k <= CAIXA_MAX; k++) if(INTERVALOS[k-1] <= aguentou) alcancada = k;
+  return alcancada + 1;
+}
+
+/* Dias de atraso do cartão hoje: 0 se ainda não venceu ou se é novo. */
+function atrasoDe(c){
+  if(!c || !c.prox) return 0;
+  return Math.max(0, Math.round((diaUTC(hoje()) - diaUTC(c.prox))/86400000));
+}
+
+/* QUESTÕES QUE VOCÊ SEMPRE ERRA ("leech", no Anki).
+
+   Cartão que já foi errado (ou chutado) pelo menos ERROS_TEIMOSA vezes, e
+   em pelo menos 40% das respostas, não está sendo resolvido pela repetição
+   sozinha: volta, erra, volta. Marcar serve para a pessoa olhar com calma
+   (reler a explicação, o resumo, a fonte), em vez de só girar a roda.
+
+   Os 40% fazem a marca sair sozinha quando a pessoa passa a acertar: quem
+   errou 4 vezes e depois acertou 7 seguidas não está mais preso nele. Não
+   tira o cartão da fila nem muda o intervalo — só marca e lista. */
+const ERROS_TEIMOSA = 4;
+function ehTeimosa(id){
+  const c = E.cartoes[id];
+  if(!c || c.erros < ERROS_TEIMOSA) return false;
+  return c.erros / (c.acertos + c.erros) >= 0.4;
+}
+/* as teimosas do banco carregado, as mais erradas primeiro */
+function listaTeimosas(){
+  return Object.keys(E.cartoes)
+    .filter(id => porId[id] && ehTeimosa(id))
+    .sort((a,b) => (E.cartoes[b].erros - E.cartoes[a].erros) || cmpId(a,b));
 }
 
 /* Quando este cartão volta, se a resposta for `resultado` — a previsão que a
@@ -773,7 +827,7 @@ function caixaDepois(caixa, resultado){
    pronta para virar texto sem a tela ter que refazer conta de fuso. */
 function previsaoRevisao(id, resultado){
   const c = E.cartoes[id];
-  const caixa = caixaDepois(c ? c.caixa : 1, resultado);
+  const caixa = caixaDepois(c ? c.caixa : 1, resultado, atrasoDe(c));
   const data = proximaData(caixa);
   return {caixa, data, dias: Math.round((diaUTC(data) - diaUTC(hoje()))/86400000)};
 }
@@ -1103,6 +1157,10 @@ function montarLoteSessao(modo, filtro, excluir){
     /* sem sort por id, isto sairia na ordem em que os cartões entraram no
        E.cartoes — outra ordem acidental, ver cmpId() */
     lista = Object.keys(E.cartoes).filter(id=>porId[id] && E.cartoes[id].caixa<=2 && E.cartoes[id].erros>0 && !excluir.has(id) && !revisaoEmEspera(porId[id])).sort(cmpId);
+  } else if(modo==="teimosas"){
+    /* revisão à parte das que a pessoa sempre erra, vencidas ou não: é
+       estudo escolhido de propósito, como o caderno de erros */
+    lista = listaTeimosas().filter(id => !excluir.has(id));
   } else if(modo==="filtro"){
     /* uma matéria ou um tópico isolado: vale a mesma ordem do estudo normal —
        o que está vencido primeiro, depois o que nunca foi visto */
@@ -1235,7 +1293,7 @@ function montarLoteSessao(modo, filtro, excluir){
    na repetição, agenda outra do mesmo jeito (auto-limitante na prática: a
    maioria acerta antes de virar um ciclo longo). */
 function agendarRepeticao(id, resultado){
-  if(resultado === "sabia" || !S || S.modo === "erros") return;
+  if(resultado === "sabia" || !S || S.modo === "erros" || S.modo === "teimosas") return;
   const daqui = 5 + Math.floor(Math.random()*6);   // 5 a 10
   S.pendentes.push({id, apareceEm: S.pos + daqui});
 }

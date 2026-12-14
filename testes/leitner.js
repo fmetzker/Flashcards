@@ -106,12 +106,77 @@ module.exports = function (APP, t) {
 
   t.teste('a previsão bate com a data que registrar() grava', () => {
     APP.INSCRITOS = [];
-    APP.E.cartoes = { x: { caixa: 3, acertos: 2, erros: 0, prox: '2020-01-01' } };
+    /* vence hoje: sem atraso, sem bônus (o bônus tem teste próprio abaixo) */
+    APP.E.cartoes = { x: { caixa: 3, acertos: 2, erros: 0, prox: APP.hoje() } };
     t.igual(APP.previsaoRevisao('x', 'sabia').data, APP.proximaData(4), 'caixa 3 + sabia = caixa 4');
     t.igual(APP.previsaoRevisao('x', 'sabia').dias, 7);
     t.igual(APP.previsaoRevisao('x', 'errei').data, APP.hoje(), 'caixa 1 vence hoje');
     t.igual(APP.previsaoRevisao('x', 'errei').dias, 0);
     t.igual(APP.previsaoRevisao('x', 'chutei').dias, 0);
+  });
+
+  t.grupo('bônus da revisão atrasada');
+
+  t.teste('acerto atrasado sobe além do degrau normal', () => {
+    /* caixa 3 (3 dias) acertada com 20 dias de atraso: aguentou 3 + 20/2 =
+       13 dias, a caixa mais alta com intervalo <= 13 é a 4 (7 dias), então
+       cai na 5 (14 dias) em vez da 4 */
+    t.igual(APP.caixaDepois(3, 'sabia', 20), 5);
+    t.igual(APP.caixaDepois(3, 'sabia', 0), 4, 'sem atraso, degrau normal');
+    t.igual(APP.caixaDepois(3, 'sabia', 1), 4, 'atraso pequeno não pula caixa');
+    t.igual(APP.caixaDepois(3, 'sabia'), 4, 'sem informar atraso, degrau normal');
+  });
+
+  t.teste('atraso não salva quem errou', () => {
+    t.igual(APP.caixaDepois(5, 'errei', 90), 1);
+    t.igual(APP.caixaDepois(5, 'chutei', 90), 1);
+  });
+
+  t.teste('caixa 1 (reaprendizado) não ganha bônus', () => {
+    t.igual(APP.caixaDepois(1, 'sabia', 60), 2);
+  });
+
+  t.teste('bônus nunca passa da caixa mais alta', () => {
+    t.igual(APP.caixaDepois(6, 'sabia', 900), APP.CAIXA_MAX);
+  });
+
+  t.teste('previsão e registrar() usam o mesmo atraso', () => {
+    APP.INSCRITOS = [];
+    APP.E.cartoes = { x: { caixa: 3, acertos: 2, erros: 0, prox: APP.somarDias(APP.hoje(), -20) } };
+    t.igual(APP.atrasoDe(APP.E.cartoes.x), 20);
+    t.igual(APP.previsaoRevisao('x', 'sabia').caixa, 5);
+    t.igual(APP.previsaoRevisao('x', 'sabia').dias, 14);
+    APP.E.cartoes = { y: { caixa: 3, acertos: 2, erros: 0, prox: APP.somarDias(APP.hoje(), 2) } };
+    t.igual(APP.atrasoDe(APP.E.cartoes.y), 0, 'ainda não venceu: atraso zero');
+  });
+
+  t.grupo('questões que você sempre erra');
+
+  t.teste('marca com 4 erros ou mais, em 40% ou mais das respostas', () => {
+    APP.E.cartoes = {
+      a: { caixa: 1, acertos: 1, erros: 4, prox: APP.hoje() },
+      b: { caixa: 1, acertos: 0, erros: 3, prox: APP.hoje() },
+      c: { caixa: 6, acertos: 7, erros: 4, prox: APP.hoje() },
+      d: { caixa: 2, acertos: 6, erros: 4, prox: APP.hoje() },
+    };
+    t.ok(APP.ehTeimosa('a'), '4 erros de 5');
+    t.ok(!APP.ehTeimosa('b'), '3 erros ainda não marca');
+    t.ok(!APP.ehTeimosa('c'), 'passou a acertar: a marca sai');
+    t.ok(APP.ehTeimosa('d'), '4 de 10 = 40%');
+    t.ok(!APP.ehTeimosa('nunca-visto'));
+  });
+
+  t.teste('a lista vem das mais erradas para as menos', async () => {
+    await APP.montar({ concursos: ['transpetro-mec'] });
+    const ids = APP.BANCO.slice(0, 3).map(q => q.id);
+    APP.E.cartoes = {};
+    APP.E.cartoes[ids[0]] = { caixa: 1, acertos: 0, erros: 4, prox: APP.hoje() };
+    APP.E.cartoes[ids[1]] = { caixa: 1, acertos: 1, erros: 7, prox: APP.hoje() };
+    APP.E.cartoes[ids[2]] = { caixa: 5, acertos: 9, erros: 1, prox: APP.hoje() };
+    t.igual(APP.listaTeimosas(), [ids[1], ids[0]]);
+    t.igual(APP.montarLoteSessao('teimosas', null, new Set()), [ids[1], ids[0]],
+      'a revisão à parte traz só elas, vencidas ou não');
+    t.igual(APP.montarLoteSessao('teimosas', null, new Set([ids[1]])), [ids[0]], 'respeita o excluir');
   });
 
   t.teste('cartão nunca respondido parte da caixa 1, igual a registrar()', () => {

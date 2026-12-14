@@ -53,7 +53,7 @@ const GLOBAIS_CONST = [
 /* As funções puras do motor — nenhuma toca DOM nem localStorage. */
 const FUNCOES = [
   'hoje', 'diaUTC', 'somarDias', 'proximaData', 'diasAteMaisProxima',
-  'caixaDepois', 'previsaoRevisao',
+  'caixaDepois', 'previsaoRevisao', 'caixaPeloTempo', 'atrasoDe', 'ehTeimosa', 'listaTeimosas',
   'prioridade', 'ordenarRevisoes', 'fila', 'apportion', 'cmpId',
   'indexarRequisitos', 'topicoAberto', 'subtopicoAberto', 'recorteDaFila', 'requisitosDaFila',
   'requisitosPendentes', 'requisitosPendentesSub', 'baseDominada',
