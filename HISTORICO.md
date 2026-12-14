@@ -20,7 +20,7 @@ que o código já diz não vem: some.
 ## Cinco melhorias de dezembro/2026 (v337)
 
 - **Questões que você sempre erra:** cartão com 4+ erros e 40%+ de erro ganha o
-  selo "Você costuma errar" e entra numa lista nas Estatísticas, com sessão
+  selo "Você costuma errar" (sai com 3 acertos seguidos) e entra numa lista nas Estatísticas, com sessão
   própria (modo "teimosas"), separada do Leitner.
 - **Bônus de revisão atrasada:** acertar um cartão vencido há dias conta metade
   do atraso como intervalo aguentado (estilo Anki), podendo pular caixas.

@@ -158,12 +158,25 @@ module.exports = function (APP, t) {
       b: { caixa: 1, acertos: 0, erros: 3, prox: APP.hoje() },
       c: { caixa: 6, acertos: 7, erros: 4, prox: APP.hoje() },
       d: { caixa: 2, acertos: 6, erros: 4, prox: APP.hoje() },
+      e: { caixa: 4, acertos: 3, erros: 6, prox: APP.hoje() },
+      f: { caixa: 3, acertos: 2, erros: 6, prox: APP.hoje() },
     };
     t.ok(APP.ehTeimosa('a'), '4 erros de 5');
     t.ok(!APP.ehTeimosa('b'), '3 erros ainda não marca');
     t.ok(!APP.ehTeimosa('c'), 'passou a acertar: a marca sai');
     t.ok(APP.ehTeimosa('d'), '4 de 10 = 40%');
     t.ok(!APP.ehTeimosa('nunca-visto'));
+    t.ok(!APP.ehTeimosa('e'), '3 acertos seguidos (caixa 4): sai mesmo com muitos erros');
+    t.ok(APP.ehTeimosa('f'), '2 acertos seguidos ainda não basta');
+  });
+
+  t.teste('sai com 3 acertos seguidos e volta se errar de novo', () => {
+    APP.E.cartoes = { g: { caixa: 1, acertos: 0, erros: 5, prox: APP.hoje() } };
+    const c = APP.E.cartoes.g;
+    for(let i = 0; i < 3; i++){ c.caixa = APP.caixaDepois(c.caixa, 'sabia', 0); c.acertos++; }
+    t.ok(!APP.ehTeimosa('g'), 'saiu');
+    c.caixa = APP.caixaDepois(c.caixa, 'nao', 0); c.erros++;
+    t.ok(APP.ehTeimosa('g'), 'voltou');
   });
 
   t.teste('a lista vem das mais erradas para as menos', async () => {

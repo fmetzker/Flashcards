@@ -860,13 +860,18 @@ function atrasoDe(c){
    sozinha: volta, erra, volta. Marcar serve para a pessoa olhar com calma
    (reler a explicação, o resumo, a fonte), em vez de só girar a roda.
 
-   Os 40% fazem a marca sair sozinha quando a pessoa passa a acertar: quem
-   errou 4 vezes e depois acertou 7 seguidas não está mais preso nele. Não
-   tira o cartão da fila nem muda o intervalo — só marca e lista. */
+   A marca sai com 3 acertos seguidos (pedido do Francisco, 14/12): como
+   o erro devolve o cartão à caixa 1 e cada acerto sobe uma, chegar à caixa
+   CAIXA_SAI_TEIMOSA é acertar 3 vezes desde o último erro. A caixa já vai
+   para a conta, então vale em qualquer aparelho. Errou de novo e ainda
+   está nos 40%: volta para a lista. Não tira o cartão da fila nem muda o
+   intervalo — só marca e lista. */
 const ERROS_TEIMOSA = 4;
+const CAIXA_SAI_TEIMOSA = 4;
 function ehTeimosa(id){
   const c = E.cartoes[id];
   if(!c || c.erros < ERROS_TEIMOSA) return false;
+  if(c.caixa >= CAIXA_SAI_TEIMOSA) return false;   // 3 acertos seguidos
   return c.erros / (c.acertos + c.erros) >= 0.4;
 }
 /* as teimosas do banco carregado, as mais erradas primeiro */
