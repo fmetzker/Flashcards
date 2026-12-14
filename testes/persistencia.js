@@ -31,7 +31,7 @@ module.exports = function (APP, t) {
 
   t.grupo('falha ao gravar não pode ser silenciosa');
 
-  t.teste('logado, o app avisa quando o localStorage recusa — uma vez só', () => {
+  t.teste('logado, o app avisa quando o localStorage recusa — uma vez só, e o aviso fica', () => {
     /* Precisa de uma sessão: deslogado, salvar() volta cedo de propósito
        ("nada a persistir ainda") e não há gravação para falhar. */
     const comConta = carregarApp({ sessao: true });
@@ -40,7 +40,10 @@ module.exports = function (APP, t) {
     const avisos = [];
     /* o stub entra no CONTEXTO (o objeto global do script), que é de onde o
        app resolve a chamada — pôr em `comConta` não substituiria nada */
-    comConta.__ctx.mostrarToast = m => avisos.push(m);
+    /* o aviso deixou de ser toast (sumia em 3 s): fica preso na tela até
+       a gravação voltar — mostrarAvisoGravacao(null) é o "pode tirar" */
+    const tirou = [];
+    comConta.__ctx.mostrarAvisoGravacao = m => (m ? avisos.push(m) : tirou.push(1));
     comConta.__ctx.console = { warn() {}, log() {}, error() {} };
     comConta.__localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
 
@@ -53,8 +56,21 @@ module.exports = function (APP, t) {
     /* voltando a gravar, o app pode avisar de novo numa falha futura */
     comConta.__localStorage.setItem = (k, v) => { comConta.__armazem[k] = String(v); };
     comConta.salvar();
+    t.igual(tirou.length, 1, 'voltou a gravar: o aviso tinha que sair');
     comConta.__localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
     comConta.salvar();
     t.igual(avisos.length, 2, 'depois de voltar a gravar, uma falha nova tem que avisar de novo');
+  });
+
+  t.teste('fila de respostas que não grava também avisa', () => {
+    /* antes, salvarLista() engolia o erro calado: a resposta ficava só na
+       memória até ser enviada, sem a pessoa saber */
+    const comConta = carregarApp({ sessao: true });
+    const avisos = [];
+    comConta.__ctx.mostrarAvisoGravacao = m => { if (m) avisos.push(m); };
+    comConta.__ctx.console = { warn() {}, log() {}, error() {} };
+    comConta.__localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    comConta.__ctx.salvarLista(comConta.__ctx.chaveFila, [{ id: 'x' }]);
+    t.igual(avisos.length, 1, 'a fila falhou e ninguém avisou');
   });
 };

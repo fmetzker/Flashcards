@@ -236,6 +236,15 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
   box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:420px;text-align:center;
   opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s}
 .toast.mostrar{opacity:1;transform:translateY(0)}
+/* aviso de gravação que falhou: fica na tela (não some sozinho, ao
+   contrário do toast) até uma gravação voltar a dar certo — ver
+   marcarGravacao(). Embaixo, acima da barra de abas, para não cobrir o
+   enunciado. */
+.aviso-gravacao{display:none;position:fixed;left:12px;right:12px;bottom:78px;z-index:998;
+  background:var(--coral-luz);border:1px solid #E9C4C1;color:var(--coral);
+  border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;
+  box-shadow:0 6px 18px rgba(0,0,0,.14);text-align:center}
+.aviso-gravacao.ativo{display:block}
 
 /* materias e topicos */
 .materia{background:var(--card);border:1px solid var(--traco);border-radius:14px;margin-bottom:9px;overflow:hidden}
@@ -347,6 +356,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
      qualquer .tela, pra não sumir quando a tela troca nem interromper o
      cartão -->
 <div class="toast-area" id="toast-area" aria-live="polite"></div>
+<div class="aviso-gravacao" id="aviso-gravacao" role="alert"></div>
 
 <!-- ============ CARREGANDO ============
      Nasce ativa no HTML estático, antes de qualquer JS rodar: cobre o
@@ -560,6 +570,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
   <div style="margin-top:24px" class="rotulo">Uso offline</div>
   <div class="aviso" id="offline-msg">–</div>
+  <div class="aviso" id="armazenamento-msg" style="margin-top:2px"></div>
   <div class="aviso" id="versao-msg" style="margin-top:2px"></div>
   <button class="pequeno fantasma" id="versao-checar" style="margin-top:8px;display:none">Verificar atualização agora</button>
 
@@ -1359,22 +1370,62 @@ function ler(){
    que se aprende a ignorar. Quem estiver logado ainda tem a rede como rede
    de segurança: sincronizar() já empurrou os eventos para o Postgres, e é
    de lá que o progresso volta no próximo login. */
-let avisouFalhaAoSalvar = false;
+/* O aviso fica PRESO na tela (não é toast, que some em 3 segundos e passa
+   despercebido no meio de uma sessão) enquanto houver alguma gravação
+   falhando — o estado (salvar) ou as filas de envio (salvarLista). Some
+   sozinho quando todas voltam a gravar. `qual` identifica quem falhou, para
+   uma gravação boa de uma coisa não apagar a falha de outra. */
+const FALHAS_GRAVACAO = new Set();
+const MSG_FALHA_GRAVACAO = "⚠ Sua última resposta não foi salva neste aparelho (falta espaço). "+
+  "Não feche o app: ela ainda vai para a sua conta quando houver internet.";
+/* só pinta na TRANSIÇÃO (começou a falhar / voltou a gravar): falhas em
+   sequência não repintam nada, e o aviso continua lá até sair */
+function marcarGravacao(qual, ok){
+  const antes = FALHAS_GRAVACAO.size;
+  if(ok) FALHAS_GRAVACAO.delete(qual); else FALHAS_GRAVACAO.add(qual);
+  const depois = FALHAS_GRAVACAO.size;
+  if(!antes && depois) mostrarAvisoGravacao(MSG_FALHA_GRAVACAO);
+  else if(antes && !depois) mostrarAvisoGravacao(null);
+}
+function mostrarAvisoGravacao(msg){
+  const el = document.getElementById("aviso-gravacao");
+  if(!el || !el.classList) return;
+  if(msg){ el.textContent = msg; el.classList.add("ativo"); }
+  else el.classList.remove("ativo");
+}
 function salvar(){
   if(!CHAVE){ memoria = E; return; }     // deslogado: nada a persistir ainda
   try{
     localStorage.setItem(CHAVE, JSON.stringify(E));
-    avisouFalhaAoSalvar = false;         // voltou a gravar: pode avisar de novo se falhar outra vez
+    marcarGravacao("estado", true);      // voltou a gravar: o aviso sai
   }catch(e){
     memoria = E;
     console.warn("localStorage recusou a gravação: " + e.message);
-    if(!avisouFalhaAoSalvar){
-      avisouFalhaAoSalvar = true;
-      if(typeof mostrarToast === "function"){
-        mostrarToast("Sem espaço para gravar o progresso neste aparelho — ele só vale enquanto o app estiver aberto.");
-      }
-    }
+    marcarGravacao("estado", false);
   }
+}
+
+/* ARMAZENAMENTO PERMANENTE. Sem pedir, o navegador trata o que o app
+   guarda como "pode apagar se precisar de espaço" — no iPhone, inclusive a
+   fila de respostas ainda não enviadas de quem estuda sem internet a bordo.
+   navigator.storage.persist() pede para isso não acontecer; o Safari
+   costuma conceder ao app aberto pela Tela de Início. Pedido uma vez por
+   abertura (é barato e a resposta pode mudar). Navegador sem a API fica
+   como `null` ("não deu para saber"), nunca como erro. */
+let ARMAZENAMENTO = {persistente:null, usadoMB:null};
+async function pedirArmazenamentoPermanente(){
+  try{
+    if(!navigator.storage) return;
+    if(navigator.storage.persisted && navigator.storage.persist){
+      let ok = await navigator.storage.persisted();
+      if(!ok) ok = await navigator.storage.persist();
+      ARMAZENAMENTO.persistente = !!ok;
+    }
+    if(navigator.storage.estimate){
+      const est = await navigator.storage.estimate();
+      if(est && typeof est.usage === "number") ARMAZENAMENTO.usadoMB = est.usage/1048576;
+    }
+  }catch(e){ /* sem API ou recusado: fica null */ }
 }
 const padrao = {
   /* meta não é mais configurável pela pessoa: aplicarFoco() sempre
@@ -1710,7 +1761,13 @@ const chaveCursorEv   = id => "vr:cursor-eventos:"+id;
 const chaveCursorSim  = id => "vr:cursor-simulados:"+id;
 /* chaveadas pela conta, igual ao estado: deslogado não há o que enfileirar */
 function lerLista(chaveFn){ if(!CONTA_ID) return []; try{ const t = localStorage.getItem(chaveFn(CONTA_ID)); return t ? JSON.parse(t) : []; }catch(e){ return []; } }
-function salvarLista(chaveFn, lista){ if(!CONTA_ID) return; try{ localStorage.setItem(chaveFn(CONTA_ID), JSON.stringify(lista)); }catch(e){} }
+/* falha aqui é resposta que existe só na memória até ser enviada: avisa na
+   tela (marcarGravacao), em vez de engolir calada como antes */
+function salvarLista(chaveFn, lista){
+  if(!CONTA_ID) return;
+  try{ localStorage.setItem(chaveFn(CONTA_ID), JSON.stringify(lista)); marcarGravacao(chaveFn, true); }
+  catch(e){ console.warn("fila não gravou: "+e.message); marcarGravacao(chaveFn, false); }
+}
 function lerCursor(chaveFn){ if(!CONTA_ID) return null; try{ return localStorage.getItem(chaveFn(CONTA_ID)); }catch(e){ return null; } }
 function salvarCursor(chaveFn, v){ if(!CONTA_ID) return; try{ localStorage.setItem(chaveFn(CONTA_ID), v); }catch(e){} }
 
@@ -4888,6 +4945,14 @@ function pintarAjustes(){
     ? "Último backup em "+E.ultimoBackup.split("-").reverse().join("/")+". A conta já sincroniza sozinha — isto aqui é só uma cópia extra, sem hora certa pra fazer."
     : "A conta já sincroniza o progresso sozinha. Isto aqui é uma cópia extra, útil se o servidor ficar fora do ar ou algo der errado — não é obrigatório.";
 
+  const arm = document.getElementById("armazenamento-msg");
+  const usado = ARMAZENAMENTO.usadoMB === null ? "" : " Usando "+ARMAZENAMENTO.usadoMB.toFixed(1).replace(".",",")+" MB.";
+  arm.textContent = ARMAZENAMENTO.persistente === true
+      ? "Armazenamento permanente ativado: o aparelho não apaga seu progresso para liberar espaço."+usado
+    : ARMAZENAMENTO.persistente === false
+      ? "O navegador não garantiu armazenamento permanente. Abrir o app pela Tela de Início ajuda. Suas respostas também ficam na conta."+usado
+    : usado.trim();
+
   const off = document.getElementById("offline-msg");
   if(window.DADOS) off.textContent = "Esta é a versão de arquivo único: o banco está embutido, e ela abre sem servidor e sem internet. Gerada por gerar-offline.ps1.";
   else if(!("serviceWorker" in navigator)) off.textContent = "Este navegador não guarda o app para uso offline.";
@@ -5211,6 +5276,7 @@ carregarConfig()
          é um boot de verdade (abrir o app, F5), que sempre pousa em
          "inicio". */
       ir("inicio");               // pinta já, com BANCO ainda vazio — telas que precisam dele mostram "carregando"
+      pedirArmazenamentoPermanente();   // em segundo plano; o resultado aparece em Ajustes
       carregarBancoEmFases();     // não é await: continua em segundo plano
       sincronizar();               // puxa em segundo plano; materias_ativas vai junto (ver comentário nela)
     }
