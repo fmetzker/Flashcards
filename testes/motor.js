@@ -152,7 +152,9 @@ module.exports = function (APP, t) {
     await APP.montar({ concursos: ['transpetro-mec'] });
     APP.abrirEscada();
     const hoje = APP.hoje();
-    const amostra = APP.BANCO.slice(0, 60);
+    /* só o que está no recorte dos seguidos: o resto não conta (ver o teste
+       seguinte) */
+    const amostra = APP.BANCO.filter(q => APP.noEscopo(APP.recorteDaFila(q.m), q)).slice(0, 60);
     const distancias = [-9, -1, 0, 1, 3, 6, 12, 29, 45, 119];
     amostra.forEach((q, i) => {
       APP.E.cartoes[q.id] = {
@@ -166,6 +168,26 @@ module.exports = function (APP, t) {
     t.igual(baldes.map(b => b.rotulo),
       ['Atrasadas', 'Hoje', 'Amanhã', 'Em 2 a 7 dias', 'Em 8 a 30 dias', 'Em 31 a 120 dias'],
       'as fronteiras dos baldes são os INTERVALOS do Leitner e não devem mudar');
+  });
+
+  t.teste('revisão fora do recorte dos seguidos não conta nem entra na fila', async () => {
+    /* 15/12: ~150 revisões de Aritmética e Classes de palavras, de antes do
+       recorte do GCM, apareciam no botão da tela inicial mas a sessão nunca
+       as entregava, e o número não descia. */
+    await APP.montar({ concursos: ['angra-gcm-2026'] });
+    APP.abrirEscada();
+    const ontem = APP.somarDias(APP.hoje(), -1);
+    const fora = APP.BANCO.find(q => !APP.noEscopo(APP.recorteDaFila(q.m), q));
+    const dentro = APP.BANCO.find(q => q.m === fora.m && APP.noEscopo(APP.recorteDaFila(q.m), q));
+    t.ok(fora && dentro, 'o GCM devia ter cartão dentro e fora do recorte');
+    APP.E.cartoes = {
+      [fora.id]: { caixa: 3, acertos: 1, erros: 0, prox: ontem },
+      [dentro.id]: { caixa: 3, acertos: 1, erros: 0, prox: ontem },
+    };
+    t.igual(APP.fila().revisar, [dentro.id], 'só a revisão do recorte entra na fila');
+    t.igual(APP.resumoPendencias().vencidas, 1, 'o botão conta só a do recorte');
+    const soma = APP.revisoesPorDia().reduce((s, b) => s + b.n, 0);
+    t.igual(soma, 1, 'a lista de revisões por dia conta só a do recorte');
   });
 
   t.teste('conta a data real de vencimento, não a caixa nominal', async () => {

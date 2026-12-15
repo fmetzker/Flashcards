@@ -17,6 +17,17 @@ que o código já diz não vem: some.
 
 ---
 
+## Revisões fora do recorte paravam o contador (dezembro/2026, v338)
+
+O botão "Revisar X de N" e a lista de revisões por dia contavam a revisão de
+toda matéria seguida, mas a sessão só entrega a que está no recorte do
+edital. Quem seguia só o GCM via ~150 revisões atrasadas (Aritmética fora dos
+subtópicos do edital, Classes de palavras e Gramática fora dos 299 cartões de
+Português, todas respondidas antes do recorte) que nunca apareciam, e o número
+não descia. Agora fila() e revisoesPorDia() só contam revisão dentro de
+recorteDaFila(); o cartão de fora fica guardado e volta se a pessoa seguir uma
+prova que cobre o tópico.
+
 ## Cinco melhorias de dezembro/2026 (v337)
 
 - **Questões que você sempre erra:** cartão com 4+ erros e 40%+ de erro ganha o

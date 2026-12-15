@@ -1013,8 +1013,14 @@ function fila(){
     /* cartão novo de degrau ainda fechado nem entra na fila: é o bloqueio da
        escada. Revisão só fica de fora se o trecho dela nunca abriu. */
     if(!c){ if(grauAberto(q)) novas.push(q.id); }
-    else if(c.prox <= h && !revisaoEmEspera(q)) revisar.push(q.id);
+    else if(c.prox <= h && !revisaoEmEspera(q) && noEscopo(recorteDaFila(q.m), q)) revisar.push(q.id);
   });
+  /* Revisão fora do recorte dos concursos seguidos (recorteDaFila, a união
+     deles) não entra: a sessão não a entrega dentro da meta, e contá-la no
+     botão da tela inicial deixava o número parado (15/12: ~150 de
+     Aritmética e Classes de palavras, de antes do recorte do GCM). O cartão
+     fica guardado e volta sozinho se a pessoa seguir uma prova que cobre
+     o tópico. */
   /* ordenarRevisoes() manda na revisão; o id só entra quando todos os
      critérios dela empatam — e empatam muito: mesma caixa, mesmo degrau,
      mesmo recorte, sem histórico de erro dão exatamente a mesma chave. */
@@ -1415,6 +1421,7 @@ function revisoesPorDia(){
   Object.keys(E.cartoes).forEach(id=>{
     const x = porId[id];
     if(!x || inscritas.indexOf(x.m) < 0 || revisaoEmEspera(x)) return;
+    if(!noEscopo(recorteDaFila(x.m), x)) return;   // mesmo corte de fila()
     const diff = Math.round((diaUTC(E.cartoes[id].prox) - h) / 86400000);
     if(diff < 0) b.atrasadas++;
     else if(diff === 0) b.hoje++;
