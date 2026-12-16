@@ -210,6 +210,42 @@ module.exports = function (APP, t) {
       `sessão veio com ${lote.length} cartões, capacidade do dia é só ${capacidade}`);
   });
 
+  t.teste('fechou a meta de uma matéria: o resto da sessão aberta para de trazer ela', async () => {
+    /* Relato de uso (dez/2026): com os cartões de 1 em 1, a sessão aberta
+       seguia trazendo Guarda Municipal depois da meta dela batida, e só
+       parava ao fechar e abrir o Estudar. O lote aberto antes pode trazer
+       revisão da matéria além da cota (teste acima); registrar() remonta o
+       resto do lote na resposta que fecha a cota. */
+    await APP.montar({ concursos: ['transpetro-mec'] });
+    const hoje = APP.hoje();
+    const cheio = APP.BLOCOS_META.find(b => b.materias.includes('matematica'));
+    const m = cheio.materias[0];
+    const excedente = cheio.questoes + 5;
+    const cartoes = APP.BANCO.filter(q => q.m === m
+      && APP.noEscopo(cheio.topicos, q) && APP.grauAberto(q));
+    t.ok(cartoes.length >= excedente,
+      `preciso de ${excedente} cartões abertos de ${m}, só achei ${cartoes.length}`);
+    cartoes.slice(0, excedente).forEach(q => {
+      APP.E.cartoes[q.id] = { caixa: 1, acertos: 0, erros: 1, prox: hoje };
+    });
+    const lista = APP.montarLoteSessao('normal', null, new Set());
+    t.ok(lista.filter(id => materiaDe(id) === m).length > cheio.questoes,
+      'o lote de abertura devia trazer revisão além da cota (é o que o teste exercita)');
+    APP.S = { lista, pos: 0, respondida: false, modo: 'normal', filtro: null, pendentes: [],
+              placar: { sabia: 0, chutei: 0, errei: 0, vencidasNoInicio: 0 } };
+    const feitasDe = () => (APP.E.diasMateria[hoje] || {})[m] || 0;
+    let guarda = 0;
+    while (feitasDe() < cheio.questoes && guarda++ < 200) {
+      APP.registrar(APP.S.lista[APP.S.pos], 'sabia');
+    }
+    t.igual(feitasDe(), cheio.questoes, 'devia ter fechado a cota');
+    const outrasAbertas = APP.progressoPorBloco(hoje).some(b => b.feitas < b.cota);
+    t.ok(outrasAbertas, 'preciso de outra matéria com meta aberta');
+    const resto = APP.S.lista.slice(APP.S.pos).filter(id => materiaDe(id) === m);
+    t.igual(resto.length, 0, `${m} com a meta batida ainda tinha ${resto.length} cartões na sessão`);
+    APP.S = null;
+  });
+
   t.grupo('sessão contínua — sem adiantamento');
 
   t.teste('nada vencido e nada novo: o lote vem VAZIO, não adiantado', async () => {

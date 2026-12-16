@@ -1060,6 +1060,17 @@ function progressoDoDia(k){
 
 function feitasHoje(){ return progressoDoDia(hoje()); }
 
+/* A resposta que acabou de entrar (matéria m, dia k) fechou agora a cota do
+   bloco dela? Igualdade, não >=: só a resposta que FECHA conta, as de depois
+   (repetição de erro, estudo além da meta) não fecham de novo. É o gatilho
+   para a sessão aberta tirar o resto daquela matéria (ver registrar()). */
+function cotaFechouAgora(m, k){
+  const bl = BLOCOS_META.find(b=> b.materias.indexOf(m) >= 0);
+  if(!bl || !(bl.questoes > 0)) return false;
+  const porMat = E.diasMateria[k] || {};
+  return bl.materias.reduce((n,x)=> n + (porMat[x]||0), 0) === bl.questoes;
+}
+
 /* detalhamento por bloco do dia de hoje, para a tela inicial mostrar onde
    ainda falta — devolve [{nome, feitas, cota, avulsa}] na ordem dos blocos
    da meta (união dos inscritos), não só do concurso em foco. `avulsa` marca

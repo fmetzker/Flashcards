@@ -3328,6 +3328,17 @@ function registrar(id, resultado){
     mostrarToast("Atraso zerado: você revisou tudo que estava vencido.");
   }
   S.pos++;
+  /* Fechou a meta desta matéria agora: o resto do lote é montado de novo,
+     igual a fechar e abrir o Estudar. O lote aberto antes podia trazer
+     revisão dela além da cota (a revisão ocupa o espaço que as outras
+     matérias ainda não usaram), e com os cartões de 1 em 1 a sessão não
+     reabre sozinha. Quando a última meta fecha, o lote novo já é o de
+     "continuar depois da meta", com tudo de volta. Repetição de cartão
+     errado (S.pendentes) não sai: é reforço do que acabou de errar. */
+  if(S.modo === "normal" && q0 && cotaFechouAgora(q0.m, h)){
+    const feitos = S.lista.slice(0, S.pos);
+    S.lista = feitos.concat(montarLoteSessao("normal", null, new Set(feitos)));
+  }
   /* repetição de cartão errado/chutado (agendarRepeticao) chegando na vez:
      entra como o PRÓXIMO cartão, empurrando o resto — checado a cada avanço
      porque o reabastecimento (abaixo) pode crescer S.lista em qualquer

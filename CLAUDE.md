@@ -679,6 +679,14 @@ escopo restrito a um só ou com todos.
     próprio bloco) continua pendente para depois — inclusive para o
     "continuar estudando depois de bater a meta" (`iniciarSessao`), que já
     entrega esse excedente **antes de qualquer cartão novo**.
+  - **Bateu a meta de uma matéria, ela sai da sessão aberta.** O lote de
+    abertura pode trazer revisão dela além da cota (empréstimo acima), mas
+    `registrar()` remonta o resto do lote na resposta que fecha a cota
+    (`cotaFechouAgora()`), o mesmo que fechar e abrir o Estudar. A revisão
+    dela que sobrar volta só quando todas as metas fecharem ("continuar
+    depois da meta") ou no dia seguinte. Repetição de cartão errado
+    (`S.pendentes`) não sai. Só no modo normal: estudar uma matéria pela
+    tela Matérias segue sem cota.
   - A cota fica congelada no mesmo momento em que `BLOCOS_META` já era
     recalculado (boot, troca de dia, troca de foco), não a cada resposta —
     vira alvo móvel senão.

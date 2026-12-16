@@ -17,6 +17,23 @@ que o código já diz não vem: some.
 
 ---
 
+## Matéria some da sessão aberta ao bater a meta dela (dezembro/2026, v342)
+
+- Relato de uso: depois de bater a meta diária de Guarda Municipal, a sessão
+  aberta seguiu trazendo cartões dessa matéria; fechar e abrir o Estudar
+  resolvia. Conferido no banco: no dia, as 7 respostas de Guarda Municipal
+  além da cota eram todas revisão.
+- Causa: o lote de abertura deixa a revisão de uma matéria ocupar o espaço
+  que as outras ainda não usaram (revisão atravessa a fronteira do bloco,
+  setembro/2026), e o lote só era remontado quando acabava. Reabrir monta o
+  lote com a cota daquela matéria já fechada, por isso parava. Não veio da
+  v340: com as rodadas de 10, o "Mais 10" também seguia o mesmo lote.
+- Correção: `registrar()` remonta o resto do lote na resposta que fecha a
+  cota de uma matéria (`cotaFechouAgora()`). A revisão dela que sobrar volta
+  quando todas as metas do dia fecharem, ou no dia seguinte. Isso deixa de
+  valer o "nenhum cartão novo enquanto houver revisão pendente de qualquer
+  matéria" para a matéria que já bateu a meta: ele pediu a matéria parada.
+
 ## Cartões de 1 em 1, sem rodadas de 10 (dezembro/2026, v340)
 
 - Desde a sessão contínua, o "Estudar" pausava a cada 10 respostas numa tela
