@@ -347,6 +347,40 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
    deixava o botão flutuando bem acima da nav em vez de colado nela. */
 .acoes.com-nav{bottom:calc(56px + env(safe-area-inset-bottom));padding-bottom:12px}
 
+/* Atualização ao abrir (ver ATUALIZAÇÃO, perto do registro do service
+   worker): tela cheia por cima de tudo, mesmo visual do carregando, só
+   enquanto a versão nova baixa. Nunca prende: o botão abre a versão que já
+   está no aparelho. */
+#atualizando{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:0 28px;
+  background:var(--escuro);color:#fff}
+#atualizando.ativo{display:flex}
+#atualizando .sub{color:#BFE0D6;margin-top:6px;max-width:320px;line-height:1.45}
+#atualizando button{margin-top:22px;width:auto;padding:11px 20px;background:transparent;
+  color:#fff;border:1px solid rgba(255,255,255,.45)}
+/* versão nova pronta, mas a pessoa estava no meio de algo: fica no topo até
+   ela tocar (recarrega) ou o app voltar de segundo plano fora de uma sessão */
+.aviso-versao{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);
+  z-index:997;max-width:440px;margin:0 auto;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--verde-luz);border:1px solid #BFDCD2;color:var(--verde);border-radius:12px;
+  padding:9px 10px 9px 14px;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.aviso-versao.ativo{display:flex}
+.aviso-versao button{width:auto;flex:none;padding:7px 12px;font-size:13px}
+
+/* Ajustes: grupos recolhidos (<details>) */
+.ajuste-grupo{border-top:1px solid var(--traco);margin-top:10px}
+.ajuste-grupo summary,.ajuste-risco summary{list-style:none;cursor:pointer;display:flex;align-items:center;
+  gap:8px;padding:11px 0;font-size:15px;font-weight:600}
+.ajuste-grupo summary::-webkit-details-marker,.ajuste-risco summary::-webkit-details-marker{display:none}
+.ajuste-grupo summary::before,.ajuste-risco summary::before{content:"▸";font-size:10px;color:var(--tinta2);transition:transform .2s}
+.ajuste-grupo[open] summary::before,.ajuste-risco[open] summary::before{transform:rotate(90deg)}
+.ajuste-grupo summary .num{margin-left:auto;font-family:var(--dado);font-size:12px;color:var(--tinta2);font-weight:500}
+.ajuste-risco summary{padding:0;color:var(--coral)}
+.perigo{color:var(--coral)!important;border-color:#E9C4C1!important}
+.estuda-item{font-size:14.5px;padding:3px 0}
+.estuda-item small{display:block;font-size:12px;color:var(--tinta2)}
+#tela-ajustes .stat .n{font-family:var(--corpo);font-size:14px;color:var(--tinta2);text-align:right}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -357,6 +391,16 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
      cartão -->
 <div class="toast-area" id="toast-area" aria-live="polite"></div>
 <div class="aviso-gravacao" id="aviso-gravacao" role="alert"></div>
+<div id="atualizando" role="status" aria-live="polite">
+  <div class="carregando-spinner" aria-hidden="true"></div>
+  <h2 style="color:#fff">Atualizando o app…</h2>
+  <div class="sub" id="atualizando-msg">Baixando a versão nova. Abre sozinho quando terminar.</div>
+  <button id="atualizando-pular" onclick="pularAtualizacao()">Abrir a versão atual</button>
+</div>
+<div class="aviso-versao" id="aviso-versao" role="status">
+  <span>Versão nova pronta</span>
+  <button onclick="aplicarAtualizacao(true)">Atualizar</button>
+</div>
 
 <!-- ============ CARREGANDO ============
      Nasce ativa no HTML estático, antes de qualquer JS rodar: cobre o
@@ -543,28 +587,53 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <div id="stats-revisoes"></div>
   </div>
 
-  <div class="rotulo" style="margin-top:24px">Domínio por assunto</div>
+  <div class="rotulo" style="margin-top:24px">Domínio por matéria</div>
+  <div class="aviso" style="margin-top:4px">Da menos para a mais dominada. Toque na matéria para ver os assuntos.</div>
   <div id="stats-corpo" style="margin-top:10px"></div>
 </div>
 
-<!-- ============ AJUSTES ============ -->
+<!-- ============ AJUSTES ============
+     Três cartões curtos e uma área recolhida. As listas longas (todos os
+     concursos, todas as matérias) e o que apaga progresso ficam fechados em
+     <details>: o que a pessoa segue aparece escrito sem precisar abrir. -->
 <div class="tela" id="tela-ajustes">
   <h1>Ajustes</h1>
 
-  <div class="rotulo">Concursos e matérias</div>
-  <div class="aviso">Marque tudo que você estuda. O banco de questões passa a trazer as matérias de todos eles; a meta e o simulado usam o que estiver em foco na tela inicial. Matéria avulsa não tem prova atrás — entra na meta do dia com o peso da matéria mais leve da sua prova (nunca passa na frente do que cai nela), mas não entra no simulado.</div>
-  <div id="concursos-corpo" style="margin-top:10px"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="rotulo">O que você estuda</div>
+    <div id="ajustes-estuda" style="margin-top:8px"></div>
+    <details class="ajuste-grupo" id="grupo-concursos">
+      <summary>Concursos e processos seletivos <span class="num" id="ajustes-n-concursos"></span></summary>
+      <div id="concursos-corpo"></div>
+    </details>
+    <details class="ajuste-grupo" id="grupo-avulsas">
+      <summary>Matérias avulsas <span class="num" id="ajustes-n-avulsas"></span></summary>
+      <div class="aviso" style="margin:0 0 10px">Sem prova atrás: entram na meta do dia com o peso da matéria mais leve, fora do simulado.</div>
+      <div id="avulsas-corpo"></div>
+    </details>
+  </div>
 
-  <div style="margin-top:24px" class="rotulo">Conta e sincronização</div>
-  <div id="conta-corpo"></div>
+  <div class="card">
+    <div class="rotulo">Conta</div>
+    <div id="conta-corpo"></div>
+  </div>
+
+  <div class="card">
+    <div class="rotulo">Este aparelho</div>
+    <div class="stat"><span>Versão</span><span class="n" id="versao-msg">–</span></div>
+    <div class="stat"><span>Sem internet</span><span class="n" id="offline-msg">–</span></div>
+    <div class="stat"><span>Armazenamento</span><span class="n" id="armazenamento-msg">–</span></div>
+    <div id="ajustes-msg" class="aviso" style="display:none"></div>
+    <button class="pequeno fantasma" id="versao-checar" style="margin-top:10px;width:100%;display:none">Verificar atualização</button>
+  </div>
 
   <!-- Backup manual (arquivo ou texto para colar num e-mail): só na versão
        de arquivo único (offline.html), que não tem conta. Na versão
        publicada a sincronização da conta é o caminho único e automático —
        duas formas de guardar o mesmo progresso confundiam, e restaurar um
        texto antigo por cima do estado sincronizado desfazia respostas. -->
-  <div id="backup-bloco" style="display:none">
-  <div style="margin-top:24px" class="rotulo">Backup</div>
+  <div id="backup-bloco" class="card" style="display:none">
+  <div class="rotulo">Backup</div>
   <div class="aviso" id="backup-info">–</div>
   <div style="display:flex;gap:9px;margin-top:10px">
     <button class="pequeno fantasma" onclick="exportar()">Baixar arquivo</button>
@@ -576,20 +645,15 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   </div>
   <input type="file" id="arq" accept="application/json" style="display:none" onchange="importar(this)">
   </div>
-  <div id="ajustes-msg" class="aviso"></div>
 
-  <div style="margin-top:24px" class="rotulo">Uso offline</div>
-  <div class="aviso" id="offline-msg">–</div>
-  <div class="aviso" id="armazenamento-msg" style="margin-top:2px"></div>
-  <div class="aviso" id="versao-msg" style="margin-top:2px"></div>
-  <button class="pequeno fantasma" id="versao-checar" style="margin-top:8px;display:none">Verificar atualização agora</button>
-
-  <div style="margin-top:28px" class="rotulo">Zona de risco</div>
-  <button class="pequeno fantasma" style="margin-top:10px;color:var(--coral);border-color:#E9C4C1" onclick="zerar()">Apagar todo o progresso</button>
-  <div style="display:flex;gap:9px;margin-top:9px;align-items:center;flex-wrap:wrap">
-    <select id="zerar-materia-sel" style="flex:1 1 auto;min-width:160px"></select>
-    <button class="pequeno fantasma" style="color:var(--coral);border-color:#E9C4C1" onclick="zerarMateria(document.getElementById('zerar-materia-sel').value)">Apagar progresso desta matéria</button>
-  </div>
+  <details class="card ajuste-risco">
+    <summary>Apagar progresso</summary>
+    <div style="display:flex;gap:9px;margin-top:10px;align-items:center;flex-wrap:wrap">
+      <select id="zerar-materia-sel" style="flex:1 1 auto;min-width:160px"></select>
+      <button class="pequeno fantasma perigo" onclick="zerarMateria(document.getElementById('zerar-materia-sel').value)">Apagar desta matéria</button>
+    </div>
+    <button class="pequeno fantasma perigo" style="margin-top:10px;width:100%" onclick="zerar()">Apagar todo o progresso</button>
+  </details>
 </div>
 
 <!-- ============ PROPOR QUESTÃO ============ -->
@@ -2210,7 +2274,9 @@ async function migrarReescritas(){
 /* =======================================================================
    NAVEGAÇÃO
    ======================================================================= */
+let TELA = "carregando";   // tela visível agora — a atualização olha isto (emFoco)
 function ir(nome){
+  TELA = nome;
   document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));
   document.getElementById("tela-"+nome).classList.add("ativa");
   window.scrollTo(0,0);
@@ -3881,6 +3947,8 @@ function finalizarSimulado(){
 /* A divisão completa em matérias e tópicos vive na tela Matérias. Aqui o
    trabalho é outro: ranquear o que está menos dominado, do pior para o
    melhor, considerando só o que já foi respondido. */
+/* matérias abertas na tela Estatísticas, só enquanto a aba vive */
+const statsAbertas = {};
 function pintarStats(){
   /* os cards de gráfico e de banco moravam na tela inicial e vieram para cá
      quando a navegação por abas entrou: a tela inicial ficou só com o que é
@@ -3946,8 +4014,9 @@ function pintarStats(){
     linhaEspera("· "+((MATERIAS[m]||{}).nome || m), pm.vencidas+" de "+pm.total);
   });
 
-  /* ranqueia pelo nível mais fino que a questão tem: o subtópico quando
-     existe, senão o tópico. É onde dá para agir.
+  /* Domínio por MATÉRIA, do menos para o mais dominado; tocar na matéria abre
+     os assuntos dela (subtópico quando existe, senão o tópico — é onde dá
+     para agir), na mesma ordem.
      Critério é CAIXA MÉDIA (Leitner), não acurácia: acurácia mistura
      "acertei de sorte" com "já domino" — duas respostas certas dão 100% e
      empurram pro fim da lista algo que nunca foi revisado de verdade.
@@ -3955,37 +4024,59 @@ function pintarStats(){
      crescer (registrar()), então é sinal de retenção mais forte que o
      motor já produz. Acurácia continua na mesma barra de sempre, só não
      é mais quem ordena. */
-  const itens = {};
+  const soma = (o, c)=>{ o.a += c.acertos; o.t += c.acertos + c.erros; o.n++; o.caixas += c.caixa; };
+  const porMateria = {};
   BANCO.forEach(q=>{
     const c = E.cartoes[q.id]; if(!c) return;
-    const k = (q.s || q.t) + " " + q.m;
-    itens[k] = itens[k] || {a:0, t:0, n:0, caixas:0, rotulo:(q.s || q.t), acima:(q.s ? q.t : (MATERIAS[q.m]||{}).nome || q.m)};
-    itens[k].a += c.acertos; itens[k].t += c.acertos + c.erros;
-    itens[k].n++; itens[k].caixas += c.caixa;
+    const pm = porMateria[q.m] = porMateria[q.m] || {a:0, t:0, n:0, caixas:0, assuntos:{}};
+    soma(pm, c);
+    const k = q.s || q.t;
+    pm.assuntos[k] = pm.assuntos[k] || {a:0, t:0, n:0, caixas:0, rotulo:k, acima:(q.s ? q.t : "")};
+    soma(pm.assuntos[k], c);
   });
-  const chaves = Object.keys(itens).filter(k=>itens[k].t>0)
-    .sort((x,y)=>(itens[x].caixas/itens[x].n)-(itens[y].caixas/itens[y].n));
+  const media = d=> d.caixas/d.n;
+  const materias = Object.keys(porMateria).filter(m=>porMateria[m].t>0)
+    .sort((x,y)=>media(porMateria[x])-media(porMateria[y]));
   const c = document.getElementById("stats-corpo");
   c.innerHTML = "";
-  if(chaves.length===0){
-    c.innerHTML = '<div class="vazio">Responda algumas questões e as estatísticas aparecem aqui, do assunto menos dominado para o mais dominado. A divisão completa está em Matérias.</div>';
+  if(materias.length===0){
+    c.innerHTML = '<div class="vazio">Responda algumas questões e as estatísticas aparecem aqui, da matéria menos dominada para a mais dominada. A divisão completa está em Matérias.</div>';
     return;
   }
-  const card = document.createElement("div"); card.className = "card";
-  chaves.forEach(k=>{
-    const d = itens[k];
-    const linha = document.createElement("div"); linha.className = "stat";
-    const esq = document.createElement("span");
-    const nome = document.createElement("div"); nome.textContent = d.rotulo;
-    const acima = document.createElement("div");
-    acima.style.cssText = "font-size:11.5px;color:var(--tinta2)";
-    acima.textContent = d.acima + " · caixa média " + (d.caixas/d.n).toFixed(1);
-    esq.appendChild(nome); esq.appendChild(acima);
-    linha.appendChild(esq);
-    linha.appendChild(miniBarra({ac:d.a, resp:d.t}));
-    card.appendChild(linha);
+  materias.forEach(m=>{
+    const d = porMateria[m];
+    const caixa = document.createElement("div");
+    caixa.className = "materia" + (statsAbertas[m] ? " aberta" : "");
+    const cab = document.createElement("button");
+    cab.className = "cabM";
+    const seta = document.createElement("span"); seta.className = "seta"; seta.textContent = "▶";
+    const nome = document.createElement("span"); nome.className = "nome"; nome.textContent = nomeNaTela(m);
+    const num = document.createElement("span"); num.className = "num";
+    num.textContent = "caixa "+media(d).toFixed(1)+" · "+d.n+" vistas";
+    cab.appendChild(seta); cab.appendChild(nome);
+    const barra = miniBarra({ac:d.a, resp:d.t}); if(barra) cab.appendChild(barra);
+    cab.appendChild(num);
+    cab.onclick = ()=>{ statsAbertas[m] = !statsAbertas[m]; caixa.classList.toggle("aberta", statsAbertas[m]); };
+    caixa.appendChild(cab);
+    const corpo = document.createElement("div"); corpo.className = "corpoM";
+    Object.keys(d.assuntos).filter(k=>d.assuntos[k].t>0)
+      .sort((x,y)=>media(d.assuntos[x])-media(d.assuntos[y]))
+      .forEach(k=>{
+        const s2 = d.assuntos[k];
+        const linha = document.createElement("div"); linha.className = "stat";
+        const esq = document.createElement("span");
+        const nm = document.createElement("div"); nm.textContent = s2.rotulo;
+        const acima = document.createElement("div");
+        acima.style.cssText = "font-size:11.5px;color:var(--tinta2)";
+        acima.textContent = (s2.acima ? s2.acima+" · " : "") + "caixa média " + media(s2).toFixed(1);
+        esq.appendChild(nm); esq.appendChild(acima);
+        linha.appendChild(esq);
+        const b2 = miniBarra({ac:s2.a, resp:s2.t}); if(b2) linha.appendChild(b2);
+        corpo.appendChild(linha);
+      });
+    caixa.appendChild(corpo);
+    c.appendChild(caixa);
   });
-  c.appendChild(card);
   const bt = document.createElement("button");
   bt.className = "pequeno"; bt.style.width = "100%";
   bt.textContent = "Revisar só o caderno de erros";
@@ -4125,13 +4216,12 @@ function pintarConta(){
     /* sem botão de sincronizar: é automático (ver os gatilhos junto de
        sincronizar()); a linha de status diz como está */
     c.innerHTML =
-      '<div class="aviso">Conectado como <strong></strong></div>'+
-      '<div class="aviso" id="conta-status">–</div>'+
-      '<div class="aviso">Seu progresso vai para a conta sozinho: ao abrir o app, a cada resposta, '+
-        'ao voltar para o app e quando a internet volta. Sem internet, as respostas esperam no aparelho.</div>'+
-      '<div style="display:flex;gap:9px;margin-top:9px">'+
-        '<button class="pequeno fantasma" id="conta-sair">Sair</button>'+
-      '</div>';
+      '<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'+
+        '<strong style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14.5px"></strong>'+
+        '<button class="pequeno fantasma" id="conta-sair" style="width:auto;flex:none">Sair</button>'+
+      '</div>'+
+      '<div class="aviso" id="conta-status" style="margin-top:6px">–</div>'+
+      '<div class="aviso" style="margin-top:2px">Sincroniza sozinho. Sem internet, as respostas esperam no aparelho.</div>';
     c.querySelector("strong").textContent = SESSAO.email || "–";
     pintarStatusSync();
     // recarrega em vez de repintar: login é obrigatório agora, então sair
@@ -4965,25 +5055,44 @@ function pintarConcursos(){
   c.innerHTML = "";
   const publicos = CONCURSOS.filter(k=>k.tipo === "concurso-publico");
   const seletivos = CONCURSOS.filter(k=>k.tipo === "processo-seletivo");
-  if(publicos.length){
-    c.appendChild(tituloSecao("Concursos públicos"));
-    publicos.forEach(k=> c.appendChild(linhaSelecao(
+  const grupo = (titulo, lista)=>{
+    if(!lista.length) return;
+    if(publicos.length && seletivos.length) c.appendChild(tituloSecao(titulo));
+    lista.forEach(k=> c.appendChild(linhaSelecao(
       k.cargo + (k.orgao ? " — "+k.orgao : ""), detalheConcurso(k), E.concursos.indexOf(k.id) >= 0,
       cx=>alternarConcurso(k.id, cx)
     )));
-  }
-  if(seletivos.length){
-    c.appendChild(tituloSecao("Processos seletivos"));
-    seletivos.forEach(k=> c.appendChild(linhaSelecao(
-      k.cargo + (k.orgao ? " — "+k.orgao : ""), detalheConcurso(k), E.concursos.indexOf(k.id) >= 0,
-      cx=>alternarConcurso(k.id, cx)
-    )));
-  }
-  c.appendChild(tituloSecao("Matérias avulsas"));
-  ORDEM_MATERIAS.forEach(mid=> c.appendChild(linhaSelecao(
+  };
+  grupo("Concursos públicos", publicos);
+  grupo("Processos seletivos", seletivos);
+  const a = document.getElementById("avulsas-corpo");
+  a.innerHTML = "";
+  ORDEM_MATERIAS.forEach(mid=> a.appendChild(linhaSelecao(
     (MATERIAS[mid]||{}).nome || mid, null, E.materiasAvulsas.indexOf(mid) >= 0,
     cx=>alternarMateriaAvulsa(mid, cx)
   )));
+  pintarResumoEstudo();
+}
+/* o que a conta segue, escrito no topo de Ajustes — para ver sem abrir as
+   listas, que ficam recolhidas */
+function pintarResumoEstudo(){
+  const box = document.getElementById("ajustes-estuda"); if(!box) return;
+  box.innerHTML = "";
+  const seguidos = CONCURSOS.filter(k=>E.concursos.indexOf(k.id) >= 0);
+  seguidos.forEach(k=>{
+    const d = document.createElement("div"); d.className = "estuda-item";
+    d.textContent = k.cargo + (k.orgao ? " — "+k.orgao : "");
+    const sm = document.createElement("small"); sm.textContent = detalheConcurso(k);
+    d.appendChild(sm); box.appendChild(d);
+  });
+  if(E.materiasAvulsas.length){
+    const d = document.createElement("div"); d.className = "estuda-item";
+    d.textContent = "Avulsas: "+E.materiasAvulsas.map(m=>(MATERIAS[m]||{}).nome || m).join(", ");
+    box.appendChild(d);
+  }
+  if(!box.children.length) box.innerHTML = '<div class="aviso" style="margin:0">Nada marcado ainda.</div>';
+  document.getElementById("ajustes-n-concursos").textContent = seguidos.length+" de "+CONCURSOS.length;
+  document.getElementById("ajustes-n-avulsas").textContent = E.materiasAvulsas.length+" de "+ORDEM_MATERIAS.length;
 }
 
 function alternarConcurso(id, checkbox){
@@ -5000,6 +5109,7 @@ function alternarConcurso(id, checkbox){
      — manter o escopo apontando para fora da lista travaria a meta em zero */
   if(E.concursos.indexOf(E.escopoEstudo) < 0) E.escopoEstudo = null;
   salvar();
+  pintarResumoEstudo();
   // sem reload: a união de matérias mudou, atualizarUniaoDeMaterias() busca
   // (ou poda) o banco em segundo plano — a pessoa continua em Ajustes
   atualizarUniaoDeMaterias();
@@ -5019,6 +5129,7 @@ function alternarMateriaAvulsa(id, checkbox){
   }
   E.materiasAvulsas = marcada ? E.materiasAvulsas.filter(x=>x!==id) : E.materiasAvulsas.concat([id]);
   salvar();
+  pintarResumoEstudo();
   // sem reload — ver atualizarUniaoDeMaterias()
   atualizarUniaoDeMaterias();
 }
@@ -5035,76 +5146,61 @@ function pintarAjustes(){
     selZerar.appendChild(op);
   });
   let grava=true; try{ localStorage.setItem("t","1"); localStorage.removeItem("t"); }catch(e){ grava=false; }
-  document.getElementById("ajustes-msg").textContent = grava
-    ? "O progresso está sendo salvo neste aparelho."
-    : "Este ambiente não permite salvar dados: o progresso vale só enquanto a aba estiver aberta. Publicado num endereço https, salva normalmente.";
+  /* só aparece no caso ruim — salvar normalmente é o esperado, não notícia */
+  const msg = document.getElementById("ajustes-msg");
+  msg.style.display = grava ? "none" : "";
+  msg.textContent = grava ? "" : "Este ambiente não permite salvar dados: o progresso vale só enquanto a aba estiver aberta. Publicado num endereço https, salva normalmente.";
 
   document.getElementById("backup-bloco").style.display = window.DADOS ? "" : "none";
   document.getElementById("backup-info").textContent = E.ultimoBackup
-    ? "Último backup em "+E.ultimoBackup.split("-").reverse().join("/")+". A conta já sincroniza sozinha — isto aqui é só uma cópia extra, sem hora certa pra fazer."
-    : "A conta já sincroniza o progresso sozinha. Isto aqui é uma cópia extra, útil se o servidor ficar fora do ar ou algo der errado — não é obrigatório.";
+    ? "Último backup em "+E.ultimoBackup.split("-").reverse().join("/")+"."
+    : "Uma cópia extra do progresso, para guardar fora do aparelho.";
 
   const arm = document.getElementById("armazenamento-msg");
-  const usado = ARMAZENAMENTO.usadoMB === null ? "" : " Usando "+ARMAZENAMENTO.usadoMB.toFixed(1).replace(".",",")+" MB.";
-  arm.textContent = ARMAZENAMENTO.persistente === true
-      ? "Armazenamento permanente ativado: o aparelho não apaga seu progresso para liberar espaço."+usado
-    : ARMAZENAMENTO.persistente === false
-      ? "O navegador não garantiu armazenamento permanente. Abrir o app pela Tela de Início ajuda. Suas respostas também ficam na conta."+usado
-    : usado.trim();
+  const usado = ARMAZENAMENTO.usadoMB === null ? "" : ARMAZENAMENTO.usadoMB.toFixed(1).replace(".",",")+" MB";
+  arm.textContent = [
+    ARMAZENAMENTO.persistente === true ? "permanente"
+      : ARMAZENAMENTO.persistente === false ? "não garantido" : "",
+    usado
+  ].filter(Boolean).join(" · ") || "–";
 
   const off = document.getElementById("offline-msg");
-  if(window.DADOS) off.textContent = "Esta é a versão de arquivo único: o banco está embutido, e ela abre sem servidor e sem internet. Gerada por gerar-offline.ps1.";
-  else if(!("serviceWorker" in navigator)) off.textContent = "Este navegador não guarda o app para uso offline.";
-  else if(location.protocol === "file:") off.textContent = "Aberto como arquivo local, sem o banco embutido — não vai carregar. Use o offline.html, ou publique os arquivos num endereço https.";
+  if(window.DADOS) off.textContent = "arquivo único";
+  else if(!("serviceWorker" in navigator)) off.textContent = "não funciona";
+  else if(location.protocol === "file:") off.textContent = "use o offline.html";
   else navigator.serviceWorker.getRegistration().then(r=>{
-    off.textContent = r ? "App guardado no aparelho: funciona sem internet." : "Ainda não guardado. Abra o app uma vez com internet para concluir.";
+    off.textContent = r ? "funciona" : "abra uma vez com internet";
   });
 
-  /* qual versão está guardada neste aparelho, lida do nome do cache
-     ("prova-enf-vNNN") em vez de duplicar VERSAO aqui dentro — os dois
-     ficariam fora de sincronia um dia. Existe pra responder "por que estou
-     vendo algo desatualizado?" sem precisar abrir o DevTools: se o número
-     aqui já bate com o do sw.js publicado, o aparelho está em dia e o que
-     sobrou na tela é HTML antigo ainda vivo na memória, que só um
-     recarregamento de verdade troca — Verificar atualização agora força
-     essa checagem contra o servidor, do mesmo jeito que reg.update() já
-     roda sozinho ao voltar de segundo plano (ver o registro do service
-     worker, mais abaixo). */
+  /* versão guardada neste aparelho, lida do nome do cache ("prova-enf-vNNN")
+     em vez de duplicar VERSAO aqui — exclui "prova-enf-banco", mesmo motivo
+     de mostraVersaoCarregando(). O botão faz a mesma checagem de puxar a
+     tela: achou versão nova, a tela "Atualizando o app" assume. */
   const versaoMsg = document.getElementById("versao-msg");
   const btChecar = document.getElementById("versao-checar");
   if(window.DADOS || !("caches" in window) || !("serviceWorker" in navigator)){
-    versaoMsg.textContent = "";
+    versaoMsg.textContent = window.DADOS ? "arquivo único" : "–";
     btChecar.style.display = "none";
   } else {
     caches.keys().then(nomes=>{
-      // exclui "prova-enf-banco" — cache separado do banco (sw.js), mesmo
-      // motivo do comentário em mostraVersaoCarregando()
       const atual = nomes.find(n=>n.startsWith("prova-enf-") && n !== "prova-enf-banco");
-      versaoMsg.textContent = atual
-        ? "Versão guardada neste aparelho: "+atual.replace("prova-enf-","")
-        : "Ainda sem versão guardada.";
+      versaoMsg.textContent = atual ? atual.replace("prova-enf-","").replace(/^(v\d+).*/, "$1") : "ainda não guardada";
     });
     btChecar.style.display = "";
     btChecar.disabled = false;
-    btChecar.textContent = "Verificar atualização agora";
+    btChecar.textContent = ATUALIZACAO.pronta ? "Atualizar para a versão nova" : "Verificar atualização";
     btChecar.onclick = ()=>{
       btChecar.disabled = true; btChecar.textContent = "Verificando…";
-      navigator.serviceWorker.getRegistration().then(reg=>{
-        if(!reg) throw new Error("sem registro");
-        return reg.update();
-      }).then(()=>{
-        // se achou versão nova, o controllerchange (registro do SW, mais
-        // abaixo) já está cuidando do reload nesse instante; se não achou,
-        // não há o que recarregar — só avisa que está em dia
+      checarAtualizacao().then(()=>{
+        // achou versão nova: a tela "Atualizando" já está na frente
         setTimeout(()=>{
           btChecar.disabled = false;
-          btChecar.textContent = "Verificar atualização agora";
-          versaoMsg.textContent = "Já está na versão mais recente.";
+          btChecar.textContent = "Verificar atualização";
+          if(!ATUALIZACAO.esperando && !ATUALIZACAO.pronta) btChecar.textContent = "Já está na versão mais recente";
         }, 1200);
       }).catch(()=>{
         btChecar.disabled = false;
-        btChecar.textContent = "Verificar atualização agora";
-        versaoMsg.textContent = "Não foi possível checar agora — sem internet?";
+        btChecar.textContent = "Sem internet agora — tentar de novo";
       });
     };
   }
@@ -5213,40 +5309,121 @@ function zerarMateria(m){
   ir("inicio");
 }
 
-/* Guarda o app no aparelho para funcionar sem internet — e se atualiza
-   sozinho quando uma versão nova é publicada. Sem isto, um PWA instalado
-   (ícone na tela inicial, modo standalone) nunca "navega" de verdade: ele
-   só volta de segundo plano, e o service worker novo assume (skipWaiting +
-   clients.claim, já em sw.js) mas o JS antigo continua rodando na memória
-   até alguém forçar um recarregamento de verdade. Era por isso que a única
-   saída conhecida virou apagar o ícone e recolocar. */
+/* =======================================================================
+   ATUALIZAÇÃO AO ABRIR
+   O service worker é rede-primeiro (sw.js), então com internet boa o app já
+   abre com o código novo. O que faltava era a TROCA do service worker: a
+   versão nova era baixada com o app já aberto e, ao terminar, recarregava a
+   página no meio do que a pessoa estivesse fazendo.
+
+   Agora, ao abrir (ou voltar de segundo plano, ou pedir pela tela/Ajustes):
+   - sem versão nova, nada aparece e nada espera — o boot segue como sempre;
+   - com versão nova, a tela "Atualizando o app…" cobre o app enquanto ela
+     baixa e recarrega sozinha ao terminar. O botão "Abrir a versão atual"
+     libera o app na hora (o boot já estava rodando por baixo) e a versão nova
+     termina de baixar em segundo plano;
+   - se ela fica pronta depois disso, ou com a pessoa no meio de uma sessão,
+     não recarrega: aparece o aviso "Versão nova pronta · Atualizar" no topo,
+     e ela entra sozinha da próxima vez que o app voltar ao primeiro plano
+     fora de uma sessão.
+   Nunca recarrega durante um simulado (as respostas só gravam no fim, em
+   finalizarSimulado()). Sem PRAZO aqui de propósito: quem decide quanto
+   esperar é a pessoa, pelo botão — a tela só aparece quando há o que baixar.
+   ======================================================================= */
+const ATUALIZACAO = {
+  abertura: Date.now(),   // última "abertura": boot, volta ao primeiro plano ou pedido da pessoa
+  esperando: false,       // a tela "Atualizando" está na frente
+  pulou: false,           // tocou "Abrir a versão atual" nesta abertura
+  pronta: false           // versão nova já assumiu; falta só recarregar
+};
+const JANELA_ABERTURA_MS = 20000;
+/* telas em que recarregar sozinho perderia trabalho ou interromperia o cartão */
+const TELAS_DE_FOCO = ["estudo","resumo","rodada","simulado","simulado-inicio","editor","propor"];
+const emFoco = ()=> !!SIM || TELAS_DE_FOCO.indexOf(TELA) >= 0;
+
+function mostrarAtualizando(){
+  if(ATUALIZACAO.esperando || ATUALIZACAO.pulou) return;
+  ATUALIZACAO.esperando = true;
+  document.getElementById("atualizando-msg").textContent = "Baixando a versão nova. Abre sozinho quando terminar.";
+  document.getElementById("atualizando").classList.add("ativo");
+  // internet lenta: deixa claro que dá pra seguir sem esperar
+  setTimeout(()=>{
+    if(!ATUALIZACAO.esperando) return;
+    document.getElementById("atualizando-msg").textContent =
+      "A internet está lenta. Você pode abrir a versão atual: a nova termina de baixar por trás e entra na próxima vez que abrir o app.";
+  }, 8000);
+}
+function esconderAtualizando(){
+  ATUALIZACAO.esperando = false;
+  document.getElementById("atualizando").classList.remove("ativo");
+}
+function pularAtualizacao(){
+  ATUALIZACAO.pulou = true;
+  esconderAtualizando();
+}
+/* recarrega para trocar o código em memória pelo novo. `pedido` = a pessoa
+   tocou em Atualizar; sem ele, só recarrega fora de sessão. */
+function aplicarAtualizacao(pedido){
+  if(SIM){
+    if(pedido) alert("Termine o simulado primeiro: as respostas só são gravadas no fim.");
+    return false;
+  }
+  if(!pedido && emFoco()) return false;
+  location.reload();
+  return true;
+}
+/* uma "abertura" nova: a tela de atualização pode aparecer de novo */
+function novaAbertura(){
+  ATUALIZACAO.abertura = Date.now();
+  ATUALIZACAO.pulou = false;
+}
+/* checagem pedida pela pessoa (puxar a tela, botão em Ajustes) */
+function checarAtualizacao(){
+  if(ATUALIZACAO.pronta) return aplicarAtualizacao(true) ? Promise.resolve() : Promise.resolve();
+  novaAbertura();
+  if(!("serviceWorker" in navigator)) return Promise.resolve();
+  return navigator.serviceWorker.getRegistration().then(reg=>{
+    if(!reg) throw new Error("sem registro");
+    return reg.update();
+  });
+}
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  /* sem service worker controlando a página (primeira visita), o que veio já
+     é o código mais novo, direto da rede — não há "versão atual" para trocar */
+  const tinhaControlador = !!navigator.serviceWorker.controller;
   window.addEventListener("load", ()=>{
     navigator.serviceWorker.register("sw.js").then(reg=>{
-      /* controllerchange dispara quando o SW novo termina de assumir.
-         Recarrega a página pra trocar o JS antigo em memória pelo novo —
-         mas nunca no meio de um simulado em andamento, cujas respostas só
-         são gravadas no fim (finalizarSimulado): um reload ali perderia a
-         prova inteira, o mesmo risco que sairDoSimulado() já avisa antes
-         de sair. Espera o simulado acabar, checando a cada poucos
-         segundos, antes de recarregar. */
-      let jaRecarregou = false;
-      const recarregarQuandoSeguro = ()=>{
-        if(jaRecarregou) return;
-        if(SIM){ setTimeout(recarregarQuandoSeguro, 4000); return; }
-        jaRecarregou = true;
-        location.reload();
+      const acompanhar = sw=>{
+        if(!sw || !tinhaControlador) return;
+        if(Date.now() - ATUALIZACAO.abertura < JANELA_ABERTURA_MS && !emFoco()) mostrarAtualizando();
+        // download falhou (internet caiu no meio): libera o app, tenta de novo na próxima abertura
+        sw.addEventListener("statechange", ()=>{ if(sw.state === "redundant") esconderAtualizando(); });
       };
-      navigator.serviceWorker.addEventListener("controllerchange", recarregarQuandoSeguro);
+      if(reg.installing) acompanhar(reg.installing);
+      reg.addEventListener("updatefound", ()=>acompanhar(reg.installing));
+
+      /* controllerchange = a versão nova assumiu (skipWaiting + clients.claim). */
+      navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+        if(!tinhaControlador || ATUALIZACAO.pronta) return;
+        ATUALIZACAO.pronta = true;
+        if(ATUALIZACAO.esperando && aplicarAtualizacao(false)) return;
+        esconderAtualizando();
+        document.getElementById("aviso-versao").classList.add("ativo");
+      });
 
       /* Um PWA standalone raramente "recarrega a página" sozinho — reabrir
-         só reativa a mesma aba/processo, sem passar pelo fluxo normal de
-         checagem de atualização do navegador. Forçar reg.update() toda vez
-         que o app volta ao primeiro plano é o que faz essa checagem
-         acontecer sem depender de fechar e abrir de verdade. */
+         só reativa a mesma aba/processo. Voltar ao primeiro plano conta como
+         abrir: com versão já pronta, entra agora (fora de sessão); sem, checa. */
       document.addEventListener("visibilitychange", ()=>{
-        if(document.visibilityState === "visible") reg.update().catch(()=>{});
+        if(document.visibilityState !== "visible") return;
+        novaAbertura();
+        if(ATUALIZACAO.pronta){ aplicarAtualizacao(false); return; }
+        reg.update().catch(()=>{});
       });
+
+      // o navegador já checa sw.js ao carregar; isto cobre o app instalado
+      reg.update().catch(()=>{});
     }).catch(()=>{});
   });
 }
@@ -5295,10 +5472,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       // por conta própria; só reg.update() pode, indiretamente, acionar o
       // controllerchange lá em cima, que aí sim recarrega de verdade
       sincronizar();
-      (navigator.serviceWorker
-        ? navigator.serviceWorker.getRegistration().then(reg => reg && reg.update())
-        : Promise.resolve()
-      ).catch(()=>{}).finally(()=>{
+      checarAtualizacao().catch(()=>{}).finally(()=>{
         // chegou até aqui sem o controllerchange ter disparado um reload:
         // não havia versão nova do app, só some a barra
         setTimeout(()=>{ barra.style.height = "0"; }, 350);

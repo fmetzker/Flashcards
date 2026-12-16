@@ -17,6 +17,21 @@ que o código já diz não vem: some.
 
 ---
 
+## Atualizar ao abrir, Ajustes enxutos e Estatísticas por matéria (dezembro/2026, v339)
+
+- **Atualização:** a versão nova era baixada com o app já aberto e, ao
+  terminar, recarregava a página no meio do que a pessoa fazia; e cada versão
+  rebaixava os 3+ MB do banco inteiro, lento na internet do navio. Agora a
+  instalação baixa só o banco que falta, e ao abrir com versão nova aparece
+  "Atualizando o app…" com o botão "Abrir a versão atual". Pulou ou estava
+  numa sessão: aviso "Versão nova pronta" no topo, sem recarregar sozinho.
+- **Ajustes:** três cartões (o que você estuda, conta, este aparelho) e
+  "Apagar progresso" recolhido. As listas de concursos e matérias ficam
+  fechadas, com o que a conta segue escrito no topo.
+- **Estatísticas:** "Domínio por assunto" (uma lista longa de assuntos de
+  todas as matérias misturados) virou "Domínio por matéria", e cada matéria
+  abre os assuntos dela.
+
 ## Revisões fora do recorte paravam o contador (dezembro/2026, v338)
 
 O botão "Revisar X de N" e a lista de revisões por dia contavam a revisão de

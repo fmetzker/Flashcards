@@ -3,7 +3,7 @@
    mais questões), troque o número da VERSAO abaixo. É isso que faz o
    aparelho baixar o arquivo novo em vez de continuar servindo o antigo. */
 
-const VERSAO = "v338-revisao-do-recorte";
+const VERSAO = "v339-atualiza-ao-abrir";
 const CACHE = "prova-enf-" + VERSAO;
 
 /* Cache do BANCO (tudo debaixo de ./banco/) é separado do cache do APP, e
@@ -43,19 +43,32 @@ const ARQUIVOS = [
    código do app, e sem eles o app offline perde peça (matérias, migração de
    progresso, histórico de questão reescrita, árvore do edital, travas de
    pré-requisito, respectivamente). */
+/* O app shell vem com {cache:"reload"} para não gravar na versão nova um
+   arquivo velho tirado do cache HTTP do navegador (o GitHub Pages manda
+   max-age=600). Do banco, a atualização baixa só o que FALTA em CACHE_BANCO:
+   o que já está lá é mantido fresco pelo handler de fetch (rede primeiro), e
+   rebaixar os 3+ MB a cada versão do código deixava a atualização lenta na
+   internet do navio — é ela que a tela "Atualizando o app" espera. */
+const BANCO_FIXO = [
+  "./banco/materias.json",
+  "./banco/indice-legado.json",
+  "./banco/reescritas.json",
+  "./banco/topicos.json",
+  "./banco/requisitos.json"
+];
+function guardarSeFaltar(cache, urls){
+  return Promise.all(urls.map(url => cache.match(url).then(tem => tem || cache.add(url))));
+}
 self.addEventListener("install", evento => {
   evento.waitUntil(
     Promise.all([
-      caches.open(CACHE).then(cache => cache.addAll(ARQUIVOS)),
-      caches.open(CACHE_BANCO).then(cache => cache.addAll([
-        "./banco/materias.json",
-        "./banco/indice-legado.json",
-        "./banco/reescritas.json",
-        "./banco/topicos.json",
-        "./banco/requisitos.json"
-      ]).then(() => fetch("./banco/materias.json"))
-        .then(r => r.json())
-        .then(materias => cache.addAll(materias.map(m => "./banco/" + m.id + ".json"))))
+      caches.open(CACHE).then(cache => cache.addAll(ARQUIVOS.map(u => new Request(u, { cache: "reload" })))),
+      caches.open(CACHE_BANCO).then(cache => guardarSeFaltar(cache, BANCO_FIXO)
+        // a lista de matérias vem da rede (matéria nova entra já); sem rede, do cache
+        .then(() => fetch("./banco/materias.json", { cache: "no-store" })
+          .then(r => r.ok ? r.json() : Promise.reject(new Error("materias.json")))
+          .catch(() => cache.match("./banco/materias.json").then(r => r.json())))
+        .then(materias => guardarSeFaltar(cache, materias.map(m => "./banco/" + m.id + ".json"))))
     ]).then(() => self.skipWaiting())
   );
 });

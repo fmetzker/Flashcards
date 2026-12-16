@@ -88,6 +88,14 @@ no Safari do iPhone sem nenhuma etapa de compilação.
    mesmo sem questão nenhuma ter mudado. Nunca incluir `CACHE_BANCO` no
    filtro de limpeza do `activate()`.
 
+   **A instalação de uma versão nova só baixa do banco o que falta em
+   `CACHE_BANCO`** (o resto o handler de fetch já mantém fresco), e o app
+   shell vem com `{cache:"reload"}`. É o tempo dessa instalação que a tela
+   "Atualizando o app…" espera ao abrir (ATUALIZAÇÃO AO ABRIR, no
+   `index.html`): ela só aparece quando há versão nova, tem o botão "Abrir a
+   versão atual" e nunca recarrega no meio de uma sessão ou simulado — nesses
+   casos fica o aviso "Versão nova pronta" no topo.
+
    **Os dois nomes começam com `"prova-enf-"`.** Qualquer código no
    `index.html` que procure "o cache do app" varrendo `caches.keys()` por
    esse prefixo (`mostraVersaoCarregando()` na tela de carregamento,
@@ -451,8 +459,9 @@ união, a mesma da fila), e "Estudar toda a matéria" também não sai dele.
 Recortada por um bloco só, de uma matéria só, ela aparece com o nome do bloco
 (`nomeNaTela()`): quem segue só o GCM de Angra vê "Raciocínio
 Lógico-Matemático", não a Matemática com Cálculo. A tela
-**Estatísticas** ranqueia do menos dominado para o mais dominado, pelo nível
-mais fino de cada questão, considerando só o que já foi respondido. O
+**Estatísticas** ranqueia as matérias do menos dominado para o mais dominado,
+considerando só o que já foi respondido; tocar na matéria abre os assuntos
+dela (o nível mais fino de cada questão), na mesma ordem. O
 critério é **caixa média do Leitner**, não acurácia: acurácia mistura
 "acertei de sorte" com "já domino" (duas respostas certas dão 100% mesmo
 sem nunca ter sido revisado de verdade), enquanto caixa alta só se ganha
