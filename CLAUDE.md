@@ -1048,31 +1048,34 @@ aparecendo enquanto o backlog não zerasse. Passou a ser o comportamento
 apresentação; quem entra na sessão continua decidido por fora (cota do
 bloco, escada de pré-requisito).
 
-**O "Estudar" da tela inicial anda em rodadas de `RODADA` (10) respostas,
-mas a sessão continua contínua.** A cada 10 respostas, uma pausa
-(`pausarRodada()`, tela `rodada`) mostra sabia/chutei/errei, a meta e as
-revisões ainda vencidas, com "Mais 10" e "Parar". "Mais 10" retoma a MESMA
-sessão (`S.lista`, `S.pos`, `S.pendentes` intactos) — não é voltar à lista
-fechada que existia antes da sessão contínua. Regras que não podem cair:
-  - **O botão promete só o que a rodada entrega.** Com revisão vencida, ele
-    diz "Revisar 10 de 34", nunca o atraso inteiro, e a contagem é
-    `resumoPendencias()`, que lê a mesma `fila().revisar` que a sessão
-    entrega primeiro.
+**Os cartões vêm de 1 em 1, sem rodada nem fim de bloco** (pedido dele,
+dezembro/2026; até a v339 o "Estudar" pausava a cada 10 com "Mais 10"). A
+sessão reabastece sozinha e só acaba quando a pessoa sai (✕) ou quando não
+há mais nada para hoje — no "Estudar", isso abre a tela `fim` com o placar
+da sessão e as feitas hoje. Regras que não podem cair:
+  - **Contagem do DIA no topo, ao lado de "Novo"/"Revisão"**, em QUALQUER
+    modo (Estudar, matéria, assunto, erros): "Feitas hoje: 22", de
+    `respondidasHoje()` = `E.diasTotal[hoje()]` — toda resposta do dia de
+    Brasília, de qualquer matéria, inclusive as que a sincronização trouxe de
+    outro aparelho; registrar() soma na hora, então funciona offline. Não é a
+    meta (`feitasHoje()` corta pela cota de cada bloco).
+  - **Onde a sessão reabastece, nada mostra o total do lote**: ele cresce a
+    cada reabastecimento e dá a sensação de que o estudo não acaba. Só
+    "Revisar erros" e "Você costuma errar", listas fechadas, mostram também
+    "3/12" no canto.
+  - **O botão da tela inicial diz o que vem primeiro**: com revisão vencida,
+    "Revisar 34 de hoje" ou "Revisar 34 pendentes" (contagem de
+    `resumoPendencias()`, a mesma `fila().revisar` que a sessão entrega
+    primeiro); sem revisão, "Estudar".
   - **Âmbar só com ATRASO** (revisão de dia anterior, `atrasadas > 0`).
     Revisão que vence hoje é o espaçamento funcionando, não pendência: botão
-    verde, "Revisar 8 de hoje". Pintar o dia normal de âmbar faria a cor
-    aparecer todo dia e deixar de significar alguma coisa. Vermelho é só o
-    aviso de "não dá tempo antes da prova".
-  - **Rodada só no "Estudar" da tela inicial** (modo `"normal"`). Estudo de
-    tópico pela tela Matérias (`"filtro"`) e "Revisar erros" não pausam.
-  - **Onde a sessão reabastece, o contador não mostra total**: o total cresce
-    a cada reabastecimento e dá a sensação de que o estudo não acaba. Na
-    rodada, "3/10"; no estudo de tópico, só o número do cartão; no "Revisar
-    erros", que é fechado, o total real.
-  - **"Atraso zerado" é fato, não enfeite**: aparece quando a rodada esvazia
-    a fila de revisão que existia ao começar, uma vez só. Cartão errado volta
-    para a caixa 1 com vencimento hoje, então só some da fila quando for
-    acertado.
+    verde. Pintar o dia normal de âmbar faria a cor aparecer todo dia e
+    deixar de significar alguma coisa. Vermelho é só o aviso de "não dá
+    tempo antes da prova".
+  - **"Atraso zerado" é fato, não enfeite**: um aviso (toast), uma vez por
+    sessão do "Estudar", quando a fila de revisão que existia ao começar
+    esvazia. Cartão errado volta para a caixa 1 com vencimento hoje, então só
+    some da fila quando for acertado.
   - **Sem estimativa de tempo** ("~6 min"): o app não mede quanto a pessoa
     demora por cartão, e o número seria inventado.
 
@@ -1097,7 +1100,7 @@ em camadas, cada critério só desempatando o anterior:
 7. **`id`** (`cmpId()`).
 
 Isto só decide a ORDEM — nada adianta revisão nem a esconde. Pesa quando a
-pessoa para no meio (rodadas de 10) ou o atraso passa da capacidade do dia:
+pessoa para no meio da sessão ou o atraso passa da capacidade do dia:
 o que fica para amanhã é o fim desta lista. Atraso em dias **não** é
 critério.
 

@@ -17,6 +17,19 @@ que o código já diz não vem: some.
 
 ---
 
+## Cartões de 1 em 1, sem rodadas de 10 (dezembro/2026, v340)
+
+- Desde a sessão contínua, o "Estudar" pausava a cada 10 respostas numa tela
+  de rodada ("Rodada concluída", "Mais 10", "Parar") e o botão da tela
+  inicial dizia "Estudar 10" ou "Revisar 10 de 34". Ele pediu para acabar
+  com isso: os cartões vêm de 1 em 1 até a pessoa sair ou acabar o dia.
+- No lugar do "3/10" no canto, a contagem do dia ("Feitas hoje: 22") ao lado
+  de "Novo"/"Revisão", em todos os modos, inclusive no estudo de uma matéria
+  ou assunto, onde antes só aparecia o número do cartão na sessão.
+- A tela da rodada virou só a tela final do "Estudar" ("Tudo feito por
+  hoje"); "Atraso zerado" passou a ser um aviso na hora em que acontece. A
+  ordem e o espaçamento dos cartões não mudaram.
+
 ## Atualizar ao abrir, Ajustes enxutos e Estatísticas por matéria (dezembro/2026, v339)
 
 - **Atualização:** a versão nova era baixada com o app já aberto e, ao

@@ -920,7 +920,7 @@ function prioridade(id){
 
    Nada aqui adianta revisão: o espaçamento continua mandando em QUANDO o
    cartão volta. Isto decide só a ORDEM entre os que já venceram — o que
-   importa quando a pessoa para no meio (rodadas de 10) ou quando o atraso
+   importa quando a pessoa para no meio da sessão ou quando o atraso
    passa da capacidade do dia: o que fica para trás é o fim desta lista.
 
    Critérios, cada um só desempatando o anterior:
@@ -1389,11 +1389,6 @@ function embaralhaOrdem(n){
    Hoje as duas coincidem — nada comprime intervalo —, mas `prox` é o que
    fila() lê para decidir o que vence, e o forecast tem que dizer o que a
    fila vai fazer, não o que a tabela de intervalos promete. */
-/* Tamanho da rodada do "Estudar" da tela inicial: a sessão continua
-   contínua (reabastece sozinha), só pausa a cada RODADA respostas para
-   mostrar o resultado e oferecer "mais 10" ou parar. */
-const RODADA = 10;
-
 /* O que o botão da tela inicial anuncia. `vencidas` é exatamente o que a
    sessão vai entregar primeiro (a mesma fila().revisar, que vem antes de
    cartão novo); `atrasadas` é a parte que já devia ter sido feita antes de
