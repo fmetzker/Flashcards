@@ -26,6 +26,8 @@ que o código já diz não vem: some.
 - No lugar do "3/10" no canto, a contagem do dia ("Feitas hoje: 22") ao lado
   de "Novo"/"Revisão", em todos os modos, inclusive no estudo de uma matéria
   ou assunto, onde antes só aparecia o número do cartão na sessão.
+- v341: ele pediu a contagem de volta no canto, em cima do id ("Hoje: 22"),
+  e um botão menor para "Abrir a versão atual" na tela de atualização.
 - A tela da rodada virou só a tela final do "Estudar" ("Tudo feito por
   hoje"); "Atraso zerado" passou a ser um aviso na hora em que acontece. A
   ordem e o espaçamento dos cartões não mudaram.

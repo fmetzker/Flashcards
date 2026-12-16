@@ -313,10 +313,6 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
    revisão é o que já entrou na repetição espaçada, mesmo sinal */
 .tag.azul{background:var(--azul-luz);color:var(--azul)}
 .tag.teimosa{background:var(--coral-luz);color:var(--coral)}
-/* contagem do dia ao lado de novo/revisão: texto, não etiqueta colorida —
-   é informação, não classifica o cartão */
-.tag.hoje{background:transparent;color:var(--tinta2);padding:3px 2px;font-weight:500;
-  font-family:var(--dado);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cabQ .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
 
 .crono{font-family:var(--dado);font-size:15px;font-weight:600}
@@ -360,8 +356,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   background:var(--escuro);color:#fff}
 #atualizando.ativo{display:flex}
 #atualizando .sub{color:#BFE0D6;margin-top:6px;max-width:320px;line-height:1.45}
-#atualizando button{margin-top:22px;width:auto;padding:11px 20px;background:transparent;
-  color:#fff;border:1px solid rgba(255,255,255,.45)}
+/* botão discreto de propósito (pedido dele): é a saída, não a ação principal */
+#atualizando button{margin-top:22px;width:auto;font-size:13px;font-weight:500;padding:7px 14px;
+  border-radius:99px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
 /* versão nova pronta, mas a pessoa estava no meio de algo: fica no topo até
    ela tocar (recarrega) ou o app voltar de segundo plano fora de uma sessão */
 .aviso-versao{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);
@@ -492,18 +489,15 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
            matéria/tópico logo abaixo), então aparece ANTES de responder —
            ver mostrarQuestao() -->
       <span class="tag" id="q-origem"></span>
-      <!-- respostas de HOJE (dia de Brasília), em qualquer modo de estudo:
-           a sessão não tem fim de bloco, então é isto que dá a noção de
-           quanto já foi feito — ver mostrarQuestao() -->
-      <span class="tag hoje" id="q-hoje"></span>
       <!-- questão que a pessoa sempre erra (ehTeimosa, motor.js): aparece
            antes de responder, como novo/revisão — não entrega a resposta -->
       <span class="tag teimosa" id="q-teimosa" style="display:none">Você costuma errar</span>
       <span class="tag suave" id="q-materia">–</span>
       <span class="tag" id="q-tag">–</span>
     </span>
-    <!-- contador da lista fechada ("Revisar erros", "Você costuma errar") +
-         id do cartão no banco, empilhados discretos no canto: o id é
+    <!-- contagem do DIA ("Hoje: 22", em qualquer modo de estudo) em cima do
+         id do cartão no banco, empilhados discretos no canto (pedido dele:
+         a contagem fica aqui, não ao lado de novo/revisão). O id é
          referência pra reportar/discutir um cartão específico (ex.:
          "reportei o 7d3eda0f1d"), sem competir com a pergunta -->
     <span class="cantoQ">
@@ -3164,14 +3158,13 @@ function mostrarQuestao(){
   document.getElementById("q-materia").style.display = "none";
   document.getElementById("q-tag").textContent = "";
   document.getElementById("q-tag").style.display = "none";
-  /* Contagem do DIA, ao lado de novo/revisão, em qualquer modo: a sessão
-     não tem fim de bloco, e o total do lote não aparece porque cresce a cada
+  /* Contagem do DIA no canto, em cima do id, em qualquer modo: a sessão não
+     tem fim de bloco, e o total do lote não aparece porque cresce a cada
      reabastecimento e daria a sensação de que o estudo nunca acaba. Só o
      "Revisar erros" e o "Você costuma errar", que são listas fechadas,
-     mostram também a posição na lista ("3/12") no canto. */
-  document.getElementById("q-hoje").textContent = "Feitas hoje: "+respondidasHoje();
-  document.getElementById("q-contador").textContent =
-    (S.modo === "erros" || S.modo === "teimosas") ? (S.pos+1)+"/"+S.lista.length : "";
+     somam a posição na lista ("Hoje: 22 · 3/12"). */
+  document.getElementById("q-contador").textContent = "Hoje: "+respondidasHoje()+
+    ((S.modo === "erros" || S.modo === "teimosas") ? " · "+(S.pos+1)+"/"+S.lista.length : "");
   document.getElementById("q-id").textContent = q.id;
   pintarEnunciado(document.getElementById("q-enunciado"), q);
   document.getElementById("q-expl").innerHTML = "";

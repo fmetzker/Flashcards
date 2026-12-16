@@ -1053,16 +1053,17 @@ dezembro/2026; até a v339 o "Estudar" pausava a cada 10 com "Mais 10"). A
 sessão reabastece sozinha e só acaba quando a pessoa sai (✕) ou quando não
 há mais nada para hoje — no "Estudar", isso abre a tela `fim` com o placar
 da sessão e as feitas hoje. Regras que não podem cair:
-  - **Contagem do DIA no topo, ao lado de "Novo"/"Revisão"**, em QUALQUER
-    modo (Estudar, matéria, assunto, erros): "Feitas hoje: 22", de
+  - **Contagem do DIA no canto, em cima do id do cartão** (pedido dele; na
+    v340 ficou ao lado de "Novo"/"Revisão" e ele pediu para voltar), em
+    QUALQUER modo (Estudar, matéria, assunto, erros): "Hoje: 22", de
     `respondidasHoje()` = `E.diasTotal[hoje()]` — toda resposta do dia de
     Brasília, de qualquer matéria, inclusive as que a sincronização trouxe de
     outro aparelho; registrar() soma na hora, então funciona offline. Não é a
     meta (`feitasHoje()` corta pela cota de cada bloco).
   - **Onde a sessão reabastece, nada mostra o total do lote**: ele cresce a
     cada reabastecimento e dá a sensação de que o estudo não acaba. Só
-    "Revisar erros" e "Você costuma errar", listas fechadas, mostram também
-    "3/12" no canto.
+    "Revisar erros" e "Você costuma errar", listas fechadas, somam a
+    posição: "Hoje: 22 · 3/12".
   - **O botão da tela inicial diz o que vem primeiro**: com revisão vencida,
     "Revisar 34 de hoje" ou "Revisar 34 pendentes" (contagem de
     `resumoPendencias()`, a mesma `fila().revisar` que a sessão entrega
