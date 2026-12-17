@@ -3371,13 +3371,31 @@ function seguirSessao(){
   if(S.modo === "erros" || S.modo === "teimosas"){ S = null; ir("inicio"); return; }
 
   const mais = montarLoteSessao(S.modo, S.filtro, new Set(S.lista));
+  /* Acabou o que havia, mas ainda tem repetição de cartão errado esperando a
+     vez (agendarRepeticao): ela vem agora, em vez de sumir com o fim da lista.
+     Antes, quem errava um dos últimos cartões perdia a repetição e via logo
+     "Você estudou tudo" (17/12). */
+  if(mais.length===0 && S.pendentes.length){
+    S.pendentes.sort((a,b)=> a.apareceEm - b.apareceEm);
+    S.lista.push(S.pendentes.shift().id);
+    mostrarQuestao();
+    return;
+  }
   if(mais.length===0){
     /* no "Estudar", o fim de tudo vira uma tela com o resultado, em vez de
        um alert() que joga direto no Início */
     if(S.modo === "normal"){ mostrarFim(); return; }
-    S = null;
-    alert("Você estudou tudo que havia disponível hoje!");
-    ir("inicio");
+    /* Acabou a matéria (ou o tópico) escolhida na tela Matérias: em vez de
+       fechar com um aviso, a sessão segue como o Estudar normal, com as
+       outras matérias que a pessoa segue, na mesma escada de níveis e na
+       mesma ordem (revisão vencida primeiro). Quando isso também acaba, vem
+       a mesma tela de fim do Estudar. Sem aviso próprio: o único aviso é o
+       de meta batida. Pedido dele em 17/12. */
+    S.modo = "normal"; S.filtro = null;
+    const resto = montarLoteSessao("normal", null, new Set(S.lista));
+    if(resto.length===0){ mostrarFim(); return; }
+    S.lista = S.lista.concat(resto);
+    mostrarQuestao();
     return;
   }
   S.lista = S.lista.concat(mais);
