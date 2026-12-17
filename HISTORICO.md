@@ -17,6 +17,22 @@ que o código já diz não vem: some.
 
 ---
 
+## Estatísticas só do que a pessoa segue (dezembro/2026, v343)
+
+- Pedido do Francisco: as Estatísticas mostravam o banco inteiro das matérias
+  carregadas e tudo o que já tinha sido respondido. Seguindo só o GCM de
+  Angra, "Questões no app" dava ~3.160 quando o recorte do edital tem ~1.320,
+  e metade das "Já vistas" era Aritmética e Classes de palavras de antes do
+  recorte.
+- Agora a tela conta só cartão de matéria inscrita e, dentro dela, do recorte
+  (`filtroInscricao()`, o mesmo corte da v338 na fila): totais, acurácia
+  geral, caderno de erros, questões que sempre erra, em espera, gráfico de
+  estado e domínio por matéria. O gráfico de 7 dias conta só matéria
+  inscrita (o dia não guarda o tópico); "Acurácia hoje" segue o total do dia.
+  Nada é apagado: a resposta antiga volta a contar se a prova voltar a ser
+  seguida. O caderno de erros e a revisão das que sempre erra trazem o mesmo
+  recorte, para o número da tela bater com o que a sessão entrega.
+
 ## Matéria some da sessão aberta ao bater a meta dela (dezembro/2026, v342)
 
 - Relato de uso: depois de bater a meta diária de Guarda Municipal, a sessão

@@ -62,7 +62,7 @@ const FUNCOES = [
   'profundidadeTopico', 'profundidadeSubtopico', 'porDesbloqueio', 'porDesbloqueioSub',
   'blocosDaMeta', 'noEscopo', 'travaExternaPendente', 'progressoDoDia', 'progressoPorBloco',
   'feitasHoje', 'cotaFechouAgora', 'montarLoteSessao', 'agendarRepeticao', 'resumoDoBanco',
-  'materiasInscritas', 'provaMaisProxima', 'blocoDe', 'embaralhaOrdem',
+  'materiasInscritas', 'filtroInscricao', 'provaMaisProxima', 'blocoDe', 'embaralhaOrdem',
   'revisoesPorDia', 'resumoPendencias', 'aplicarFoco', 'carregarConfig', 'carregarBancoParcial',
   'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
   'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',

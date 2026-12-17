@@ -190,6 +190,27 @@ module.exports = function (APP, t) {
     t.igual(soma, 1, 'a lista de revisões por dia conta só a do recorte');
   });
 
+  t.grupo('estatísticas só do que a pessoa segue');
+
+  t.teste('cartão fora do recorte não entra nas teimosas, no caderno de erros nem no filtro', async () => {
+    /* 17/12, pedido do Francisco: as Estatísticas mostram só as questões de
+       concursos e matérias inscritos. A resposta antiga fica em E.cartoes. */
+    await APP.montar({ concursos: ['angra-gcm-2026'] });
+    APP.abrirEscada();
+    const fora = APP.BANCO.find(q => !APP.noEscopo(APP.recorteDaFila(q.m), q));
+    const dentro = APP.BANCO.find(q => q.m === fora.m && APP.noEscopo(APP.recorteDaFila(q.m), q));
+    t.ok(fora && dentro, 'o GCM devia ter cartão dentro e fora do recorte');
+    const ruim = { caixa: 1, acertos: 0, erros: 5, prox: APP.hoje() };
+    APP.E.cartoes = { [fora.id]: { ...ruim }, [dentro.id]: { ...ruim } };
+    const inscrita = APP.filtroInscricao();
+    t.ok(inscrita(dentro) && !inscrita(fora), 'o filtro segue o recorte do edital');
+    t.ok(!inscrita(undefined), 'cartão de matéria que não está carregada não conta');
+    t.igual(APP.listaTeimosas(), [dentro.id], 'só a do recorte aparece como teimosa');
+    const lote = APP.montarLoteSessao('erros', null, new Set());
+    t.ok(lote.indexOf(fora.id) < 0, 'o caderno de erros não traz a de fora');
+    t.ok(fora.id in APP.E.cartoes, 'a resposta antiga continua guardada');
+  });
+
   t.teste('conta a data real de vencimento, não a caixa nominal', async () => {
     /* O balde é a data em `prox`, nunca a caixa. Vale para o progresso
        gravado antes de o teto dinâmico ser removido, que tem cartão de

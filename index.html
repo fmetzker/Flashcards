@@ -558,7 +558,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 <!-- ============ ESTATÍSTICAS ============ -->
 <div class="tela" id="tela-stats">
   <h1>Estatísticas</h1>
-  <div class="sub">Seu desempenho e o estado do banco</div>
+  <div class="sub">Só os concursos e matérias que você segue</div>
 
   <div class="card" style="margin-top:16px">
     <div class="rotulo">Cartões estudados — últimos 7 dias</div>
@@ -2613,7 +2613,16 @@ function pintarGraficos(){
      "quanto você estudou", e estudar matéria de outro concurso é esforço de
      verdade. A meta responde outra coisa — "quanto disso serve à prova em
      foco" — e por isso usa progressoDoDia(). */
-  const valores = dias.map(k => E.dias[k]||0);
+  /* Desde 17/12 (pedido do Francisco) conta só matéria inscrita: as
+     Estatísticas mostram o que a pessoa segue. O recorte dentro da matéria
+     não dá para separar aqui, porque o dia guarda só a contagem por matéria
+     (E.diasMateria); dia de antes dela fica com o número bruto. */
+  const inscritas = materiasInscritas();
+  const valores = dias.map(k => {
+    const pm = E.diasMateria && E.diasMateria[k];
+    if(!pm) return E.dias[k]||0;
+    return inscritas.reduce((n,m)=> n + (pm[m]||0), 0);
+  });
   const maxV = Math.max(1, ...valores);
 
   const barrasBox = document.getElementById("grafico-barras");
@@ -2636,11 +2645,13 @@ function pintarGraficos(){
      da subtração e sobrava, por acidente, dentro de "Em dia" — questão nunca
      estudada aparecendo como se estivesse em dia. Contar os quatro estados
      na mesma varredura elimina a sobra. */
-  const h = hoje(), totalBanco = BANCO.length;
   limparCacheGrau();
   atualizarEscada();
+  const inscrita = filtroInscricao();   // só o recorte dos inscritos (17/12)
+  const doRecorte = BANCO.filter(inscrita);
+  const h = hoje(), totalBanco = doRecorte.length;
   let novas = 0, revisar = 0, travadas = 0, emDia = 0;
-  BANCO.forEach(q=>{
+  doRecorte.forEach(q=>{
     const c = E.cartoes[q.id];
     if(!c){ if(grauAberto(q)) novas++; else travadas++; }
     else if(revisaoEmEspera(q)) travadas++;
@@ -3953,14 +3964,20 @@ function pintarStats(){
   }
   pintarGraficos();
 
-  let ac=0, tot=0, erros=0;
+  /* Só as questões dos concursos e matérias inscritos, no recorte do edital
+     (filtroInscricao, motor.js; pedido do Francisco, 17/12). O que foi
+     respondido fora continua guardado, só não entra na conta. */
+  const inscrita = filtroInscricao();
+  let ac=0, tot=0, erros=0, vistas=0;
   Object.keys(E.cartoes).forEach(id=>{
+    const q2=porId[id]; if(!inscrita(q2)) return;
     const c2=E.cartoes[id];
+    vistas++;
     ac+=c2.acertos;tot+=c2.acertos+c2.erros;
-    if(c2.caixa<=2&&c2.erros>0&&!(porId[id]&&revisaoEmEspera(porId[id])))erros++;
+    if(c2.caixa<=2&&c2.erros>0&&!revisaoEmEspera(q2))erros++;
   });
-  document.getElementById("n-banco").textContent = BANCO.length;
-  document.getElementById("n-vistas").textContent = Object.keys(E.cartoes).length;
+  document.getElementById("n-banco").textContent = BANCO.filter(inscrita).length;
+  document.getElementById("n-vistas").textContent = vistas;
   document.getElementById("n-acuracia").textContent = tot? Math.round(ac/tot*100)+"%" : "–";
   document.getElementById("n-erros").textContent = erros;
   pintarTeimosas();
@@ -4018,7 +4035,7 @@ function pintarStats(){
   const soma = (o, c)=>{ o.a += c.acertos; o.t += c.acertos + c.erros; o.n++; o.caixas += c.caixa; };
   const porMateria = {};
   BANCO.forEach(q=>{
-    const c = E.cartoes[q.id]; if(!c) return;
+    const c = E.cartoes[q.id]; if(!c || !inscrita(q)) return;
     const pm = porMateria[q.m] = porMateria[q.m] || {a:0, t:0, n:0, caixas:0, assuntos:{}};
     soma(pm, c);
     const k = q.s || q.t;

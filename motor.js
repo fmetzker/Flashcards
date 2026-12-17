@@ -630,8 +630,9 @@ function emEspera(){
   atualizarEscada();
   const h = hoje();
   const r = {total:0, vencidas:0, porMateria:{}};
+  const inscrita = filtroInscricao();
   BANCO.forEach(q=>{
-    if(!revisaoEmEspera(q)) return;
+    if(!inscrita(q) || !revisaoEmEspera(q)) return;
     const pm = r.porMateria[q.m] = r.porMateria[q.m] || {total:0, vencidas:0};
     const vencida = E.cartoes[q.id].prox <= h;
     r.total++; pm.total++;
@@ -650,6 +651,18 @@ function materiasInscritas(){
   INSCRITOS.forEach(c=> c.blocos.forEach(b=> b.materias.forEach(m=>{ usadas[m] = true; })));
   E.materiasAvulsas.forEach(m=>{ usadas[m] = true; });
   return ORDEM_MATERIAS.filter(m=>usadas[m]);
+}
+
+/* O que as Estatísticas contam (pedido do Francisco, 17/12: "apenas as
+   questões de cursos e matérias inscritas"): cartão de matéria inscrita (de
+   concurso seguido ou avulsa) e, dentro dela, no recorte do edital, o mesmo
+   corte de fila() e revisoesPorDia(). Resposta antiga de fora não sai de
+   E.cartoes: só deixa de entrar na conta, e volta a contar se a pessoa
+   voltar a seguir a prova que cobre o assunto. Devolve um teste q -> bool,
+   montado uma vez por pintura. */
+function filtroInscricao(){
+  const inscritas = new Set(materiasInscritas());
+  return q => !!q && inscritas.has(q.m) && noEscopo(recorteDaFila(q.m), q);
 }
 
 const blocoDe = q => blocoDaMateria[q.m];
@@ -876,8 +889,9 @@ function ehTeimosa(id){
 }
 /* as teimosas do banco carregado, as mais erradas primeiro */
 function listaTeimosas(){
+  const inscrita = filtroInscricao();   // só o que a pessoa segue (17/12)
   return Object.keys(E.cartoes)
-    .filter(id => porId[id] && ehTeimosa(id))
+    .filter(id => inscrita(porId[id]) && ehTeimosa(id))
     .sort((a,b) => (E.cartoes[b].erros - E.cartoes[a].erros) || cmpId(a,b));
 }
 
@@ -1233,7 +1247,8 @@ function montarLoteSessao(modo, filtro, excluir){
   if(modo==="erros"){
     /* sem sort por id, isto sairia na ordem em que os cartões entraram no
        E.cartoes — outra ordem acidental, ver cmpId() */
-    lista = Object.keys(E.cartoes).filter(id=>porId[id] && E.cartoes[id].caixa<=2 && E.cartoes[id].erros>0 && !excluir.has(id) && !revisaoEmEspera(porId[id])).sort(cmpId);
+    const inscrita = filtroInscricao();   // o mesmo número que as Estatísticas mostram
+    lista = Object.keys(E.cartoes).filter(id=>inscrita(porId[id]) && E.cartoes[id].caixa<=2 && E.cartoes[id].erros>0 && !excluir.has(id) && !revisaoEmEspera(porId[id])).sort(cmpId);
   } else if(modo==="teimosas"){
     /* revisão à parte das que a pessoa sempre erra, vencidas ou não: é
        estudo escolhido de propósito, como o caderno de erros */
