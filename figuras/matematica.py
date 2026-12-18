@@ -115,3 +115,86 @@ def barras_pescado():
 
 
 vista(M, "barras-pescado", "barras-pescado")
+
+
+# ---- sequências de figuras (RLM do edital GCM Angra 2026, Anexo II) ---------------
+
+
+def _rotulo(d, x, y, n):
+    d.texto(x, y, f"Figura {n}", tam=12, ancora="middle")
+
+
+@circuito("seq-palitos-quadrados")
+def seq_palitos_quadrados():
+    d = Desenho(400, 110, alt="Três figuras feitas com palitos. Figura 1: um quadrado. "
+                "Figura 2: dois quadrados lado a lado, dividindo um palito. Figura 3: três "
+                "quadrados lado a lado, cada vizinho dividindo um palito.")
+    L, x0 = 40, 20
+    for n in (1, 2, 3):
+        with d.grupo(f"f{n}"):
+            for k in range(n + 1):                      # palitos verticais
+                d.linha([(x0 + k * L, 20), (x0 + k * L, 20 + L)], esp=4)
+            for k in range(n):                          # palitos horizontais
+                d.linha([(x0 + k * L + 3, 20), (x0 + (k + 1) * L - 3, 20)], esp=4)
+                d.linha([(x0 + k * L + 3, 20 + L), (x0 + (k + 1) * L - 3, 20 + L)], esp=4)
+            _rotulo(d, x0 + n * L / 2, 95, n)
+        x0 += n * L + 60
+    return d
+
+
+vista(M, "seq-palitos-quadrados", "seq-palitos-quadrados")
+
+
+@circuito("seq-bolinhas-triangulo")
+def seq_bolinhas_triangulo():
+    d = Desenho(400, 125, alt="Quatro figuras feitas de bolinhas em forma de triângulo. "
+                "Figura 1: 1 bolinha. Figura 2: 3 bolinhas, em fileiras de 1 e 2. Figura 3: "
+                "6 bolinhas, em fileiras de 1, 2 e 3. Figura 4: 10 bolinhas, em fileiras de "
+                "1, 2, 3 e 4.")
+    R, P = 7, 18
+    x0 = 30
+    for n in (1, 2, 3, 4):
+        larg = (n - 1) * P
+        with d.grupo(f"f{n}"):
+            for i in range(n):                          # fileira i tem i+1 bolinhas
+                for j in range(i + 1):
+                    cx = x0 + larg / 2 - i * P / 2 + j * P
+                    d.circulo(cx, 20 + i * P, R, preench=PINTA, esp=1.5)
+            _rotulo(d, x0 + larg / 2, 112, n)
+        x0 += larg + 70
+    return d
+
+
+vista(M, "seq-bolinhas-triangulo", "seq-bolinhas-triangulo")
+
+
+def _seta(d, cx, cy, direcao):
+    """Seta de 40 px centrada em (cx, cy); direcao em graus (0 = para cima, horário)."""
+    a = math.radians(direcao)
+    ux, uy = math.sin(a), -math.cos(a)                  # sentido da ponta
+    px, py = -uy, ux                                    # perpendicular
+    cauda = (cx - ux * 18, cy - uy * 18)
+    ponta = (cx + ux * 18, cy + uy * 18)
+    base = (cx + ux * 6, cy + uy * 6)
+    d.linha([cauda, base], esp=4)
+    tri = [ponta, (base[0] + px * 9, base[1] + py * 9), (base[0] - px * 9, base[1] - py * 9)]
+    caminho = " ".join(f"{x:.1f},{y:.1f}" for x, y in tri)
+    d._add(f'<polygon points="{caminho}" fill="{{c}}" stroke="{{c}}" stroke-width="1" '
+           f'stroke-linejoin="round"/>', tri)
+
+
+@circuito("seq-setas-girando")
+def seq_setas_girando():
+    nomes = ["para cima", "para a direita", "para baixo", "para a esquerda"]
+    seq = [0, 90, 180, 270, 0, 90]
+    d = Desenho(400, 100, alt="Seis setas em fila, numeradas de 1 a 6. " + " ".join(
+        f"Seta {i + 1}: {nomes[g // 90]}." for i, g in enumerate(seq)))
+    for i, g in enumerate(seq):
+        with d.grupo(f"s{i + 1}"):
+            d.retangulo(20 + i * 62, 15, 50, 50, esp=1.5)
+            _seta(d, 45 + i * 62, 40, g)
+            d.texto(45 + i * 62, 88, str(i + 1), tam=12, ancora="middle")
+    return d
+
+
+vista(M, "seq-setas-girando", "seq-setas-girando")

@@ -1,0 +1,28 @@
+<!-- gerado por desenhar-figuras.py a partir de circuito 'seq-palitos-quadrados'; não editar à mão -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" width="400" height="110" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="400" height="110" fill="#fff"/>
+<polyline points="20,20 20,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="60,20 60,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="23,20 57,20" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="23,60 57,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="95" font-size="12" fill="#16232E" text-anchor="middle">Figura 1</text>
+<polyline points="120,20 120,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,20 160,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200,20 200,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123,20 157,20" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123,60 157,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="163,20 197,20" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="163,60 197,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="160" y="95" font-size="12" fill="#16232E" text-anchor="middle">Figura 2</text>
+<polyline points="260,20 260,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="300,20 300,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,20 340,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="380,20 380,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="263,20 297,20" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="263,60 297,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="303,20 337,20" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="303,60 337,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="343,20 377,20" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="343,60 377,60" fill="none" stroke="#16232E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320" y="95" font-size="12" fill="#16232E" text-anchor="middle">Figura 3</text>
+</svg>
