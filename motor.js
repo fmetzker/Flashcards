@@ -895,6 +895,30 @@ function listaTeimosas(){
     .sort((a,b) => (E.cartoes[b].erros - E.cartoes[a].erros) || cmpId(a,b));
 }
 
+/* DOMÍNIO de um conjunto de questões (Estatísticas, "Domínio por matéria";
+   pedido do Francisco, 18/12). Conta o conjunto INTEIRO, visto ou não:
+   o que nunca apareceu pesa zero, para a porcentagem mostrar quanto da
+   matéria do edital já está guardado, e não só como vai o que já foi visto.
+   Cada cartão vale (caixa − 1)/(CAIXA_MAX − 1): nunca visto e caixa 1 valem
+   0 (a caixa 1 é onde o erro joga o cartão), caixa 8 vale 100%, e as do
+   meio sobem em degraus iguais. `pct` é a média sobre todos.
+   Para a barra em 3 partes: "dominado" é caixa ≥ CAIXA_DOMINADO (aguentou
+   14 dias sem ver), "andamento" é já visto abaixo disso. */
+const CAIXA_DOMINADO = 5;
+function dominioDe(questoes){
+  const d = {n:0, soma:0, dominados:0, andamento:0, naoVistos:0, pct:0};
+  questoes.forEach(q => {
+    d.n++;
+    const c = E.cartoes[q.id];
+    if(!c){ d.naoVistos++; return; }
+    const caixa = Math.max(1, Math.min(CAIXA_MAX, c.caixa || 1));
+    d.soma += (caixa - 1) / (CAIXA_MAX - 1);
+    if(caixa >= CAIXA_DOMINADO) d.dominados++; else d.andamento++;
+  });
+  d.pct = d.n ? d.soma / d.n * 100 : 0;
+  return d;
+}
+
 /* Quando este cartão volta, se a resposta for `resultado` — a previsão que a
    tela mostra em cada botão. Cartão nunca respondido parte da caixa 1, o
    mesmo default de registrar(). `dias` é a distância até a data (0 = hoje),

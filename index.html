@@ -222,6 +222,11 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .mini i{display:block;height:100%;background:var(--verde)}
 .mini i.baixo{background:var(--coral)}
 .mini i.medio{background:var(--ambar)}
+/* barra do domínio em 3 partes: dominado / em andamento / não visto (fundo) */
+.dom3{display:flex;height:6px;width:52px;background:#E7ECE8;border-radius:99px;overflow:hidden;flex:0 0 auto}
+.dom3 i{display:block;height:100%}
+.dom3 i.dom{background:var(--verde)}
+.dom3 i.and{background:var(--ambar)}
 .alerta{background:var(--coral-luz);border:1px solid #F0C9C6;color:#8A2C26;border-radius:12px;padding:12px;font-size:14.5px;margin-bottom:12px}
 .ok{background:var(--verde-luz);border-color:#BEDDD4;color:#0B5A4A}
 
@@ -590,7 +595,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   </div>
 
   <div class="rotulo" style="margin-top:24px">Domínio por matéria</div>
-  <div class="aviso" style="margin-top:4px">Da menos para a mais dominada. Toque na matéria para ver os assuntos.</div>
+  <div class="aviso" style="margin-top:4px">Conta a matéria inteira do edital, vista ou não, da mais para a menos dominada. Na barra: verde é dominado (caixa 5 ou mais), amarelo é em andamento e cinza é o que você ainda não viu. Toque na matéria para ver os assuntos.</div>
   <div id="stats-corpo" style="margin-top:10px"></div>
 </div>
 
@@ -3965,8 +3970,8 @@ function finalizarSimulado(){
    ======================================================================= */
 
 /* A divisão completa em matérias e tópicos vive na tela Matérias. Aqui o
-   trabalho é outro: ranquear o que está menos dominado, do pior para o
-   melhor, considerando só o que já foi respondido. */
+   trabalho é outro: ranquear o domínio de cada matéria do que a pessoa
+   segue, contando a matéria inteira (dominioDe, motor.js). */
 /* matérias abertas na tela Estatísticas, só enquanto a aba vive */
 const statsAbertas = {};
 function pintarStats(){
@@ -4040,37 +4045,55 @@ function pintarStats(){
     linhaEspera("· "+((MATERIAS[m]||{}).nome || m), pm.vencidas+" de "+pm.total);
   });
 
-  /* Domínio por MATÉRIA, do menos para o mais dominado; tocar na matéria abre
-     os assuntos dela (subtópico quando existe, senão o tópico — é onde dá
-     para agir), na mesma ordem.
-     Critério é CAIXA MÉDIA (Leitner), não acurácia: acurácia mistura
-     "acertei de sorte" com "já domino" — duas respostas certas dão 100% e
-     empurram pro fim da lista algo que nunca foi revisado de verdade.
-     Caixa alta só se ganha voltando a acertar depois do espaçamento
-     crescer (registrar()), então é sinal de retenção mais forte que o
-     motor já produz. Acurácia continua na mesma barra de sempre, só não
-     é mais quem ordena. */
-  const soma = (o, c)=>{ o.a += c.acertos; o.t += c.acertos + c.erros; o.n++; o.caixas += c.caixa; };
+  /* Domínio por MATÉRIA, da mais para a menos dominada (pedido do
+     Francisco, 18/12); tocar na matéria abre os assuntos dela (subtópico
+     quando existe, senão o tópico — é onde dá para agir), na mesma ordem.
+     Conta TODAS as questões da matéria no recorte que a pessoa segue,
+     vistas ou não, assuntos ainda travados inclusive (entram com 0%): a
+     ideia é mostrar onde falta estudar, não só como vai o que já foi visto.
+     A conta é dominioDe() (motor.js), por caixa do Leitner e não por
+     acurácia: caixa alta só se ganha voltando a acertar depois do
+     espaçamento crescer, acurácia mistura chute certo com retenção. */
   const porMateria = {};
   BANCO.forEach(q=>{
-    const c = E.cartoes[q.id]; if(!c || !inscrita(q)) return;
-    const pm = porMateria[q.m] = porMateria[q.m] || {a:0, t:0, n:0, caixas:0, assuntos:{}};
-    soma(pm, c);
+    if(!inscrita(q)) return;
+    const pm = porMateria[q.m] = porMateria[q.m] || {qs:[], assuntos:{}};
+    pm.qs.push(q);
     const k = q.s || q.t;
-    pm.assuntos[k] = pm.assuntos[k] || {a:0, t:0, n:0, caixas:0, rotulo:k, acima:(q.s ? q.t : "")};
-    soma(pm.assuntos[k], c);
+    pm.assuntos[k] = pm.assuntos[k] || {qs:[], rotulo:k, acima:(q.s ? q.t : "")};
+    pm.assuntos[k].qs.push(q);
   });
-  const media = d=> d.caixas/d.n;
-  const materias = Object.keys(porMateria).filter(m=>porMateria[m].t>0)
-    .sort((x,y)=>media(porMateria[x])-media(porMateria[y]));
+  const textoPct = p => (p > 0 && p < 1) ? "<1%" : Math.round(p)+"%";
+  /* maior domínio primeiro; empate: mais vistas, depois o nome */
+  const ordem = (a, b, na, nb) => (b.pct - a.pct) ||
+    ((b.n - b.naoVistos) - (a.n - a.naoVistos)) || String(na).localeCompare(String(nb), "pt");
+  const barra3 = d=>{
+    const b = document.createElement("span"); b.className = "dom3";
+    b.title = d.dominados+" dominadas, "+d.andamento+" em andamento, "+d.naoVistos+" não vistas";
+    [["dom", d.dominados], ["and", d.andamento]].forEach(([cl, n])=>{
+      if(!n) return;
+      const i = document.createElement("i"); i.className = cl;
+      i.style.width = (n/d.n*100)+"%";
+      b.appendChild(i);
+    });
+    return b;
+  };
+  const resumo = d=> textoPct(d.pct)+" · "+(d.n - d.naoVistos)+" de "+d.n+" vistas";
+  Object.keys(porMateria).forEach(m=>{
+    const pm = porMateria[m];
+    pm.d = dominioDe(pm.qs);
+    Object.keys(pm.assuntos).forEach(k=>{ pm.assuntos[k].d = dominioDe(pm.assuntos[k].qs); });
+  });
+  const materias = Object.keys(porMateria)
+    .sort((x,y)=>ordem(porMateria[x].d, porMateria[y].d, nomeNaTela(x), nomeNaTela(y)));
   const c = document.getElementById("stats-corpo");
   c.innerHTML = "";
   if(materias.length===0){
-    c.innerHTML = '<div class="vazio">Responda algumas questões e as estatísticas aparecem aqui, da matéria menos dominada para a mais dominada. A divisão completa está em Matérias.</div>';
+    c.innerHTML = '<div class="vazio">Siga um concurso em Ajustes e o domínio de cada matéria aparece aqui, da mais dominada para a menos dominada. A divisão completa está em Matérias.</div>';
     return;
   }
   materias.forEach(m=>{
-    const d = porMateria[m];
+    const pm = porMateria[m], d = pm.d;
     const caixa = document.createElement("div");
     caixa.className = "materia" + (statsAbertas[m] ? " aberta" : "");
     const cab = document.createElement("button");
@@ -4078,26 +4101,26 @@ function pintarStats(){
     const seta = document.createElement("span"); seta.className = "seta"; seta.textContent = "▶";
     const nome = document.createElement("span"); nome.className = "nome"; nome.textContent = nomeNaTela(m);
     const num = document.createElement("span"); num.className = "num";
-    num.textContent = "caixa "+media(d).toFixed(1)+" · "+d.n+" vistas";
+    num.textContent = resumo(d);
     cab.appendChild(seta); cab.appendChild(nome);
-    const barra = miniBarra({ac:d.a, resp:d.t}); if(barra) cab.appendChild(barra);
+    cab.appendChild(barra3(d));
     cab.appendChild(num);
     cab.onclick = ()=>{ statsAbertas[m] = !statsAbertas[m]; caixa.classList.toggle("aberta", statsAbertas[m]); };
     caixa.appendChild(cab);
     const corpo = document.createElement("div"); corpo.className = "corpoM";
-    Object.keys(d.assuntos).filter(k=>d.assuntos[k].t>0)
-      .sort((x,y)=>media(d.assuntos[x])-media(d.assuntos[y]))
+    Object.keys(pm.assuntos)
+      .sort((x,y)=>ordem(pm.assuntos[x].d, pm.assuntos[y].d, x, y))
       .forEach(k=>{
-        const s2 = d.assuntos[k];
+        const s2 = pm.assuntos[k];
         const linha = document.createElement("div"); linha.className = "stat";
         const esq = document.createElement("span");
         const nm = document.createElement("div"); nm.textContent = s2.rotulo;
         const acima = document.createElement("div");
         acima.style.cssText = "font-size:11.5px;color:var(--tinta2)";
-        acima.textContent = (s2.acima ? s2.acima+" · " : "") + "caixa média " + media(s2).toFixed(1);
+        acima.textContent = (s2.acima ? s2.acima+" · " : "") + resumo(s2.d);
         esq.appendChild(nm); esq.appendChild(acima);
         linha.appendChild(esq);
-        const b2 = miniBarra({ac:s2.a, resp:s2.t}); if(b2) linha.appendChild(b2);
+        linha.appendChild(barra3(s2.d));
         corpo.appendChild(linha);
       });
     caixa.appendChild(corpo);

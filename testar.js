@@ -47,13 +47,13 @@ const GLOBAIS_LET = [
 ];
 const GLOBAIS_CONST = [
   'porId', 'MATERIAS', 'blocoDaMateria', 'INTERVALOS', 'CAIXA_MAX',
-  'META_MATERIA_AVULSA', 'META_DIARIA', 'FUSO_BRASILIA',
+  'CAIXA_DOMINADO', 'META_MATERIA_AVULSA', 'META_DIARIA', 'FUSO_BRASILIA',
   'CHAVE', 'MAX_EVENTOS_PROPRIOS', 'CARTOES_CARREGADOS', 'RESUMOS',
 ];
 /* As funções puras do motor — nenhuma toca DOM nem localStorage. */
 const FUNCOES = [
   'hoje', 'diaUTC', 'somarDias', 'proximaData', 'diasAteMaisProxima',
-  'caixaDepois', 'previsaoRevisao', 'caixaPeloTempo', 'atrasoDe', 'ehTeimosa', 'listaTeimosas',
+  'caixaDepois', 'previsaoRevisao', 'caixaPeloTempo', 'atrasoDe', 'ehTeimosa', 'listaTeimosas', 'dominioDe',
   'prioridade', 'ordenarRevisoes', 'fila', 'apportion', 'cmpId',
   'indexarRequisitos', 'topicoAberto', 'subtopicoAberto', 'recorteDaFila', 'requisitosDaFila',
   'requisitosPendentes', 'requisitosPendentesSub', 'baseDominada',

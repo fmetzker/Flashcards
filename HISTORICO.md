@@ -17,6 +17,20 @@ que o código já diz não vem: some.
 
 ---
 
+## Domínio conta a matéria inteira (dezembro/2026, v345)
+
+- Pedido do Francisco: o "Domínio por matéria" contava só cartões já vistos,
+  ordenava pela caixa média, da menos para a mais dominada, e a barra era
+  acurácia. Uma matéria com 10 cartões vistos e bem revisados aparecia como
+  dominada mesmo com 250 ainda por ver, e não dava para saber onde focar.
+- Agora é `dominioDe()` (motor.js): todos os cartões da matéria no recorte,
+  vistos ou não; cada um vale (caixa − 1)/7, nunca visto e caixa 1 = 0, caixa
+  8 = 100%; a matéria é a média. A fórmula foi proposta por ele (cartões
+  divididos pelas caixas), com a caixa 1 valendo 0 porque é onde o erro joga
+  o cartão. Barra em 3 partes (dominado = caixa 5+, em andamento, não visto)
+  e ordem do maior para o menor, nas matérias e nos assuntos; assunto ainda
+  travado aparece com 0%. A acurácia saiu desta seção.
+
 ## Estatísticas só do que a pessoa segue (dezembro/2026, v343)
 
 - Pedido do Francisco: as Estatísticas mostravam o banco inteiro das matérias
