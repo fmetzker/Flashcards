@@ -17,6 +17,22 @@ que o código já diz não vem: some.
 
 ---
 
+## Tema noite e letra maior (dezembro/2026, v346)
+
+- Pedido do Francisco: dor de cabeça em sessões longas de estudo, que muitas
+  vezes são de madrugada, embarcado. O app só tinha tema claro, com cartão em
+  branco puro.
+- Agora o app segue o modo escuro do iPhone (`prefers-color-scheme:dark`):
+  fundo cinza-escuro #121517, cartão #1B1F22, texto #E4E8E6 (13:1) e
+  secundário #A2AEB4 (7:1). Sem preto puro nem branco puro (Material Design),
+  contraste dentro do que a Apple pede (mínimo 4,5:1, ideal 7:1). Não tem
+  chave própria no app: a Apple recomenda respeitar a escolha do sistema. As
+  cores que eram fixas no CSS (#fff, #E7ECE8 etc.) viraram variáveis para o
+  tema trocar tudo num lugar.
+- Letra: enunciado 18px/1.55, alternativa 17px/1.45, explicação 16px/1.55.
+- Um lembrete de pausa a cada 20 min (regra 20-20-20) chegou a ser feito e
+  mostrado; ele pediu para tirar, e não foi publicado.
+
 ## Domínio conta a matéria inteira (dezembro/2026, v345)
 
 - Pedido do Francisco: o "Domínio por matéria" contava só cartões já vistos,

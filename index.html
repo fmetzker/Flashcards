@@ -7,11 +7,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Flashcards">
 <meta name="theme-color" content="#0E7C66">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121517">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Flashcards</title>
 <style>
 :root{
+  color-scheme:light dark;
   --tinta:#16232E;
   --tinta2:#54646F;
   --papel:#F5F7F4;
@@ -30,6 +33,23 @@
   --escuro:#0B2E28;
   --escuro2:#154A3F;
   --verde-brilho:#7FE0C2;
+  /* cores que antes eram fixas no CSS: viraram variáveis para o tema noite
+     (prefers-color-scheme:dark, no fim deste <style>) trocar tudo num lugar */
+  --sobre:#fff;          /* texto sobre botão/bolha preenchidos */
+  --botao:var(--tinta);  /* fundo do botão padrão */
+  --verde-forte:var(--verde);
+  --ambar-forte:var(--ambar);
+  --coral-forte:var(--coral);
+  --trilho:#E7ECE8;      /* fundo vazio das barras de progresso */
+  --campo:#fff;          /* fundo de input/select/textarea */
+  --suave:#EDF1EE;
+  --hover:#F7F9F7;
+  --alerta-txt:#8A2C26;
+  --alerta-borda:#F0C9C6;
+  --ok-txt:#0B5A4A;
+  --ok-borda:#BEDDD4;
+  --coral-borda:#E9C4C1;
+  --sombra:rgba(0,0,0,.14);
   --display:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
   --corpo:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;
   --dado:ui-monospace,"SF Mono",Menlo,monospace;
@@ -126,7 +146,7 @@ h2{font-size:19px;font-weight:600}
 .donut-legenda b{font-family:var(--dado)}
 
 /* meta */
-.barra{height:9px;background:#E7ECE8;border-radius:99px;overflow:hidden;margin-top:9px}
+.barra{height:9px;background:var(--trilho);border-radius:99px;overflow:hidden;margin-top:9px}
 .barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .35s}
 .linha{display:flex;justify-content:space-between;align-items:baseline}
 
@@ -140,10 +160,10 @@ h2{font-size:19px;font-weight:600}
 .acoes.ativa{display:block}
 .acoes .interno{max-width:560px;margin:0 auto;display:flex;gap:9px}
 button{font-family:var(--corpo);font-size:17px;border:none;border-radius:12px;padding:15px 16px;
-  background:var(--tinta);color:#fff;font-weight:600;flex:1;cursor:pointer}
+  background:var(--botao);color:var(--sobre);font-weight:600;flex:1;cursor:pointer}
 button:active{transform:scale(.985)}
-button.verde{background:var(--verde)}
-button.ambar{background:var(--ambar)}
+button.verde{background:var(--verde-forte)}
+button.ambar{background:var(--ambar-forte)}
 button.fantasma{background:transparent;color:var(--tinta2);border:1px solid var(--traco);font-weight:500}
 button.pequeno{font-size:15px;padding:11px 12px}
 /* previsão de revisão dentro do botão de resposta — segunda linha, discreta:
@@ -153,9 +173,9 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 
 /* menu */
 .menu{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
-.menu button{flex:0 0 auto;font-size:14px;padding:8px 13px;background:#fff;color:var(--tinta2);
+.menu button{flex:0 0 auto;font-size:14px;padding:8px 13px;background:var(--card);color:var(--tinta2);
   border:1px solid var(--traco);font-weight:500;border-radius:99px}
-.menu button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.menu button.on{background:var(--botao);color:var(--sobre);border-color:var(--botao)}
 
 /* fechar a questão/simulado e voltar ao início — a barra de ações fica
    escondida até responder (é o espaço reservado para Chutei/Sabia depois),
@@ -169,7 +189,7 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .cantoQ{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:0 0 auto}
 .cantoQ #q-id{font-size:9.5px;opacity:.55;letter-spacing:.2px}
 .tag{background:var(--verde-luz);color:var(--verde);padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
-.enunciado{font-size:17.5px;line-height:1.5;margin-bottom:16px}
+.enunciado{font-size:18px;line-height:1.55;margin-bottom:16px}
 /* figura do enunciado (campo img, PADRAO-DOS-CARTOES.md §1.8). Fundo branco
    fixo: o desenho é feito para papel, não para o --papel da tela. Tocar
    amplia em tela cheia; tocar de novo volta. */
@@ -187,11 +207,11 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .bolha{flex:0 0 30px;height:30px;border-radius:50%;border:2px solid var(--traco);display:flex;
   align-items:center;justify-content:center;font-family:var(--dado);font-size:13px;font-weight:600;
   color:var(--tinta2);transition:all .2s}
-.alt .txt{flex:1;font-size:16px;line-height:1.4;padding-top:3px}
+.alt .txt{flex:1;font-size:17px;line-height:1.45;padding-top:3px}
 .alt.certa{border-color:var(--verde);background:var(--verde-luz)}
-.alt.certa .bolha{background:var(--verde);border-color:var(--verde);color:#fff}
+.alt.certa .bolha{background:var(--verde-forte);border-color:var(--verde-forte);color:var(--sobre)}
 .alt.errada{border-color:var(--coral);background:var(--coral-luz)}
-.alt.errada .bolha{background:var(--coral);border-color:var(--coral);color:#fff}
+.alt.errada .bolha{background:var(--coral-forte);border-color:var(--coral-forte);color:var(--sobre)}
 .alt.morta{opacity:.5}
 /* botão de eliminar: um pedaço separado do cartão, não um círculo boiando
    dentro dele — divisória e fundo vermelho-claro já delimitam a área antes
@@ -203,7 +223,7 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .eliminar:active{transform:none}
 .alt.eliminada .corpo-alt{opacity:.45}
 .alt.eliminada .txt{text-decoration:line-through}
-.alt.eliminada .eliminar{background:var(--coral);color:#fff}
+.alt.eliminada .eliminar{background:var(--coral-forte);color:var(--sobre)}
 /* explicação por alternativa (campo opcional 'eo' — ver PADRAO-DOS-CARTOES.md
    seção 1.4.1): fica dentro do .txt da própria alternativa, não no bloco de
    explicação geral, porque é sobre AQUELA opção, não sobre a questão toda */
@@ -211,24 +231,24 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .alt.certa .porque{color:var(--verde)}
 .alt.errada .porque{color:var(--coral)}
 .expl{background:var(--card);border:1px solid var(--traco);border-left:3px solid var(--verde);
-  border-radius:10px;padding:13px;margin-top:14px;font-size:15px;line-height:1.5}
+  border-radius:10px;padding:13px;margin-top:14px;font-size:16px;line-height:1.55}
 .expl .fonte{margin-top:8px;font-size:12px;color:var(--tinta2);font-family:var(--dado)}
 
 /* stats */
 .stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--traco);font-size:15px}
 .stat:last-child{border-bottom:none}
 .stat .n{font-family:var(--dado);font-size:15px}
-.mini{height:6px;width:88px;background:#E7ECE8;border-radius:99px;overflow:hidden;margin-left:10px}
+.mini{height:6px;width:88px;background:var(--trilho);border-radius:99px;overflow:hidden;margin-left:10px}
 .mini i{display:block;height:100%;background:var(--verde)}
 .mini i.baixo{background:var(--coral)}
 .mini i.medio{background:var(--ambar)}
 /* barra do domínio em 3 partes: dominado / em andamento / não visto (fundo) */
-.dom3{display:flex;height:6px;width:52px;background:#E7ECE8;border-radius:99px;overflow:hidden;flex:0 0 auto}
+.dom3{display:flex;height:6px;width:52px;background:var(--trilho);border-radius:99px;overflow:hidden;flex:0 0 auto}
 .dom3 i{display:block;height:100%}
 .dom3 i.dom{background:var(--verde)}
 .dom3 i.and{background:var(--ambar)}
-.alerta{background:var(--coral-luz);border:1px solid #F0C9C6;color:#8A2C26;border-radius:12px;padding:12px;font-size:14.5px;margin-bottom:12px}
-.ok{background:var(--verde-luz);border-color:#BEDDD4;color:#0B5A4A}
+.alerta{background:var(--coral-luz);border:1px solid var(--alerta-borda);color:var(--alerta-txt);border-radius:12px;padding:12px;font-size:14.5px;margin-bottom:12px}
+.ok{background:var(--verde-luz);border-color:var(--ok-borda);color:var(--ok-txt)}
 
 /* toast: aviso de meta batida, sem bloquear o cartão — some sozinho.
    position:fixed e fora de .tela de propósito (ver a div no topo do body):
@@ -236,9 +256,9 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
    o conteúdo por baixo não deveria nunca levar o aviso junto. */
 .toast-area{position:fixed;top:14px;left:0;right:0;z-index:999;display:flex;
   flex-direction:column;align-items:center;gap:8px;padding:0 18px;pointer-events:none}
-.toast{background:var(--verde-luz);border:1px solid #BEDDD4;color:#0B5A4A;
+.toast{background:var(--verde-luz);border:1px solid var(--ok-borda);color:var(--ok-txt);
   border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:600;
-  box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:420px;text-align:center;
+  box-shadow:0 6px 18px var(--sombra);max-width:420px;text-align:center;
   opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s}
 .toast.mostrar{opacity:1;transform:translateY(0)}
 /* aviso de gravação que falhou: fica na tela (não some sozinho, ao
@@ -246,16 +266,16 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
    marcarGravacao(). Embaixo, acima da barra de abas, para não cobrir o
    enunciado. */
 .aviso-gravacao{display:none;position:fixed;left:12px;right:12px;bottom:78px;z-index:998;
-  background:var(--coral-luz);border:1px solid #E9C4C1;color:var(--coral);
+  background:var(--coral-luz);border:1px solid var(--coral-borda);color:var(--coral);
   border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;
-  box-shadow:0 6px 18px rgba(0,0,0,.14);text-align:center}
+  box-shadow:0 6px 18px var(--sombra);text-align:center}
 .aviso-gravacao.ativo{display:block}
 
 /* materias e topicos */
 .materia{background:var(--card);border:1px solid var(--traco);border-radius:14px;margin-bottom:9px;overflow:hidden}
 .cabM{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;width:100%;padding:13px 14px;background:none;
   border:none;border-radius:0;color:var(--tinta);font-size:15.5px;font-weight:600;text-align:left;flex:none}
-.cabM:active{transform:none;background:#F7F9F7}
+.cabM:active{transform:none;background:var(--hover)}
 .cabM .seta{flex:0 0 10px;color:var(--tinta2);font-size:10px;transition:transform .2s}
 .materia.aberta .cabM .seta{transform:rotate(90deg)}
 .cabM .nome{flex:1 1 55%;line-height:1.3}
@@ -313,7 +333,7 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .subtopico .ler-resumo{font-size:12px;padding:5px 10px}
 .estudar{flex:0 0 auto;font-size:13px;padding:6px 11px;background:transparent;color:var(--verde);
   border:1px solid var(--verde-luz);font-weight:600;border-radius:99px}
-.tag.suave{background:#EDF1EE;color:var(--tinta2)}
+.tag.suave{background:var(--suave);color:var(--tinta2)}
 /* mesma cor de "Em dia" no donut da tela inicial (arco-verde) — o cartão
    revisão é o que já entrou na repetição espaçada, mesmo sinal */
 .tag.azul{background:var(--azul-luz);color:var(--azul)}
@@ -324,10 +344,10 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .crono.urgente{color:var(--coral)}
 .vazio{text-align:center;color:var(--tinta2);padding:40px 20px;font-size:15px}
 label{display:block;font-size:14px;color:var(--tinta2);margin:14px 0 5px}
-input[type=number]{width:100%;font-family:var(--dado);font-size:17px;padding:12px;border:1px solid var(--traco);border-radius:10px;background:#fff}
+input[type=number]{width:100%;font-family:var(--dado);font-size:17px;padding:12px;border:1px solid var(--traco);border-radius:10px;background:var(--campo)}
 input[type=text],input[type=email],input[type=password],textarea,select{
   width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;
-  border:1px solid var(--traco);border-radius:10px;background:#fff}
+  border:1px solid var(--traco);border-radius:10px;background:var(--campo)}
 textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-family:var(--corpo)}
 .alt-proposta{display:flex;gap:9px;align-items:center;margin-top:8px}
 .alt-proposta input[type=radio]{flex:0 0 auto;width:18px;height:18px}
@@ -368,8 +388,8 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
    ela tocar (recarrega) ou o app voltar de segundo plano fora de uma sessão */
 .aviso-versao{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);
   z-index:997;max-width:440px;margin:0 auto;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--verde-luz);border:1px solid #BFDCD2;color:var(--verde);border-radius:12px;
-  padding:9px 10px 9px 14px;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+  background:var(--verde-luz);border:1px solid var(--ok-borda);color:var(--verde);border-radius:12px;
+  padding:9px 10px 9px 14px;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px var(--sombra)}
 .aviso-versao.ativo{display:flex}
 .aviso-versao button{width:auto;flex:none;padding:7px 12px;font-size:13px}
 
@@ -382,10 +402,39 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 .ajuste-grupo[open] summary::before,.ajuste-risco[open] summary::before{transform:rotate(90deg)}
 .ajuste-grupo summary .num{margin-left:auto;font-family:var(--dado);font-size:12px;color:var(--tinta2);font-weight:500}
 .ajuste-risco summary{padding:0;color:var(--coral)}
-.perigo{color:var(--coral)!important;border-color:#E9C4C1!important}
+.perigo{color:var(--coral)!important;border-color:var(--coral-borda)!important}
 .estuda-item{font-size:14.5px;padding:3px 0}
 .estuda-item small{display:block;font-size:12px;color:var(--tinta2)}
 #tela-ajustes .stat .n{font-family:var(--corpo);font-size:14px;color:var(--tinta2);text-align:right}
+
+/* TEMA NOITE: segue o aparelho (Ajustes do iPhone > Tela e Brilho; em
+   "Automático" troca sozinho no pôr do sol). Não tem chave própria no app
+   de propósito: a Apple recomenda respeitar a escolha do sistema.
+   - fundo cinza-escuro, não preto puro, e texto quase branco, não branco
+     puro (Material Design: branco puro sobre escuro atrapalha a leitura);
+   - texto principal com contraste ~13:1 e secundário ~7:1 (Apple pede no
+     mínimo 4,5:1 e sugere 7:1 para letra pequena) — contraste alto o
+     bastante para não "apagar" e dar sono;
+   - verde/âmbar/coral/azul mais claros e menos saturados, que não "vibram"
+     no fundo escuro; os fortes (fundo de botão/bolha) mais escuros, para o
+     texto claro em cima passar de 4,5:1. */
+@media (prefers-color-scheme:dark){
+  :root{
+    --tinta:#E4E8E6; --tinta2:#A2AEB4; --papel:#121517; --card:#1B1F22; --traco:#2D3438;
+    --verde:#5CC9A7; --verde-luz:#173A31; --ambar:#E3AE55; --ambar-luz:#3A2D14;
+    --coral:#F08A80; --coral-luz:#3D1F1C; --azul:#8BB8E8; --azul-luz:#1A2C3D;
+    --escuro:#0E2A25; --escuro2:#154A3F;
+    --sobre:#F1F4F3; --botao:#34414A;
+    --verde-forte:#19705B; --ambar-forte:#8F6210; --coral-forte:#B03F37;
+    --trilho:#2A3034; --campo:#1B1F22; --suave:#262C30; --hover:#21262A;
+    --alerta-txt:#F4B1AA; --alerta-borda:#5A2C28; --ok-txt:#9FE0CB; --ok-borda:#24504A;
+    --coral-borda:#5A2C28; --sombra:rgba(0,0,0,.5);
+  }
+  /* figura é desenho em fundo branco: escurece um pouco para não "acender"
+     no meio da tela escura (Apple, Dark Mode: suavizar fundos brancos) */
+  .figura{background:#E9ECEA}
+  .figura img{filter:brightness(.9)}
+}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -2504,7 +2553,7 @@ function pintarInicio(){
     nome.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
     nome.textContent = b.nome + (b.avulsa ? " · avulsa" : b.soRevisao ? " · só revisão" : "");
     const mini = document.createElement("span");
-    mini.style.cssText = "flex:0 0 54px;height:5px;background:#E7ECE8;border-radius:99px;overflow:hidden";
+    mini.style.cssText = "flex:0 0 54px;height:5px;background:var(--trilho);border-radius:99px;overflow:hidden";
     const dentro = document.createElement("i");
     const cheio = Math.min(b.feitas, b.cota);
     dentro.style.cssText = "display:block;height:100%;border-radius:99px;background:"+
@@ -3910,7 +3959,7 @@ function mostrarSim(){
     const el = document.createElement("div"); el.className="alt";
     if(SIM.respostas[SIM.pos]===i){ el.style.borderColor="var(--tinta)"; }
     el.innerHTML = '<div class="corpo-alt"><div class="bolha">'+"ABCDE"[i]+'</div><div class="txt"></div></div>';
-    if(SIM.respostas[SIM.pos]===i){ const b=el.querySelector(".bolha"); b.style.background="var(--tinta)"; b.style.borderColor="var(--tinta)"; b.style.color="#fff"; }
+    if(SIM.respostas[SIM.pos]===i){ const b=el.querySelector(".bolha"); b.style.background="var(--botao)"; b.style.borderColor="var(--botao)"; b.style.color="var(--sobre)"; }
     el.querySelector(".txt").textContent = q.o[orig];
     el.querySelector(".corpo-alt").onclick = ()=>{ SIM.respostas[SIM.pos]=i; mostrarSim(); };
     box.appendChild(el);
@@ -4192,7 +4241,7 @@ function pintarLogin(){
   }
 
   const estilo = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
-                 "border:1px solid var(--traco);border-radius:10px;background:#fff;margin-top:8px";
+                 "border:1px solid var(--traco);border-radius:10px;background:var(--campo);margin-top:8px";
   c.innerHTML =
     '<input type="email" id="login-email" placeholder="e-mail" autocomplete="username" style="'+estilo+'">'+
     '<input type="password" id="login-senha" placeholder="senha" autocomplete="current-password" style="'+estilo+'">'+
@@ -4281,7 +4330,7 @@ function pintarConta(){
   }
 
   const estilo = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
-                 "border:1px solid var(--traco);border-radius:10px;background:#fff;margin-top:8px";
+                 "border:1px solid var(--traco);border-radius:10px;background:var(--campo);margin-top:8px";
   c.innerHTML =
     '<input type="email" id="conta-email" placeholder="e-mail" autocomplete="username" style="'+estilo+'">'+
     '<input type="password" id="conta-senha" placeholder="senha" autocomplete="current-password" style="'+estilo+'">'+
