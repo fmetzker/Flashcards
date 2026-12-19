@@ -173,31 +173,6 @@
         "Circuitos de corrente alternada"
       ]
     },
-    "direito-adm-const": {
-      "fonte": "Edital nº 01/2026 do concurso de Guarda Civil Municipal de Angra dos Reis (IDIB), Anexo II, Noções de Direito Administrativo e Noções de Direito Constitucional, que a prova cobra como uma disciplina só (item 14.1). Cada tópico é um item do Anexo, na ordem dele. Livro Azul das Guardas Municipais e Lei 13.675 (Susp; o edital escreve 2015, mas a lei é de 11 de junho de 2018) vêm listados dentro de Direito Constitucional e ficam aqui pelo mesmo motivo.",
-      "topicos": [
-        "Organização da Administração Pública",
-        "Princípios da Administração Pública",
-        "Poderes administrativos",
-        "Poder de polícia",
-        "Abuso de poder",
-        "Atos administrativos",
-        "Agentes públicos",
-        "Regime Jurídico Único de Angra dos Reis",
-        "Responsabilidade civil do Estado",
-        "Bens públicos",
-        "Improbidade administrativa",
-        "Princípios fundamentais",
-        "Direitos e deveres individuais e coletivos",
-        "Organização político-administrativa",
-        "Segurança pública na Constituição",
-        "Patrimônio cultural e meio ambiente",
-        "Atividades nucleares",
-        "Legislação federal do setor nuclear",
-        "Livro Azul das Guardas Municipais",
-        "Sistema Único de Segurança Pública"
-      ]
-    },
     "informatica": {
       "fonte": "Edital nº 01/2026 do concurso de Guarda Civil Municipal de Angra dos Reis (IDIB), Anexo II, Noções de Informática. Cada tópico é um item do Anexo, na ordem dele.",
       "topicos": [
@@ -251,6 +226,36 @@
         "Trânsito",
         "Estatuto da Criança e do Adolescente",
         "Crimes ambientais"
+      ]
+    },
+    "direito-administrativo": {
+      "fonte": "Edital nº 01/2026 do concurso de Guarda Civil Municipal de Angra dos Reis (IDIB), Anexo II, Noções de Direito Administrativo. A prova cobra Noções de Direito Administrativo e Noções de Direito Constitucional como uma disciplina só, de 20 questões (item 14.1); no app elas são duas matérias, a pedido do dono do projeto (19/12/2026), dentro do mesmo bloco do concurso. Cada tópico é um item do Anexo, na ordem dele.",
+      "topicos": [
+        "Organização da Administração Pública",
+        "Princípios da Administração Pública",
+        "Poderes administrativos",
+        "Poder de polícia",
+        "Abuso de poder",
+        "Atos administrativos",
+        "Agentes públicos",
+        "Regime Jurídico Único de Angra dos Reis",
+        "Responsabilidade civil do Estado",
+        "Bens públicos",
+        "Improbidade administrativa"
+      ]
+    },
+    "direito-constitucional": {
+      "fonte": "Edital nº 01/2026 do concurso de Guarda Civil Municipal de Angra dos Reis (IDIB), Anexo II, Noções de Direito Constitucional. A prova cobra Noções de Direito Administrativo e Noções de Direito Constitucional como uma disciplina só, de 20 questões (item 14.1); no app elas são duas matérias, a pedido do dono do projeto (19/12/2026), dentro do mesmo bloco do concurso. Cada tópico é um item do Anexo, na ordem dele. Atividades nucleares, as leis do setor nuclear, o Livro Azul das Guardas Municipais e a Lei 13.675 (Susp; o edital escreve 2015, mas a lei é de 11 de junho de 2018) vêm listados dentro de Direito Constitucional.",
+      "topicos": [
+        "Princípios fundamentais",
+        "Direitos e deveres individuais e coletivos",
+        "Organização político-administrativa",
+        "Segurança pública na Constituição",
+        "Patrimônio cultural e meio ambiente",
+        "Atividades nucleares",
+        "Legislação federal do setor nuclear",
+        "Livro Azul das Guardas Municipais",
+        "Sistema Único de Segurança Pública"
       ]
     }
   }

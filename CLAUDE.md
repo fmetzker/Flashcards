@@ -667,6 +667,21 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   cima e rateia entre as matérias pelo que falta em cada uma (`apportion`).
   Sem prova com data: `novosSemPrazo` por dia (padrão 15). Depois do fim
   dos novos: só revisão.
+- **Peso da prova (19/12, opção A que ele escolheu).** Matéria num bloco
+  que vale MAIS que a média dos blocos da prova que dá a data dela
+  (`cronPesada`; pontos = questões × `pontos`, e o bloco discursivo vale
+  `notaMaxima`, no GCM a redação de 0 a 30) termina as novas `antecipa` dias
+  antes (padrão 10, ajustável): `cronFimDaMateria(m)`. No GCM: Específicos,
+  os dois Direitos e Redação terminam em 15/01; o resto em 25/01. Cada
+  matéria segue no mesmo ritmo todo dia. Não dividir o dia pelo peso: isso
+  jogava Raciocínio todo para a última semana.
+- **Um total só por dia (19/12).** A parte de cada matéria é sugestão; o dia
+  tem um total (`cota`), e questão nova de qualquer matéria do plano, pelo
+  Estudar ou pela tela Matérias, desconta dele (`feitos`, `resta`). O que
+  resta vai para as matérias abaixo da sugestão (`l.resta`), e a sessão
+  completa com outra matéria do plano quando a trava segura uma.
+- **Matéria que soma por fora** (`metaPorFora`, o Modelo de redação) é um
+  grupo só dela: a parte dela vem por cima, e ela nunca some do rateio.
 - **Recalcula sozinho.** `E.cronDia` guarda o que faltava em cada matéria no
   começo do dia; "feitos hoje" = essa falta − a falta agora. Sem contador
   próprio: vale com sincronização e offline. Estudar mais uma matéria baixa
@@ -676,7 +691,13 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
 - **Sessão.** `montarLoteSessao("normal")`: toda revisão vencida das
   matérias seguidas primeiro, sem teto; depois, por matéria, os novos que
   restam da parte de hoje, só do plano e só do que a trava abriu
-  (`fila().novas`). O que a trava segurou volta para a conta da matéria.
+  (`fila().novas`), e o que faltar para o total do dia sai de outra matéria
+  do plano.
+- **Painel em duas fases (19/12).** Com revisão vencida, o card mostra as
+  revisões por matéria e "Depois: N novas questões"; sem revisão, as novas
+  questões do dia com a sugestão por matéria. Nova errada vence hoje
+  (`INTERVALOS[0] = 0`) e traz o painel de volta para a revisão. Durante o
+  estudo, o canto mostra "Revisões N · Hoje: M".
   Acabando tudo, vem o "continuar estudando" (revisão + novos do plano, sem
   parte do dia). Fora do plano (recorte do edital) não entra cartão novo
   nem no continuar.

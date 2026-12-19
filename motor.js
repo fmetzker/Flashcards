@@ -753,6 +753,67 @@ function migrarModeloRedacao(){
   E.materiasAvulsas.push("modelo-redacao");
   return true;
 }
+/* Direito Administrativo e Direito Constitucional viraram duas matérias
+   (pedido do Francisco, 19/12: "Separe direito administrativo e
+   constitucional em duas matérias distintas"). Os cartões saíram de
+   `direito-adm-const` com o mesmo enunciado, então id, caixa e histórico de
+   cada um ficam. Aqui só mudam as chaves que levam o nome da matéria: a
+   escada dos tópicos, os resumos lidos e agendados, o corte do cronograma e
+   a contagem por dia das Estatísticas (essa não sabe o tópico, então é
+   dividida pela proporção de cartões, 119 de 236 para Administrativo). Uma
+   vez só. Devolve true se mudou algo. */
+const DIREITO_VELHO = "direito-adm-const";
+const DIREITO_ADM_TOPICOS = ["Organização da Administração Pública", "Princípios da Administração Pública",
+  "Poderes administrativos", "Poder de polícia", "Abuso de poder", "Atos administrativos", "Agentes públicos",
+  "Regime Jurídico Único de Angra dos Reis", "Responsabilidade civil do Estado", "Bens públicos",
+  "Improbidade administrativa"];
+function direitoNovo(t){
+  return DIREITO_ADM_TOPICOS.indexOf(t) >= 0 ? "direito-administrativo" : "direito-constitucional";
+}
+function migrarDireitoSeparado(){
+  if(E.direitoSeparado || !MATERIAS["direito-administrativo"]) return false;
+  E.direitoSeparado = true;
+  const pre = DIREITO_VELHO + "|";
+  /* "matéria|tópico|..." -> a matéria nova do tópico */
+  const renomear = obj => {
+    if(!obj) return;
+    Object.keys(obj).forEach(k=>{
+      if(k.indexOf(pre) !== 0) return;
+      const resto = k.slice(pre.length), t = resto.split("|")[0];
+      const nova = direitoNovo(t) + "|" + resto;
+      if(!(nova in obj)) obj[nova] = obj[k];
+      delete obj[k];
+    });
+  };
+  renomear(E.escada); renomear(E.resumosLidos); renomear(E.resumosRevisao);
+  Object.keys(E.diasMateria || {}).forEach(d=>{
+    const dia = E.diasMateria[d], n = dia && dia[DIREITO_VELHO];
+    if(!n) return;
+    const adm = Math.round(n * 119 / 236);
+    dia["direito-administrativo"] = (dia["direito-administrativo"] || 0) + adm;
+    dia["direito-constitucional"] = (dia["direito-constitucional"] || 0) + n - adm;
+    delete dia[DIREITO_VELHO];
+  });
+  if(E.materiasZeradas && E.materiasZeradas[DIREITO_VELHO]){
+    E.materiasZeradas["direito-administrativo"] = E.materiasZeradas["direito-constitucional"] = E.materiasZeradas[DIREITO_VELHO];
+    delete E.materiasZeradas[DIREITO_VELHO];
+  }
+  const cr = E.cronograma;
+  if(cr){
+    if(cr.corte && DIREITO_VELHO in cr.corte){
+      cr.corte["direito-administrativo"] = cr.corte["direito-constitucional"] = cr.corte[DIREITO_VELHO];
+      delete cr.corte[DIREITO_VELHO];
+    }
+    if(cr.fora && Array.isArray(cr.fora[DIREITO_VELHO])){
+      cr.fora[DIREITO_VELHO].forEach(t=>{ const m = direitoNovo(t); (cr.fora[m] = cr.fora[m] || []).push(t); });
+      delete cr.fora[DIREITO_VELHO];
+    }
+  }
+  const i = E.materiasAvulsas.indexOf(DIREITO_VELHO);
+  if(i >= 0) E.materiasAvulsas.splice(i, 1, "direito-administrativo", "direito-constitucional");
+  E.cronDia = null;
+  return true;
+}
 /* tira do que a conta segue o que não está liberado */
 function podarPorAcesso(acesso){
   if(!acesso) return;
@@ -1228,7 +1289,8 @@ function fila(){
    contador próprio (funciona com a sincronização e offline). */
 const CRON_DIAS_ANTES = 5;        // novos param 5 dias antes da prova (escolha dele, 19/12)
 const CRON_NOVOS_SEM_PRAZO = 15;  // sem prova com data: novos por dia
-const CRON_AGUENTO = 120;         // "questões por dia que você aguenta", só para a simulação
+const CRON_AGUENTO = 120;         // "limite máximo de questões por dia", só para a simulação
+const CRON_ANTECIPA = 10;         // matéria de mais peso termina as novas 10 dias antes (opção A, 19/12)
 
 function cronCfg(){
   const c = E.cronograma || {};
@@ -1240,6 +1302,7 @@ function cronCfg(){
     corte: c.corte || {},
     fora: c.fora || {},
     novosSemPrazo: typeof c.novosSemPrazo === "number" ? c.novosSemPrazo : CRON_NOVOS_SEM_PRAZO,
+    antecipa: typeof c.antecipa === "number" ? c.antecipa : CRON_ANTECIPA,
     versao: c.versao || 0
   };
 }
@@ -1273,6 +1336,44 @@ function cronFimNovos(m){
   const alvo = cronDataAlvo(m);
   return alvo ? somarDias(alvo, -(cronCfg().diasAntes + 1)) : null;
 }
+
+/* PESO DA PROVA (pedido do Francisco, 19/12: "levasse em conta o peso das
+   matérias na prova para determinar a quantidade que questões estudar", e
+   ele escolheu a opção A do plano). Os pontos de um bloco são questões ×
+   pontos por questão; o bloco discursivo vale a nota máxima do edital
+   (`notaMaxima`, no GCM a redação de 0 a 30, item 15) ou, sem ela, o menor
+   bloco objetivo. Matéria "de mais peso" é a que está num bloco que vale
+   MAIS que a média dos blocos da prova que dá a data dela. Ela termina as
+   questões novas `antecipa` dias antes das outras, no mesmo ritmo todo dia,
+   e ganha esses dias a mais só de revisão. Dividir cada dia pelo peso (a
+   opção B) jogava a matéria leve toda para a última semana. */
+function pontosDoBloco(bl, c){
+  if(bl.discursiva){
+    if(typeof bl.notaMaxima === "number") return bl.notaMaxima;
+    const obj = (c.blocos || []).filter(b=> b.questoes > 0).map(b=> b.questoes * (b.pontos || 1));
+    return obj.length ? Math.min.apply(null, obj) : 0;
+  }
+  return (bl.questoes || 0) * (bl.pontos || 1);
+}
+function provaDaMateria(m){
+  const h = hoje(), alvo = cronDataAlvo(m);
+  return INSCRITOS.find(k=> k.data === alvo && k.data > h &&
+    (k.blocos || []).some(b=> (b.materias || []).indexOf(m) >= 0)) || null;
+}
+function cronPesada(m){
+  const c = provaDaMateria(m);
+  if(!c) return false;
+  const bl = c.blocos.find(b=> (b.materias || []).indexOf(m) >= 0);
+  const pts = c.blocos.map(b=> pontosDoBloco(b, c));
+  const media = pts.reduce((n,x)=> n + x, 0) / pts.length;
+  return pontosDoBloco(bl, c) > media;
+}
+function cronFimDaMateria(m){
+  const alvo = cronDataAlvo(m);
+  if(!alvo) return null;
+  const c = cronCfg();
+  return somarDias(alvo, -(c.diasAntes + 1 + (cronPesada(m) ? c.antecipa : 0)));
+}
 /* dias de estudo com cartão novo, de `desde` até `fim`, inclusive, sem os
    dias marcados como sem estudo */
 function cronDiasDeNovos(desde, fim){
@@ -1288,7 +1389,7 @@ function cronDiasDeNovos(desde, fim){
    as da prova em foco), menos as de só revisão */
 function cronMaterias(){
   return BLOCOS_META.filter(b=> !b.soRevisao && b.materias.length === 1)
-    .map(b=> ({m: b.materias[0], nome: nomeNaTela(b.materias[0]), topicos: b.topicos}));
+    .map(b=> ({m: b.materias[0], nome: nomeNaTela(b.materias[0]), topicos: b.topicos, porFora: !!b.porFora}));
 }
 
 function topicosForaDoPlano(m){
@@ -1338,24 +1439,28 @@ function cronogramaHoje(){
   const linhas = cronMaterias().map(b=>{
     const ids = cronCartoes(b.m, b.topicos);
     const vistos = ids.reduce((n,id)=> n + (E.cartoes[id] ? 1 : 0), 0);
-    const alvoM = cronDataAlvo(b.m), fimM = alvoM ? somarDias(alvoM, -(c.diasAntes + 1)) : null;
+    const alvoM = cronDataAlvo(b.m), fimM = cronFimDaMateria(b.m);
     return {m: b.m, nome: b.nome, total: ids.length, vistos, falta: ids.length - vistos,
             alvo: alvoM, fim: fimM, modo: !alvoM ? "livre" : (fimM < h ? "fim" : "prazo"),
-            dias: alvoM && fimM >= h ? cronDiasDeNovos(h, fimM) : 0};
+            dias: alvoM && fimM >= h ? cronDiasDeNovos(h, fimM) : 0,
+            pesada: !!alvoM && cronPesada(b.m), porFora: b.porFora};
   });
   /* retrato do começo do dia. Só cresce no mesmo dia: falta maior que a
      guardada é banco que terminou de carregar ou cartão novo publicado, não
      resposta (resposta só diminui a falta). */
-  const assin = c.versao + "|" + (alvo || "") + "|" + c.diasAntes + "|" + (E.escopoEstudo || "");
+  const assin = c.versao + "|" + (alvo || "") + "|" + c.diasAntes + "|" + c.antecipa + "|" + (E.escopoEstudo || "");
   let snap = E.cronDia;
   if(!snap || snap.dia !== h || snap.assin !== assin) snap = E.cronDia = {dia: h, assin, falta: {}};
   linhas.forEach(l=>{ if(!(l.m in snap.falta) || l.falta > snap.falta[l.m]) snap.falta[l.m] = l.falta; });
   linhas.forEach(l=>{ l.ini = snap.falta[l.m]; l.cota = 0; });
   /* cada grupo de matérias com a mesma data divide a sua soma pelos seus
-     dias; a parte de cada matéria é rateada pelo que faltava nela */
+     dias; a parte de cada matéria é rateada pelo que faltava nela. A matéria
+     que soma por fora (metaPorFora, o Modelo de redação) é um grupo só dela:
+     a parte dela vem por cima das outras, como ele escolheu em 19/12, e
+     nunca some do rateio por ser pequena perto das outras. */
   const folgaHoje = c.folgas.indexOf(h) >= 0;
   const grupos = {};
-  linhas.forEach(l=>{ const k = l.modo + "|" + (l.fim || ""); (grupos[k] = grupos[k] || []).push(l); });
+  linhas.forEach(l=>{ const k = l.modo + "|" + (l.fim || "") + (l.porFora ? "|" + l.m : ""); (grupos[k] = grupos[k] || []).push(l); });
   Object.keys(grupos).forEach(k=>{
     const g = grupos[k], l0 = g[0];
     const somaIni = g.reduce((n,l)=> n + l.ini, 0);
@@ -1366,14 +1471,23 @@ function cronogramaHoje(){
     const cotas = apportion(g.map(l=> l.ini), totalDia);
     g.forEach((l,i)=>{ l.cota = Math.min(cotas[i], l.ini); });
   });
-  linhas.forEach(l=>{
-    l.feitos = Math.max(0, l.ini - l.falta);
-    l.resta = Math.max(0, l.cota - l.feitos);
-  });
+  /* O DIA TEM UM TOTAL SÓ (pedido dele, 19/12: "se eu for em uma matéria
+     especial e estudar, também conta. Assim eu posso priorizar o que eu
+     quiser e depois estudar o que faltar"). A parte de cada matéria é
+     sugestão; questão nova de qualquer matéria do plano desconta do total.
+     O que resta do dia vai para as matérias que ainda estão abaixo da
+     sugestão, na proporção do que falta em cada uma. */
+  linhas.forEach(l=>{ l.feitos = Math.max(0, l.ini - l.falta); });
   const soma = k => linhas.reduce((n,l)=> n + l[k], 0);
+  const cota = soma("cota"), feitos = soma("feitos");
+  const resta = Math.max(0, cota - feitos);
+  const abaixo = linhas.map(l=> Math.max(0, Math.min(l.cota, l.ini) - l.feitos));
+  const somaAbaixo = abaixo.reduce((n,x)=> n + x, 0);
+  const partes = somaAbaixo <= resta ? abaixo : apportion(abaixo, resta);
+  linhas.forEach((l,i)=>{ l.resta = partes[i]; });
   return {modo, alvo, fim, dias, linhas, folgaHoje,
           total: soma("total"), vistos: soma("vistos"), falta: soma("falta"),
-          cota: soma("cota"), feitos: soma("feitos"), resta: soma("resta")};
+          cota, feitos, resta};
 }
 
 /* Simulação dos próximos dias para a tela de ajuste: com os intervalos do
@@ -1658,6 +1772,14 @@ function montarLoteSessao(modo, filtro, excluir){
       const daMateria = q.novas.filter(id=> !excluir.has(id) && plano.has(id) && porId[id].m === l.m);
       novs.push.apply(novs, daMateria.slice(0, l.resta));
     });
+    /* o dia tem um total só: o que uma matéria não tem aberto hoje (trava
+       dos tópicos) sai de outra do plano, na ordem do cronograma */
+    if(novs.length < cr.resta){
+      const ja = new Set(novs), noPlano = new Set(cr.linhas.map(l=> l.m));
+      q.novas.forEach(id=>{
+        if(novs.length < cr.resta && !ja.has(id) && !excluir.has(id) && plano.has(id) && noPlano.has(porId[id].m)) novs.push(id);
+      });
+    }
     lista = revs.concat(novs);
     /* parte de hoje feita e revisão em dia: "continuar estudando" de verdade,
        com tudo que a pessoa segue ainda vencido ou liberado no plano, sem

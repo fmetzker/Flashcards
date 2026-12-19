@@ -17,6 +17,33 @@ que o código já diz não vem: some.
 
 ---
 
+## Leva de 19/12: peso da prova, Direito separado e "Exercícios de Aprendizagem" (v351)
+
+- Pedidos do Francisco (19/12), juntos num plano que ele aprovou ("Sim, com
+  A e glossário"): novas questões de qualquer matéria contam para o dia;
+  peso da matéria na prova; Direito Administrativo e Constitucional em duas
+  matérias; painel com revisões por matéria e depois as novas; revisões que
+  faltam ao lado de "Hoje"; "Limite máximo de questões por dia"; o app
+  virou "Exercícios de Aprendizagem" e "novos" virou "novas questões".
+- Modelo de redação sumia do cronograma: na v350 o rateio dividia as novas
+  pelo que faltava em cada matéria, e 21 de 1.054 davam 0 no dia; o card
+  escondia linha com 0. A escolha "Meta de 53" (somar por cima) tinha ficado
+  de fora da v350. Voltou como grupo próprio no cronograma.
+- Peso: duas formas simuladas com os números dele. Dividir cada dia pelo
+  que falta × peso deixava Raciocínio com 20 novas por dia na última semana;
+  ficou a de terminar antes as matérias de mais peso.
+- Direito: `direito-adm-const` virou `direito-administrativo` (119) e
+  `direito-constitucional` (117), pela divisão do Anexo II (nucleares, Livro
+  Azul e Susp ficam em Constitucional). Mesmo id em cada cartão;
+  `migrarDireitoSeparado()` renomeia escada, resumos e contagem por dia. As
+  duas filas de tópicos andam em paralelo.
+- Questões: 3ade9b787f (perseguição) virou 91e71e7a70, com a conduta no
+  enunciado e o crime nas alternativas, sem o número do artigo ("só ajuda a
+  decorar o numero do artigo e confunde a memória"). eeaa525910
+  (desistência voluntária): a correta diz "sem tentativa de homicídio" e a
+  explicação não afirma mais o crime de disparo, que a Lei 10.826 só pune em
+  lugar habitado ou via pública e quando não é meio para outro crime.
+
 ## Cronograma no lugar da meta (dezembro/2026, v350)
 
 - Pedido do Francisco (19/12): "Elabore um plano para modificação do app.

@@ -58,8 +58,12 @@
     "avulsa": true
   },
   {
-    "id": "direito-adm-const",
-    "nome": "Direito Administrativo e Constitucional"
+    "id": "direito-administrativo",
+    "nome": "Direito Administrativo"
+  },
+  {
+    "id": "direito-constitucional",
+    "nome": "Direito Constitucional"
   },
   {
     "id": "informatica",

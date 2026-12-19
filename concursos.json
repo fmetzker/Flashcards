@@ -367,7 +367,7 @@
           "id": "dir",
           "nome": "Noções de Direito Administrativo e Constitucional",
           "questoes": 20,
-          "materias": ["direito-adm-const"]
+          "materias": ["direito-administrativo", "direito-constitucional"]
         },
         {
           "id": "inf",
@@ -386,6 +386,7 @@
           "id": "red",
           "nome": "Prova de Redação",
           "discursiva": true,
+          "notaMaxima": 30,
           "materias": ["redacao"],
           "_discursiva": "Item 15 do edital: redação dissertativo-argumentativa de 20 a 30 linhas, nota de 0 a 30, eliminatória abaixo de 50%. Não tem questão objetiva, então fica fora do simulado e da regra de aprovação acima; na meta, entra com o peso do menor bloco objetivo."
         }

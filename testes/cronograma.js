@@ -141,10 +141,10 @@ module.exports = function (APP, t) {
     venc.forEach(id => t.ok(lote.includes(id), 'revisão vencida faltando'));
     t.ok(primeiroNovo < 0 || lote.slice(primeiroNovo).every(id => !APP.E.cartoes[id]), 'cartão novo antes de revisão');
     const cr = APP.cronogramaHoje(), plano = APP.cronIdsNoPlano();
-    cr.linhas.forEach(l => {
-      const n = lote.filter(id => !APP.E.cartoes[id] && APP.porId[id].m === l.m).length;
-      t.ok(n <= l.resta, `${l.m}: ${n} novos para ${l.resta} de hoje`);
-    });
+    /* o dia tem um total só (19/12): uma matéria pode passar da sugestão
+       dela quando outra não tem tópico aberto, mas o dia não passa do total */
+    const novos = lote.filter(id => !APP.E.cartoes[id]).length;
+    t.ok(novos <= cr.resta, `${novos} novos para ${cr.resta} de hoje`);
     lote.filter(id => !APP.E.cartoes[id]).forEach(id => t.ok(plano.has(id), 'cartão novo fora do plano'));
   });
 

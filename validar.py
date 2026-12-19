@@ -151,6 +151,11 @@ def valida_concursos(B):
                     if k in bl:
                         erros.append(f"concurso [{rot}], bloco '{bl.get('id')}': bloco discursivo "
                                      f"não leva '{k}' — não tem questão objetiva")
+                # notaMaxima: a nota da redação no edital (no GCM, 0 a 30, item
+                # 15.4). Só serve ao peso do cronograma (cronPesada, motor.js).
+                if 'notaMaxima' in bl and not (isinstance(bl['notaMaxima'], (int, float))
+                                               and not isinstance(bl['notaMaxima'], bool) and bl['notaMaxima'] > 0):
+                    erros.append(f"concurso [{rot}], bloco '{bl.get('id')}': 'notaMaxima' precisa ser número maior que zero")
                 if not any(b.get('questoes', 0) > 0 for b in c.get('blocos', [])):
                     erros.append(f"concurso [{rot}]: bloco discursivo sem nenhum bloco objetivo "
                                  "para lhe dar o peso")
