@@ -171,6 +171,13 @@ button.pequeno{font-size:15px;padding:11px 12px}
 button .previsao{display:block;font-size:11.5px;font-weight:500;opacity:.82;margin-top:3px}
 button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 
+/* volta para a tela Administração, no topo das telas dela */
+button.voltar-adm{flex:none;background:none;border:0;padding:0;margin:0 0 8px;font-size:14px;
+  font-weight:500;color:var(--tinta2)}
+.adm-item{display:block;width:100%;text-align:left;background:var(--card);color:var(--tinta);
+  border:1px solid var(--traco);margin-bottom:10px;font-size:16px}
+.adm-item small{display:block;font-size:12.5px;font-weight:500;color:var(--tinta2);margin-top:3px}
+
 /* menu */
 .menu{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
 .menu button{flex:0 0 auto;font-size:14px;padding:8px 13px;background:var(--card);color:var(--tinta2);
@@ -519,11 +526,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="menu">
     <button id="menu-simulado" onclick="ir('simulado-inicio')">Simulado</button>
     <button id="menu-propor" style="display:none" onclick="ir('propor')">Propor questão</button>
-    <button id="menu-revisar" style="display:none" onclick="ir('revisar')">Revisar propostas</button>
-    <button id="menu-reportes" style="display:none" onclick="ir('reportes')">Reportes de questões</button>
-    <button id="menu-correcoes" style="display:none" onclick="ir('correcoes')">Correções de questões</button>
-    <button id="menu-aprovar" style="display:none" onclick="ir('aprovar')">Pessoas</button>
-    <button id="menu-painel" style="display:none" onclick="ir('painel')">Painel de desempenho</button>
+    <!-- revisor e aprovador: tudo o que é de administração fica numa tela só
+         (pedido do Francisco, 19/12: "Junte as opções de administrador") -->
+    <button id="menu-admin" style="display:none" onclick="ir('admin')">Administração</button>
   </div>
 </div>
 
@@ -744,6 +749,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
 <!-- ============ REVISAR PROPOSTAS ============ -->
 <div class="tela" id="tela-revisar">
+  <button class="voltar-adm" onclick="ir('admin')">‹ Administração</button>
   <h1>Revisar propostas</h1>
   <div class="sub" id="revisar-sub">–</div>
   <div id="revisar-corpo" style="margin-top:16px"></div>
@@ -751,6 +757,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
 <!-- ============ REPORTES DE QUESTÕES ============ -->
 <div class="tela" id="tela-reportes">
+  <button class="voltar-adm" onclick="ir('admin')">‹ Administração</button>
   <h1>Reportes de questões</h1>
   <div class="sub" id="reportes-sub">–</div>
   <div id="reportes-corpo" style="margin-top:16px"></div>
@@ -797,6 +804,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
 <!-- ============ REVISAR CORREÇÕES ============ -->
 <div class="tela" id="tela-correcoes">
+  <button class="voltar-adm" onclick="ir('admin')">‹ Administração</button>
   <h1>Correções de questões</h1>
   <div class="sub" id="correcoes-sub">–</div>
   <div id="correcoes-corpo" style="margin-top:16px"></div>
@@ -815,8 +823,18 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   </div>
 </div>
 
+<!-- ============ ADMINISTRAÇÃO ============
+     Um botão só no início abre esta tela, com o que cada papel pode fazer
+     (pintarAdmin). Cada tela daqui tem "‹ Administração" para voltar. -->
+<div class="tela" id="tela-admin">
+  <h1>Administração</h1>
+  <div class="sub">Só quem administra o app vê esta área.</div>
+  <div id="admin-corpo" style="margin-top:16px"></div>
+</div>
+
 <!-- ============ PESSOAS (aprovar contas e liberar cursos) ============ -->
 <div class="tela" id="tela-aprovar">
+  <button class="voltar-adm" onclick="ir('admin')">‹ Administração</button>
   <h1>Pessoas</h1>
   <div class="sub" id="aprovar-sub">–</div>
   <div id="aprovar-corpo" style="margin-top:16px"></div>
@@ -824,6 +842,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
 <!-- ============ PAINEL DE DESEMPENHO ============ -->
 <div class="tela" id="tela-painel">
+  <button class="voltar-adm" onclick="ir('admin')">‹ Administração</button>
   <h1>Painel de desempenho</h1>
   <div class="sub" id="painel-sub">–</div>
   <select id="painel-ordem" style="margin-top:12px">
@@ -1050,6 +1069,8 @@ async function carregarConfig(){
   // descarta matéria avulsa que não existe mais em materias.json (mesma
   // rede de segurança que já existe para E.concursos acima)
   E.materiasAvulsas = (E.materiasAvulsas||[]).filter(id=>MATERIAS[id]);
+  // modelo de redação saiu de Redação e virou avulsa (19/12, motor.js)
+  migrarModeloRedacao();
 
   /* ORDEM_MATERIAS precisa existir ANTES de aplicarFoco: blocosDaMeta() usa
      ela para ordenar, e com a lista vazia devolvia [] — a meta caía no
@@ -2378,6 +2399,7 @@ function ir(nome){
   if(nome==="login") pintarLogin();
   if(nome==="espera") pintarEspera();
   if(nome==="escolher-concurso") pintarEscolherConcurso();
+  if(nome==="admin") pintarAdmin();
   if(nome==="aprovar") pintarAprovar();
   if(nome==="painel") pintarPainel();
   if(nome==="inicio") pintarInicio();
@@ -2536,11 +2558,7 @@ function pintarInicio(){
   // propor questão exige login — sem conta não há como escrever na tabela
   // propostas (RLS), então o botão nem aparece
   document.getElementById("menu-propor").style.display = (supaConfigurado() && SESSAO) ? "" : "none";
-  document.getElementById("menu-revisar").style.display = (supaConfigurado() && SESSAO && SOU_REVISOR) ? "" : "none";
-  document.getElementById("menu-reportes").style.display = (supaConfigurado() && SESSAO && SOU_REVISOR) ? "" : "none";
-  document.getElementById("menu-correcoes").style.display = (supaConfigurado() && SESSAO && SOU_REVISOR) ? "" : "none";
-  document.getElementById("menu-aprovar").style.display = (supaConfigurado() && SESSAO && SOU_APROVADOR) ? "" : "none";
-  document.getElementById("menu-painel").style.display = (supaConfigurado() && SESSAO && SOU_APROVADOR) ? "" : "none";
+  document.getElementById("menu-admin").style.display = (supaConfigurado() && SESSAO && (SOU_REVISOR || SOU_APROVADOR)) ? "" : "none";
   // simulado imita uma prova de verdade — sem concurso/processo seletivo
   // nenhum seguido não existe prova nenhuma pra imitar (só matéria avulsa)
   document.getElementById("menu-simulado").style.display = CONCURSO ? "" : "none";
@@ -4723,6 +4741,53 @@ function pintarEspera(){
    ======================================================================= */
 let PESSOA_ABERTA = null;   // id da conta com o editor aberto
 
+/* tela Administração: uma linha por destino, só os que o papel permite */
+function pintarAdmin(){
+  const c = document.getElementById("admin-corpo");
+  c.innerHTML = "";
+  const itens = [
+    [SOU_APROVADOR, "aprovar",   "Pessoas",               "Aprovar contas, liberar cursos e matérias, mudar nomes e excluir contas"],
+    [SOU_APROVADOR, "painel",    "Painel de desempenho",  "Como cada pessoa está estudando"],
+    [SOU_REVISOR,   "revisar",   "Revisar propostas",     "Questões novas enviadas pelo app"],
+    [SOU_REVISOR,   "reportes",  "Reportes de questões",  "Questões que alguém marcou com problema"],
+    [SOU_REVISOR,   "correcoes", "Correções de questões", "Correções esperando aprovação"],
+  ];
+  itens.filter(i=>i[0]).forEach(([, tela, titulo, detalhe])=>{
+    const b = document.createElement("button");
+    b.className = "adm-item";
+    b.textContent = titulo;
+    const sm = document.createElement("small"); sm.textContent = detalhe;
+    b.appendChild(sm);
+    b.onclick = ()=>ir(tela);
+    c.appendChild(b);
+  });
+  if(!c.children.length){
+    const v = document.createElement("div"); v.className = "vazio"; v.textContent = "Nada para administrar nesta conta.";
+    c.appendChild(v);
+  }
+}
+
+/* Excluir conta (pedido do Francisco, 19/12: "opção de excluir alguma
+   conta. Com confirmação"). Quem apaga é o servidor (excluir_conta,
+   schema.sql 2.6): só aprovador, nunca a própria conta nem a de outro
+   administrador. Apagar a conta apaga em cascata o perfil, o que foi
+   liberado e todo o histórico de estudo dela — não tem volta. */
+async function excluirConta(p){
+  const quem = (p.nome || "esta conta") + (p.email ? " ("+p.email+")" : "");
+  if(!confirm("Excluir a conta de "+quem+"?\n\nIsso apaga a conta, o progresso e o histórico de estudo dela. Não dá para desfazer.")) return;
+  try{
+    const r = await chamarRest("rpc/excluir_conta", {method:"POST", body: JSON.stringify({conta: p.id})});
+    if(!r.ok){
+      const d = await r.json().catch(()=>({}));
+      throw new Error(d.message || ("o servidor respondeu "+r.status));
+    }
+    if(PESSOA_ABERTA === p.id) PESSOA_ABERTA = null;
+    pintarAprovar();
+  }catch(e){
+    alert("Não foi possível excluir: "+e.message);
+  }
+}
+
 const nomeConcurso = k => k.cargo + (k.orgao ? " — "+k.orgao : "");
 function resumoAcesso(ac){
   const partes = CONCURSOS.filter(k=>ac.concursos.indexOf(k.id) >= 0).map(nomeConcurso)
@@ -4830,6 +4895,8 @@ function cartaoPessoa(p, ac, comAcessos){
     const aberto = PESSOA_ABERTA === p.id;
     botao(aberto ? "Fechar" : "Editar", "fantasma", ()=>{ PESSOA_ABERTA = aberto ? null : p.id; pintarAprovar(); });
   }
+  // recusada não tem editor: o Excluir fica direto no cartão
+  if(p.status === "rejeitado" && !souEu) botao("Excluir conta", "fantasma perigo", ()=>excluirConta(p));
   card.appendChild(acoes);
 
   if(PESSOA_ABERTA !== p.id || p.status === "rejeitado") return card;
@@ -4879,6 +4946,14 @@ function cartaoPessoa(p, ac, comAcessos){
     nota.style.cssText = "font-size:12px;color:var(--tinta2);margin-top:4px";
     nota.textContent = "Cada caixa grava na hora. Liberar um curso já o coloca no estudo da pessoa; tirar esconde sem apagar o progresso. Vale na próxima vez que ela abrir o app com internet.";
     ed.appendChild(nota);
+  }
+  if(!souEu){
+    const btEx = document.createElement("button");
+    btEx.className = "pequeno fantasma perigo";
+    btEx.style.cssText = "width:100%;margin-top:16px";
+    btEx.textContent = "Excluir conta";
+    btEx.onclick = ()=>excluirConta(p);
+    ed.appendChild(btEx);
   }
   card.appendChild(ed);
   return card;

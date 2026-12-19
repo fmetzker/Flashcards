@@ -74,6 +74,11 @@
     "nome": "Redação"
   },
   {
+    "id": "modelo-redacao",
+    "nome": "Modelo de redação",
+    "avulsa": true
+  },
+  {
     "id": "morfo-endocrino-renal",
     "nome": "Morfofuncional: Digestório, Endócrino e Renal",
     "avulsa": true

@@ -698,6 +698,23 @@ function receberAcesso(novo){
   podarPorAcesso(E.acessos);
   return E.concursos.join(",") !== c0 || E.materiasAvulsas.join(",") !== a0;
 }
+/* Modelo de redação virou matéria avulsa (pedido do Francisco, 19/12:
+   "separe a redação de modelo de redação. Deixe modelo de redação como uma
+   matéria avulsa"). Os 32 cartões saíram de `redacao` para `modelo-redacao`
+   com o mesmo enunciado, então o id e o progresso de cada um ficam. Falta só
+   a conta que estudava Redação (pelo concurso ou como avulsa) passar a
+   seguir a avulsa nova, para o modelo não sumir do estudo dela. Uma vez só:
+   quem tirar depois em Ajustes não ganha de volta. Devolve true se mudou. */
+function migrarModeloRedacao(){
+  if(E.modeloRedacaoSeparado || !MATERIAS["modelo-redacao"]) return false;
+  E.modeloRedacaoSeparado = true;
+  const estudava = E.materiasAvulsas.indexOf("redacao") >= 0 ||
+    CONCURSOS.some(c=>E.concursos.indexOf(c.id) >= 0 &&
+      c.blocos.some(b=>b.materias.indexOf("redacao") >= 0));
+  if(!estudava || E.materiasAvulsas.indexOf("modelo-redacao") >= 0) return false;
+  E.materiasAvulsas.push("modelo-redacao");
+  return true;
+}
 /* tira do que a conta segue o que não está liberado */
 function podarPorAcesso(acesso){
   if(!acesso) return;

@@ -371,6 +371,10 @@ aprovação nem no alerta de bloco fraco. Quem usa hoje é o GCM de Angra, com a
 matéria `redacao` (regras e critérios do item 15 do edital, texto
 dissertativo-argumentativo e Redação oficial, que o edital cobra em
 Português mas mora aqui para reunir a escrita formal num lugar só).
+O modelo de redação decorado (texto fixo, lacunas e curingas) **não** fica
+em `redacao`: desde 19/12 é a matéria avulsa `modelo-redacao`, a pedido dele.
+`migrarModeloRedacao()` (motor.js) faz, uma vez, quem estudava Redação passar
+a seguir a avulsa; os ids dos cartões não mudaram.
 
 **Uma conta pode seguir mais de um concurso ao mesmo tempo.** Duas noções
 que não podem ser confundidas:
@@ -523,6 +527,15 @@ recusa e muda o nome. Cada caixa grava na tabela `acessos` (schema.sql 2.5).
   exigiria servir as questões pelo Supabase com RLS que olhe `acessos`.
 - `supabase/acessos-carga-inicial.sql` liberou as contas antigas pelo que
   estudavam. Roda uma vez só: refazer devolveria o que ele tirou.
+- **Excluir conta** fica no editor da pessoa em Pessoas (e direto no cartão
+  das recusadas), com confirmação. Quem apaga é `excluir_conta()` (schema.sql
+  2.6): só aprovador, nunca a própria conta nem a de outro aprovador; leva em
+  cascata todo o histórico da pessoa.
+- **Tudo de administração fica atrás de um botão só**, "Administração" no
+  início (`pintarAdmin()`), que lista Pessoas e Painel (aprovador) e
+  propostas, reportes e correções (revisor). Cada tela dessas tem
+  "‹ Administração" para voltar. Tela nova de administração entra nessa
+  lista, não como botão solto no início.
 
 ## Painel de desempenho
 

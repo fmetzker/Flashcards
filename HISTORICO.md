@@ -17,6 +17,24 @@ que o código já diz não vem: some.
 
 ---
 
+## Excluir conta, Administração num botão só e modelo de redação avulso (dezembro/2026, v349)
+
+- Pedido do Francisco (19/12), logo depois da v348: "Quero que tenha a opção
+  de excluir alguma conta. Com confirmação. Junte as opções de administrador
+  para não ficar tão bagunçado. Quero que separe a redação de modelo de
+  redação. Deixe modelo de redação como uma matéria avulsa."
+- O início tinha até cinco botões de administração soltos (Revisar
+  propostas, Reportes, Correções, Pessoas, Painel). Viraram um botão
+  "Administração" com uma tela de lista.
+- Excluir conta: function `excluir_conta()` no servidor; antes de apagar,
+  solta as colunas que só assinam decisões da pessoa (aprovado_por,
+  revisado_por, resolvido_por), que travariam o delete.
+- Os 32 cartões do modelo (subtópicos "Modelo: texto fixo" e "Modelo:
+  lacunas e curingas" de Redação) foram para `modelo-redacao`, com os tópicos
+  "Texto fixo" e "Lacunas e curingas". Mesmo enunciado, mesmo id: o
+  progresso ficou. O texto fixo passou de nível 2 para 1, porque no tópico
+  novo ele é o primeiro degrau (antes o nível 1 era o resto do tópico).
+
 ## Cadastro com nome e acesso liberado por pessoa (dezembro/2026, v348)
 
 - Pedido do Francisco (19/12): cadastro com nome, e ele, como administrador,

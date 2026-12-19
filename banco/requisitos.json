@@ -5394,6 +5394,14 @@
           "Texto dissertativo-argumentativo"
         ]
       }
+    },
+    "modelo-redacao": {
+      "criterio": "Primeiro o texto fixo do modelo (as frases que não mudam de um tema para outro), porque é a base que se decora; depois as lacunas e curingas, que dizem onde entra o tema da prova e o que muda em cada redação.",
+      "requisitos": {
+        "Lacunas e curingas": [
+          "Texto fixo"
+        ]
+      }
     }
   }
 }

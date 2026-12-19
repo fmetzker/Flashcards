@@ -406,6 +406,55 @@ create policy "aprovador: tirar"
 
 
 -- ----------------------------------------------------------------------------
+-- 2.6 Excluir conta pela tela Pessoas (19/12/2026)
+--
+-- Pedido do Francisco: "Quero que tenha a opção de excluir alguma conta. Com
+-- confirmação." A confirmação é na tela (excluirConta, index.html); quem
+-- decide se pode é esta function:
+--   - só aprovador (sou_aprovador);
+--   - nunca a própria conta, nem a de outro aprovador (para o app não ficar
+--     sem ninguém que aprove).
+-- Apagar de auth.users leva em cascata perfis, acessos, eventos_resposta,
+-- simulados, propostas, reportes e correcoes da pessoa — todo o histórico.
+-- Antes, solta as colunas que só ASSINAM decisões dela (aprovado_por,
+-- revisado_por, resolvido_por): são "no action", e travariam o delete se a
+-- pessoa tivesse revisado algo.
+-- ----------------------------------------------------------------------------
+create or replace function public.excluir_conta(conta uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.sou_aprovador() then
+    raise exception 'Só quem administra pode excluir contas'
+      using errcode = 'insufficient_privilege';
+  end if;
+  if conta = auth.uid() then
+    raise exception 'Não dá para excluir a própria conta por aqui';
+  end if;
+  if exists (select 1 from public.aprovadores where user_id = conta) then
+    raise exception 'Esta conta é de administrador e não pode ser excluída por aqui';
+  end if;
+  if not exists (select 1 from auth.users where id = conta) then
+    raise exception 'Conta não encontrada';
+  end if;
+
+  update public.perfis    set aprovado_por  = null where aprovado_por  = conta;
+  update public.propostas set revisado_por  = null where revisado_por  = conta;
+  update public.reportes  set resolvido_por = null where resolvido_por = conta;
+  update public.correcoes set revisado_por  = null where revisado_por  = conta;
+
+  delete from auth.users where id = conta;
+end;
+$$;
+
+revoke all on function public.excluir_conta(uuid) from public, anon;
+grant execute on function public.excluir_conta(uuid) to authenticated;
+
+
+-- ----------------------------------------------------------------------------
 -- 3. Eventos de resposta — o log append-only
 --
 -- Cada resposta vira um evento. Duas decisões que valem explicação:
