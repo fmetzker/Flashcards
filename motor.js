@@ -653,6 +653,60 @@ function materiasInscritas(){
   return ORDEM_MATERIAS.filter(m=>usadas[m]);
 }
 
+/* ACESSO POR PESSOA (pedido do Francisco, 19/12: "eu como administrador
+   posso colocar cursos e matérias avulsas para quem eu quiser. Em vez da
+   pessoa ter acesso a tudo"). O administrador libera, por conta, concursos
+   inteiros e matérias avulsas (tabela `acessos`, schema.sql 2.5); a conta só
+   vê e só segue o que foi liberado.
+
+   `acesso` = {concursos:[ids], materias:[ids]}, ou null quando não há corte:
+   administrador, offline.html, ou conta que ainda não recebeu a lista do
+   servidor (migração não aplicada, ou nunca abriu com rede desde a v348).
+
+   É um corte de TELA, escolhido por ele ("Coloca o 1"): as questões
+   continuam em banco/*.json, num repositório público. Para bloqueio de
+   verdade as questões teriam de ser servidas pelo Supabase com RLS por
+   conta — por isso o corte inteiro passa por estas três funções, e não por
+   CONCURSOS/ORDEM_MATERIAS soltos pelas telas. */
+function concursosLiberados(acesso){
+  return acesso ? CONCURSOS.filter(c=>acesso.concursos.indexOf(c.id) >= 0) : CONCURSOS;
+}
+function materiasLiberadas(acesso){
+  return acesso ? ORDEM_MATERIAS.filter(m=>acesso.materias.indexOf(m) >= 0) : ORDEM_MATERIAS;
+}
+/* Recebe a lista nova do servidor e ajusta o que a conta segue. Devolve
+   true se E.concursos ou E.materiasAvulsas mudou (quem chama refaz o foco).
+   - O que foi TIRADO sai do que a conta segue. O progresso dos cartões fica
+     (E.cartoes não é tocado) e volta a valer se liberarem de novo.
+   - O que foi LIBERADO agora entra já seguido: ele "coloca" o curso para a
+     pessoa, que não precisa ir a Ajustes marcar. Só o que é novo desde a
+     última lista — o que a pessoa desmarcou em Ajustes continua desmarcado.
+   - Primeira lista (não havia nenhuma): quem não seguia nada passa a seguir
+     tudo o que tem liberado; quem já seguia algo só perde o que não está
+     liberado (as contas antigas foram liberadas pelo que já estudavam). */
+function receberAcesso(novo){
+  const antigo = E.acessos || null;
+  const seguiaNada = !E.concursos.length && !E.materiasAvulsas.length;
+  const c0 = E.concursos.join(","), a0 = E.materiasAvulsas.join(",");
+  const entra = (lista, tipo)=> lista.filter(id=>
+    antigo ? antigo[tipo].indexOf(id) < 0 : seguiaNada);
+  const cNovos = entra(novo.concursos, "concursos").filter(id=>CONCURSOS.some(c=>c.id===id));
+  const mNovas = entra(novo.materias, "materias").filter(id=>MATERIAS[id]);
+  cNovos.forEach(id=>{ if(E.concursos.indexOf(id) < 0) E.concursos.push(id); });
+  mNovas.forEach(id=>{ if(E.materiasAvulsas.indexOf(id) < 0) E.materiasAvulsas.push(id); });
+  E.acessos = {concursos: novo.concursos.slice(), materias: novo.materias.slice()};
+  podarPorAcesso(E.acessos);
+  return E.concursos.join(",") !== c0 || E.materiasAvulsas.join(",") !== a0;
+}
+/* tira do que a conta segue o que não está liberado */
+function podarPorAcesso(acesso){
+  if(!acesso) return;
+  E.concursos = E.concursos.filter(id=>acesso.concursos.indexOf(id) >= 0);
+  E.materiasAvulsas = E.materiasAvulsas.filter(id=>acesso.materias.indexOf(id) >= 0);
+  if(E.concursoAtivo && E.concursos.indexOf(E.concursoAtivo) < 0) E.concursoAtivo = E.concursos[0] || null;
+  if(E.escopoEstudo && E.concursos.indexOf(E.escopoEstudo) < 0) E.escopoEstudo = null;
+}
+
 /* O que as Estatísticas contam (pedido do Francisco, 17/12: "apenas as
    questões de cursos e matérias inscritas"): cartão de matéria inscrita (de
    concurso seguido ou avulsa) e, dentro dela, no recorte do edital, o mesmo

@@ -522,7 +522,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <button id="menu-revisar" style="display:none" onclick="ir('revisar')">Revisar propostas</button>
     <button id="menu-reportes" style="display:none" onclick="ir('reportes')">Reportes de questões</button>
     <button id="menu-correcoes" style="display:none" onclick="ir('correcoes')">Correções de questões</button>
-    <button id="menu-aprovar" style="display:none" onclick="ir('aprovar')">Aprovar contas</button>
+    <button id="menu-aprovar" style="display:none" onclick="ir('aprovar')">Pessoas</button>
     <button id="menu-painel" style="display:none" onclick="ir('painel')">Painel de desempenho</button>
   </div>
 </div>
@@ -815,9 +815,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   </div>
 </div>
 
-<!-- ============ APROVAR CONTAS ============ -->
+<!-- ============ PESSOAS (aprovar contas e liberar cursos) ============ -->
 <div class="tela" id="tela-aprovar">
-  <h1>Aprovar contas</h1>
+  <h1>Pessoas</h1>
   <div class="sub" id="aprovar-sub">–</div>
   <div id="aprovar-corpo" style="margin-top:16px"></div>
 </div>
@@ -1594,6 +1594,10 @@ const padrao = {
      seguido) ou existir sozinha (dá pra usar o app sem seguir concurso
      nenhum, só estudando matéria solta). */
   materiasAvulsas:[],
+  /* última lista de liberação recebida do servidor (tabela acessos, 19/12):
+     {concursos:[ids], materias:[ids]}, ou null se nunca chegou. Fica no
+     aparelho para o corte valer offline. Ver receberAcesso() no motor.js. */
+  acessos: null,
   /* ids de eventos gerados por ESTE perfil, para o pull não contar de novo o
      que este aparelho já somou em acertos/erros/dias na hora da resposta —
      ver o bloco SINCRONIZAÇÃO, mais abaixo */
@@ -1727,8 +1731,10 @@ async function entrar(email, senha){
 /* devolve "logado" se a conta já entra em uso na hora, ou "confirme" se o
    projeto exigir confirmação por e-mail antes do primeiro login — depende de
    uma configuração do painel do Supabase que não dá para saber daqui */
-async function criarConta(email, senha){
-  const dado = await chamarAuth("signup", {email, password:senha});
+async function criarConta(email, senha, nome){
+  /* o nome vai em user_metadata; o gatilho criar_perfil (schema.sql) copia
+     para perfis.nome — é o nome que aparece na tela Pessoas */
+  const dado = await chamarAuth("signup", {email, password:senha, data:{nome}});
   if(dado.access_token){ salvarSessaoDe(dado); return "logado"; }
   return "confirme";
 }
@@ -1795,6 +1801,36 @@ async function verificarAprovador(){
     const r = await chamarRest("rpc/sou_aprovador", {method:"POST", body:"{}"});
     if(r.ok) SOU_APROVADOR = (await r.json()) === true;
   }catch(e){ /* idem: falhar aqui só esconde o botão, não libera nada */ }
+}
+
+/* O que esta conta pode ver (pedido do Francisco, 19/12): concursos e
+   matérias que o administrador liberou na tela Pessoas. Precisa de
+   SOU_APROVADOR já resolvido — o administrador vê tudo. Sem resposta
+   (offline, tabela ainda não criada) fica a última lista guardada em
+   E.acessos; sem lista nenhuma, sem corte. É corte de tela: as questões
+   continuam públicas em banco/*.json (ver concursosLiberados, motor.js). */
+async function verificarAcessos(){
+  if(window.DADOS || !supaConfigurado() || !SESSAO || !CONTA_ID || SOU_APROVADOR) return;
+  if(SITUACAO !== "aprovado") return;
+  try{
+    const r = await chamarRest("acessos?select=tipo,alvo&conta_id=eq."+encodeURIComponent(CONTA_ID));
+    if(!r.ok) return;
+    const linhas = await r.json();
+    const novo = {
+      concursos: linhas.filter(l=>l.tipo === "concurso").map(l=>l.alvo),
+      materias:  linhas.filter(l=>l.tipo === "materia").map(l=>l.alvo)
+    };
+    if(receberAcesso(novo)) reaplicarInscricao();
+  }catch(e){ /* rede: segue com a lista guardada */ }
+}
+function acessoAtual(){
+  return (window.DADOS || SOU_APROVADOR) ? null : (E.acessos || null);
+}
+/* mesmo fim de carregarConfig(): o que a conta segue mudou, refaz o foco */
+function reaplicarInscricao(){
+  INSCRITOS = CONCURSOS.filter(c=>E.concursos.indexOf(c.id) >= 0);
+  const escopo = E.concursos.indexOf(E.escopoEstudo) >= 0 ? E.escopoEstudo : null;
+  aplicarFoco(escopo);
 }
 
 /* "minha conta já foi liberada?" — o cadastro é aberto, mas a conta nasce
@@ -4248,12 +4284,13 @@ function pintarLogin(){
   c.innerHTML =
     '<input type="email" id="login-email" placeholder="e-mail" autocomplete="username" style="'+estilo+'">'+
     '<input type="password" id="login-senha" placeholder="senha" autocomplete="current-password" style="'+estilo+'">'+
+    '<input type="text" id="login-nome" placeholder="seu nome (só para criar conta)" autocomplete="name" maxlength="60" style="'+estilo+'">'+
     '<div style="display:flex;gap:9px;margin-top:9px">'+
       '<button class="pequeno" id="login-entrar">Entrar</button>'+
       '<button class="pequeno fantasma" id="login-criar">Criar conta</button>'+
     '</div>'+
     '<div class="aviso" id="login-erro"></div>'+
-    '<div class="aviso">Contas novas passam por aprovação antes de liberar o estudo.</div>';
+    '<div class="aviso">Contas novas passam por aprovação, e quem administra libera os cursos de cada pessoa.</div>';
 
   const campoEmail = document.getElementById("login-email");
   const campoSenha = document.getElementById("login-senha");
@@ -4287,7 +4324,9 @@ function pintarLogin(){
      "confirme" aqui — se o toggle for religado um dia, esta mensagem fica
      desatualizada e precisa ser revista junto. */
   btCriar.onclick = aoClicar(btCriar, async (email, senha)=>{
-    await criarConta(email, senha);
+    const nome = document.getElementById("login-nome").value.trim().replace(/\s+/g, " ");
+    if(!nome) throw new Error("Escreva seu nome para criar a conta.");
+    await criarConta(email, senha, nome);
     erro.style.color = "var(--verde)";
     erro.textContent = "Conta criada — enviada para aprovação.";
     setTimeout(()=>location.reload(), 1400);
@@ -4669,22 +4708,46 @@ function pintarEspera(){
 }
 
 /* =======================================================================
-   APROVAR CONTAS
-   Visível só pra quem SOU_APROVADOR confirmou true. Mesmo desenho da tela de
-   revisar propostas: lista o que está pendente e decide. Quem assina a
-   decisão é o servidor (gatilho proteger_status_perfil) — nunca o cliente.
+   PESSOAS (antes "Aprovar contas")
+   Visível só pra quem SOU_APROVADOR confirmou true. Pedido do Francisco
+   (19/12): cadastro com nome, e ele, como administrador, libera concursos
+   inteiros e matérias avulsas para cada pessoa, em vez de todo mundo ver
+   tudo; e pode mudar o nome das pessoas e tirar o que liberou.
+
+   Uma tela só para tudo isso: quem espera aprovação vem primeiro, depois as
+   contas aprovadas, e as recusadas recolhidas no fim. Tocar em "Editar"
+   abre o nome e a lista do que liberar; cada caixa grava na hora (tabela
+   `acessos`, schema.sql 2.5). Quem assina aprovação é o servidor (gatilho
+   proteger_status_perfil) — nunca o cliente. Tirar um curso não apaga
+   progresso: some da tela da pessoa e volta com tudo se liberar de novo.
    ======================================================================= */
+let PESSOA_ABERTA = null;   // id da conta com o editor aberto
+
+const nomeConcurso = k => k.cargo + (k.orgao ? " — "+k.orgao : "");
+function resumoAcesso(ac){
+  const partes = CONCURSOS.filter(k=>ac.concursos.indexOf(k.id) >= 0).map(nomeConcurso)
+    .concat(ORDEM_MATERIAS.filter(m=>ac.materias.indexOf(m) >= 0).map(m=>(MATERIAS[m]||{}).nome || m));
+  return partes.length ? "Liberado: "+partes.join("; ") : "Nada liberado ainda.";
+}
+
 async function pintarAprovar(){
   const c = document.getElementById("aprovar-corpo");
   c.innerHTML = "";
   const carregando = document.createElement("div"); carregando.className = "vazio"; carregando.textContent = "Carregando…";
   c.appendChild(carregando);
 
-  let pendentes;
+  let pessoas, acessos;
   try{
-    const r = await chamarRest("perfis?status=eq.pendente&order=atualizado_em.asc&select=id,nome,email,atualizado_em");
-    if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-    pendentes = await r.json();
+    const [r1, r2] = await Promise.all([
+      chamarRest("perfis?select=id,nome,email,status&order=nome.asc"),
+      chamarRest("acessos?select=conta_id,tipo,alvo")
+    ]);
+    if(!r1.ok) throw new Error("o servidor respondeu "+r1.status);
+    pessoas = await r1.json();
+    /* null = a tabela acessos ainda não existe no servidor (migração não
+       aplicada): a tela segue aprovando contas e editando nomes, sem as
+       caixas de liberar */
+    acessos = r2.ok ? await r2.json() : null;
   }catch(e){
     c.innerHTML = "";
     const erro = document.createElement("div"); erro.className = "aviso";
@@ -4693,52 +4756,165 @@ async function pintarAprovar(){
     return;
   }
 
-  document.getElementById("aprovar-sub").textContent =
-    pendentes.length + (pendentes.length===1 ? " conta aguardando" : " contas aguardando");
-  c.innerHTML = "";
-  if(!pendentes.length){
-    const vazio = document.createElement("div"); vazio.className = "vazio";
-    vazio.textContent = "Nenhuma conta aguardando aprovação.";
-    c.appendChild(vazio);
-    return;
-  }
-
-  pendentes.forEach(p=>{
-    const card = document.createElement("div"); card.className = "card"; card.style.marginBottom = "12px";
-
-    const email = document.createElement("div");
-    email.style.cssText = "font-size:15.5px;font-weight:600;word-break:break-all";
-    email.textContent = p.email || "(sem e-mail)";
-    card.appendChild(email);
-
-    if(p.nome){
-      const nome = document.createElement("div"); nome.className = "aviso"; nome.style.marginTop = "2px";
-      nome.textContent = p.nome;
-      card.appendChild(nome);
-    }
-
-    const acoes = document.createElement("div");
-    acoes.style.cssText = "display:flex;gap:9px;margin-top:11px";
-    const btOk = document.createElement("button");
-    btOk.className = "pequeno verde"; btOk.textContent = "Aprovar";
-    btOk.onclick = ()=>decidirConta(p.id, "aprovado", p.email);
-    const btNao = document.createElement("button");
-    btNao.className = "pequeno fantasma"; btNao.textContent = "Recusar";
-    btNao.onclick = ()=>decidirConta(p.id, "rejeitado", p.email);
-    acoes.appendChild(btOk); acoes.appendChild(btNao);
-    card.appendChild(acoes);
-
-    c.appendChild(card);
+  const porConta = {};
+  pessoas.forEach(p=>{ porConta[p.id] = {concursos:[], materias:[]}; });
+  (acessos||[]).forEach(a=>{
+    if(!porConta[a.conta_id]) return;
+    porConta[a.conta_id][a.tipo === "concurso" ? "concursos" : "materias"].push(a.alvo);
   });
+
+  const pend  = pessoas.filter(p=>p.status === "pendente");
+  const aprov = pessoas.filter(p=>p.status === "aprovado");
+  const recus = pessoas.filter(p=>p.status === "rejeitado");
+  document.getElementById("aprovar-sub").textContent =
+    aprov.length + (aprov.length===1 ? " conta" : " contas") +
+    (pend.length ? " · "+pend.length+" aguardando" : "");
+
+  c.innerHTML = "";
+  if(acessos === null){
+    const av = document.createElement("div"); av.className = "aviso";
+    av.textContent = "A liberação por pessoa ainda não está ligada no servidor. Dá para aprovar e mudar nomes.";
+    c.appendChild(av);
+  }
+  const cartao = p => cartaoPessoa(p, porConta[p.id], acessos !== null);
+  if(pend.length){
+    c.appendChild(tituloSecao("Aguardando aprovação"));
+    pend.forEach(p=>c.appendChild(cartao(p)));
+  }
+  c.appendChild(tituloSecao("Contas"));
+  if(!aprov.length){
+    const v = document.createElement("div"); v.className = "vazio"; v.textContent = "Nenhuma conta aprovada.";
+    c.appendChild(v);
+  }
+  aprov.forEach(p=>c.appendChild(cartao(p)));
+  if(recus.length){
+    const det = document.createElement("details");
+    det.style.marginTop = "18px";
+    const sm = document.createElement("summary");
+    sm.textContent = "Recusadas ("+recus.length+")";
+    sm.style.cssText = "font-size:13px;color:var(--tinta2);margin-bottom:10px";
+    det.appendChild(sm);
+    recus.forEach(p=>det.appendChild(cartao(p)));
+    c.appendChild(det);
+  }
 }
 
-async function decidirConta(id, status, email){
+function cartaoPessoa(p, ac, comAcessos){
+  const souEu = p.id === CONTA_ID;
+  const card = document.createElement("div"); card.className = "card"; card.style.marginBottom = "12px";
+
+  const nome = document.createElement("div");
+  nome.style.cssText = "font-size:15.5px;font-weight:600";
+  nome.textContent = p.nome || "(sem nome)";
+  card.appendChild(nome);
+  const email = document.createElement("div");
+  email.style.cssText = "font-size:12.5px;color:var(--tinta2);word-break:break-all;margin-top:2px";
+  email.textContent = p.email || "(sem e-mail)";
+  card.appendChild(email);
+
+  const resumo = document.createElement("div");
+  resumo.style.cssText = "font-size:13.5px;margin-top:8px;line-height:1.45";
+  resumo.textContent = souEu ? "Administrador: vê tudo." : (comAcessos ? resumoAcesso(ac) : "");
+  if(resumo.textContent) card.appendChild(resumo);
+
+  const acoes = document.createElement("div");
+  acoes.style.cssText = "display:flex;gap:9px;margin-top:11px;flex-wrap:wrap";
+  const botao = (texto, classe, fn)=>{
+    const b = document.createElement("button");
+    b.className = "pequeno"+(classe ? " "+classe : ""); b.textContent = texto; b.onclick = fn;
+    acoes.appendChild(b);
+  };
+  if(p.status !== "aprovado") botao("Aprovar", "verde", ()=>decidirConta(p, "aprovado"));
+  if(p.status === "pendente") botao("Recusar", "fantasma", ()=>decidirConta(p, "rejeitado"));
+  if(p.status !== "rejeitado"){
+    const aberto = PESSOA_ABERTA === p.id;
+    botao(aberto ? "Fechar" : "Editar", "fantasma", ()=>{ PESSOA_ABERTA = aberto ? null : p.id; pintarAprovar(); });
+  }
+  card.appendChild(acoes);
+
+  if(PESSOA_ABERTA !== p.id || p.status === "rejeitado") return card;
+
+  /* editor: nome, depois o que liberar */
+  const ed = document.createElement("div");
+  ed.style.cssText = "margin-top:12px;border-top:1px solid var(--traco);padding-top:6px";
+  ed.appendChild(tituloSecao("Nome"));
+  const campo = document.createElement("input");
+  campo.type = "text"; campo.value = p.nome || ""; campo.maxLength = 60; campo.autocomplete = "off";
+  campo.style.cssText = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
+                        "border:1px solid var(--traco);border-radius:10px;background:var(--campo)";
+  ed.appendChild(campo);
+  const linhaNome = document.createElement("div");
+  linhaNome.style.cssText = "display:flex;gap:9px;align-items:center;margin-top:8px";
+  const btNome = document.createElement("button"); btNome.className = "pequeno"; btNome.textContent = "Salvar nome";
+  const okNome = document.createElement("span"); okNome.style.cssText = "font-size:13px;color:var(--tinta2)";
+  btNome.onclick = async ()=>{
+    const novo = campo.value.trim().replace(/\s+/g, " ");
+    if(!novo){ okNome.textContent = "Escreva um nome."; return; }
+    btNome.disabled = true; okNome.textContent = "";
+    try{
+      const r = await chamarRest("perfis?id=eq."+encodeURIComponent(p.id), {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({nome: novo})});
+      if(!r.ok) throw new Error("o servidor respondeu "+r.status);
+      p.nome = novo; nome.textContent = novo; okNome.textContent = "Nome salvo.";
+    }catch(e){ okNome.textContent = "Não foi possível salvar: "+e.message; }
+    finally{ btNome.disabled = false; }
+  };
+  linhaNome.appendChild(btNome); linhaNome.appendChild(okNome);
+  ed.appendChild(linhaNome);
+
+  if(!souEu && comAcessos){
+    const muda = (tipo, alvo)=> cx=>alternarAcesso(p.id, tipo, alvo, cx, ac, resumo);
+    const publicos = CONCURSOS.filter(k=>k.tipo === "concurso-publico");
+    const seletivos = CONCURSOS.filter(k=>k.tipo !== "concurso-publico");
+    if(publicos.length){
+      ed.appendChild(tituloSecao("Concursos públicos"));
+      publicos.forEach(k=>ed.appendChild(linhaSelecao(nomeConcurso(k), detalheConcurso(k), ac.concursos.indexOf(k.id) >= 0, muda("concurso", k.id))));
+    }
+    if(seletivos.length){
+      ed.appendChild(tituloSecao("Processos seletivos"));
+      seletivos.forEach(k=>ed.appendChild(linhaSelecao(nomeConcurso(k), detalheConcurso(k), ac.concursos.indexOf(k.id) >= 0, muda("concurso", k.id))));
+    }
+    ed.appendChild(tituloSecao("Matérias avulsas"));
+    ORDEM_MATERIAS.forEach(m=>ed.appendChild(linhaSelecao((MATERIAS[m]||{}).nome || m, null, ac.materias.indexOf(m) >= 0, muda("materia", m))));
+    const nota = document.createElement("div");
+    nota.style.cssText = "font-size:12px;color:var(--tinta2);margin-top:4px";
+    nota.textContent = "Cada caixa grava na hora. Liberar um curso já o coloca no estudo da pessoa; tirar esconde sem apagar o progresso. Vale na próxima vez que ela abrir o app com internet.";
+    ed.appendChild(nota);
+  }
+  card.appendChild(ed);
+  return card;
+}
+
+/* grava uma caixa do editor: marcada = insere em acessos, desmarcada = apaga */
+async function alternarAcesso(conta, tipo, alvo, cx, ac, resumo){
+  cx.disabled = true;
+  try{
+    const r = cx.checked
+      ? await chamarRest("acessos", {method:"POST",
+          headers:{"Prefer":"return=minimal,resolution=ignore-duplicates"},
+          body: JSON.stringify({conta_id: conta, tipo, alvo})})
+      : await chamarRest("acessos?conta_id=eq."+encodeURIComponent(conta)+"&tipo=eq."+tipo+"&alvo=eq."+encodeURIComponent(alvo),
+          {method:"DELETE", headers:{"Prefer":"return=minimal"}});
+    if(!r.ok) throw new Error("o servidor respondeu "+r.status);
+    const lista = ac[tipo === "concurso" ? "concursos" : "materias"];
+    const i = lista.indexOf(alvo);
+    if(cx.checked && i < 0) lista.push(alvo);
+    if(!cx.checked && i >= 0) lista.splice(i, 1);
+    resumo.textContent = resumoAcesso(ac);
+  }catch(e){
+    cx.checked = !cx.checked;   // desfaz na tela o que não gravou
+    alert("Não foi possível salvar: "+e.message);
+  }finally{ cx.disabled = false; }
+}
+
+async function decidirConta(p, status){
   const verbo = status === "aprovado" ? "Liberar o acesso de" : "Recusar o acesso de";
-  if(!confirm(verbo+" "+(email||"esta conta")+"?")) return;
+  if(!confirm(verbo+" "+(p.nome || p.email || "esta conta")+"?")) return;
   try{
     // aprovado_por/aprovado_em vêm do gatilho no servidor, não daqui
-    const r = await chamarRest("perfis?id=eq."+id, {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({status})});
+    const r = await chamarRest("perfis?id=eq."+p.id, {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({status})});
     if(!r.ok) throw new Error("o servidor respondeu "+r.status);
+    // aprovada: o editor já abre, para liberar os cursos em seguida
+    PESSOA_ABERTA = status === "aprovado" ? p.id : null;
     pintarAprovar();
   }catch(e){
     alert("Não foi possível registrar a decisão: "+e.message);
@@ -5107,8 +5283,20 @@ function pintarEscolherConcurso(){
   bt.textContent = "Continuar";
   const atualizaBotao = ()=>{ bt.disabled = concursosMarcados.size === 0 && avulsasMarcadas.size === 0; };
 
-  const publicos = CONCURSOS.filter(k=>k.tipo === "concurso-publico");
-  const seletivos = CONCURSOS.filter(k=>k.tipo === "processo-seletivo");
+  /* só o que foi liberado para esta conta (19/12) */
+  const acesso = acessoAtual();
+  const liberados = concursosLiberados(acesso), matsLiberadas = materiasLiberadas(acesso);
+  if(!liberados.length && !matsLiberadas.length){
+    const av = document.createElement("div"); av.className = "aviso";
+    av.textContent = "Ainda não há curso liberado para você. Quem administra o app libera os cursos e matérias de cada pessoa. Depois, toque em Verificar de novo.";
+    c.appendChild(av);
+    bt.disabled = false;
+    bt.textContent = "Verificar de novo";
+    bt.onclick = ()=>location.reload();
+    return;
+  }
+  const publicos = liberados.filter(k=>k.tipo === "concurso-publico");
+  const seletivos = liberados.filter(k=>k.tipo === "processo-seletivo");
   if(publicos.length){
     c.appendChild(tituloSecao("Concursos públicos"));
     publicos.forEach(k=> c.appendChild(linhaSelecao(
@@ -5123,12 +5311,14 @@ function pintarEscolherConcurso(){
       cx=>{ if(cx.checked) concursosMarcados.add(k.id); else concursosMarcados.delete(k.id); atualizaBotao(); }
     )));
   }
-  c.appendChild(tituloSecao("Matérias avulsas"));
-  const aviso = document.createElement("div");
-  aviso.style.cssText = "font-size:12px;color:var(--tinta2);margin:-4px 0 10px";
-  aviso.textContent = "Sem prova nenhuma atrás — entra na meta do dia com o peso da matéria mais leve da sua prova, mas não entra no simulado.";
-  c.appendChild(aviso);
-  ORDEM_MATERIAS.forEach(mid=> c.appendChild(linhaSelecao(
+  if(matsLiberadas.length){
+    c.appendChild(tituloSecao("Matérias avulsas"));
+    const aviso = document.createElement("div");
+    aviso.style.cssText = "font-size:12px;color:var(--tinta2);margin:-4px 0 10px";
+    aviso.textContent = "Sem prova nenhuma atrás — entra na meta do dia com o peso da matéria mais leve da sua prova, mas não entra no simulado.";
+    c.appendChild(aviso);
+  }
+  matsLiberadas.forEach(mid=> c.appendChild(linhaSelecao(
     (MATERIAS[mid]||{}).nome || mid, null, false,
     cx=>{ if(cx.checked) avulsasMarcadas.add(mid); else avulsasMarcadas.delete(mid); atualizaBotao(); }
   )));
@@ -5154,8 +5344,16 @@ function pintarEscolherConcurso(){
 function pintarConcursos(){
   const c = document.getElementById("concursos-corpo");
   c.innerHTML = "";
-  const publicos = CONCURSOS.filter(k=>k.tipo === "concurso-publico");
-  const seletivos = CONCURSOS.filter(k=>k.tipo === "processo-seletivo");
+  // só o que foi liberado para esta conta (19/12); administrador vê tudo
+  const acesso = acessoAtual();
+  const liberados = concursosLiberados(acesso);
+  const publicos = liberados.filter(k=>k.tipo === "concurso-publico");
+  const seletivos = liberados.filter(k=>k.tipo === "processo-seletivo");
+  if(!liberados.length){
+    const av = document.createElement("div"); av.className = "aviso"; av.style.margin = "0";
+    av.textContent = "Nenhum concurso liberado para você.";
+    c.appendChild(av);
+  }
   const grupo = (titulo, lista)=>{
     if(!lista.length) return;
     if(publicos.length && seletivos.length) c.appendChild(tituloSecao(titulo));
@@ -5168,7 +5366,13 @@ function pintarConcursos(){
   grupo("Processos seletivos", seletivos);
   const a = document.getElementById("avulsas-corpo");
   a.innerHTML = "";
-  ORDEM_MATERIAS.forEach(mid=> a.appendChild(linhaSelecao(
+  const matsLiberadas = materiasLiberadas(acesso);
+  if(!matsLiberadas.length){
+    const av = document.createElement("div"); av.className = "aviso"; av.style.margin = "0";
+    av.textContent = "Nenhuma matéria avulsa liberada para você.";
+    a.appendChild(av);
+  }
+  matsLiberadas.forEach(mid=> a.appendChild(linhaSelecao(
     (MATERIAS[mid]||{}).nome || mid, null, E.materiasAvulsas.indexOf(mid) >= 0,
     cx=>alternarMateriaAvulsa(mid, cx)
   )));
@@ -5192,8 +5396,9 @@ function pintarResumoEstudo(){
     box.appendChild(d);
   }
   if(!box.children.length) box.innerHTML = '<div class="aviso" style="margin:0">Nada marcado ainda.</div>';
-  document.getElementById("ajustes-n-concursos").textContent = seguidos.length+" de "+CONCURSOS.length;
-  document.getElementById("ajustes-n-avulsas").textContent = E.materiasAvulsas.length+" de "+ORDEM_MATERIAS.length;
+  const acesso = acessoAtual();
+  document.getElementById("ajustes-n-concursos").textContent = seguidos.length+" de "+concursosLiberados(acesso).length;
+  document.getElementById("ajustes-n-avulsas").textContent = E.materiasAvulsas.length+" de "+materiasLiberadas(acesso).length;
 }
 
 function alternarConcurso(id, checkbox){
@@ -5639,6 +5844,7 @@ carregarConfig()
   // senão pendente vê a tela errada por um instante e o botão de
   // revisor/aprovador pisca (aparece e some).
   .then(()=>Promise.all([verificarSituacao(), verificarRevisor(), verificarAprovador()]))
+  .then(verificarAcessos)   // depois do aprovador: quem administra vê tudo
   .then(()=>{
     salvar();
     if(exigeLogin()) ir("login");

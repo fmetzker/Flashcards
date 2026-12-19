@@ -348,6 +348,64 @@ alter table public.perfis add column if not exists materias_zeradas jsonb not nu
 
 
 -- ----------------------------------------------------------------------------
+-- 2.5 Acesso por pessoa — o que cada conta pode ver (19/12/2026)
+--
+-- Pedido do Francisco: cadastro com nome, e ele, como administrador, libera
+-- concursos inteiros e matérias avulsas para quem quiser, em vez de toda
+-- conta ver tudo. Uma linha por item liberado. tipo 'concurso' = id de
+-- concursos.json (traz todas as matérias dele); tipo 'materia' = id de
+-- banco/materias.json, seguida como avulsa.
+--
+-- Corte de TELA, escolhido por ele ("Coloca o 1"): o app só mostra e só
+-- segue o que está aqui (receberAcesso/concursosLiberados, motor.js), mas as
+-- questões continuam em banco/*.json, num repositório público — quem souber
+-- o endereço lê. Bloqueio de verdade exigiria servir as questões por aqui,
+-- com RLS que olhe esta tabela.
+--
+-- Quem é aprovador (sou_aprovador) vê tudo no app e é quem escreve aqui, pela
+-- tela Pessoas. A própria conta só lê as suas linhas. Apagar perfil apaga as
+-- linhas junto (on delete cascade).
+-- ----------------------------------------------------------------------------
+create table if not exists public.acessos (
+  conta_id     uuid not null references public.perfis(id) on delete cascade,
+  tipo         text not null check (tipo in ('concurso', 'materia')),
+  alvo         text not null check (alvo <> ''),
+  liberado_por uuid default auth.uid(),
+  liberado_em  timestamptz not null default now(),
+  primary key (conta_id, tipo, alvo)
+);
+
+alter table public.acessos enable row level security;
+revoke all on public.acessos from anon, authenticated;
+grant select, insert, delete on public.acessos to authenticated;
+
+drop policy if exists "acesso próprio: ler"  on public.acessos;
+drop policy if exists "aprovador: ver"       on public.acessos;
+drop policy if exists "aprovador: liberar"   on public.acessos;
+drop policy if exists "aprovador: tirar"     on public.acessos;
+
+create policy "acesso próprio: ler"
+  on public.acessos for select using (conta_id = auth.uid());
+create policy "aprovador: ver"
+  on public.acessos for select using (public.sou_aprovador());
+-- liberado_por = quem está logado: o cliente não assina por outra pessoa
+create policy "aprovador: liberar"
+  on public.acessos for insert
+  with check (public.sou_aprovador() and liberado_por = auth.uid());
+create policy "aprovador: tirar"
+  on public.acessos for delete using (public.sou_aprovador());
+
+-- O nome da pessoa (perfis.nome) o aprovador já podia mudar pela policy
+-- "aprovador: decidir" (seção 2.1); o cadastro manda o nome em user_metadata
+-- e criar_perfil copia. Nada novo aqui para isso.
+--
+-- Carga inicial (as contas que já existiam liberadas pelo que estudavam) NÃO
+-- mora aqui: este arquivo é reexecutável, e refazer a carga devolveria a
+-- pessoa o que ele tirou. Ficou em supabase/acessos-carga-inicial.sql, que
+-- roda uma vez só.
+
+
+-- ----------------------------------------------------------------------------
 -- 3. Eventos de resposta — o log append-only
 --
 -- Cada resposta vira um evento. Duas decisões que valem explicação:

@@ -17,6 +17,22 @@ que o código já diz não vem: some.
 
 ---
 
+## Cadastro com nome e acesso liberado por pessoa (dezembro/2026, v348)
+
+- Pedido do Francisco (19/12): cadastro com nome, e ele, como administrador,
+  libera cursos e matérias avulsas para quem quiser, em vez de todo mundo ver
+  tudo. Mostrados dois caminhos: corte só na tela (as questões seguem
+  públicas em `banco/*.json`) ou bloqueio de verdade (questões servidas pelo
+  Supabase com RLS por conta). Ele escolheu o primeiro ("Coloca o 1") e
+  pediu também para poder mudar o nome das pessoas e tirar cursos e matérias.
+- Antes, o nome do perfil era a parte do e-mail antes do @ (o cadastro só
+  pedia e-mail e senha), e toda conta aprovada via todos os concursos.
+- "Aprovar contas" virou "Pessoas": pendentes, contas e recusadas numa tela
+  só, com editor de nome e caixas de liberar. Tabela nova `acessos`.
+- Carga inicial: 2 contas ficaram com o que estudavam (um concurso; duas
+  matérias avulsas); 3 contas aprovadas não seguiam nada e ficaram sem nada
+  liberado, à espera dele.
+
 ## Releitura de resumos limitada a 5 por dia (dezembro/2026, v347)
 
 - Pedido do Francisco (19/12): ler no máximo 5 resumos por dia; o resto

@@ -505,9 +505,28 @@ aprovador liberar:
   propósito — ficar offline não pode trancar quem já usava o app, e a RLS
   nega os dados de qualquer jeito.
 
+**Cadastro pede nome, e cada conta vê só o que foi liberado (v348, 19/12).**
+O nome vai em `user_metadata` no signup e `criar_perfil` copia para
+`perfis.nome`. O aprovador libera concursos inteiros e matérias avulsas por
+pessoa na tela **Pessoas** (menu; antes "Aprovar contas"), que também aprova,
+recusa e muda o nome. Cada caixa grava na tabela `acessos` (schema.sql 2.5).
+
+- No app, o corte passa só por `concursosLiberados()`/`materiasLiberadas()`
+  e `receberAcesso()` (motor.js), com a lista guardada em `E.acessos`.
+  `acessoAtual()` é null (sem corte) para aprovador, `offline.html` e conta
+  que ainda não recebeu lista — e também se a tabela não existir.
+- Liberado novo entra já seguido; tirado sai do que a conta segue sem apagar
+  progresso (`E.cartoes` intacto). O que a pessoa desmarcou em Ajustes não
+  volta sozinho.
+- **É corte de tela, não de dado:** as questões continuam em `banco/*.json`,
+  num repositório público. Escolha dele ("Coloca o 1"). Bloqueio de verdade
+  exigiria servir as questões pelo Supabase com RLS que olhe `acessos`.
+- `supabase/acessos-carga-inicial.sql` liberou as contas antigas pelo que
+  estudavam. Roda uma vez só: refazer devolveria o que ele tirou.
+
 ## Painel de desempenho
 
-Tela só para `aprovador` (`SOU_APROVADOR`, mesmo gate de "Aprovar contas"),
+Tela só para `aprovador` (`SOU_APROVADOR`, mesmo gate da tela Pessoas),
 com o desempenho de todo mundo — `pintarPainel()`. Reaproveita o papel
 `aprovador`; quem torna possível é a policy `"...: aprovador lê tudo"` em
 `eventos_resposta`/`simulados`, sem a qual um aprovador só veria o próprio log.
