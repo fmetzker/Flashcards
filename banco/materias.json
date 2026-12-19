@@ -76,7 +76,8 @@
   {
     "id": "modelo-redacao",
     "nome": "Modelo de redação",
-    "avulsa": true
+    "avulsa": true,
+    "metaPorFora": true
   },
   {
     "id": "morfo-endocrino-renal",

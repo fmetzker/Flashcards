@@ -1033,11 +1033,12 @@ function aplicarFoco(id){
      blocosDaMeta(), mas não tem questão para sortear nem nota a somar. */
   BLOCOS = CONCURSO ? CONCURSO.blocos.filter(b=> !b.discursiva) : [];
   BLOCOS_META = escolhido ? blocosDoFoco(escolhido) : blocosDaMeta(INSCRITOS);
-  /* meta diária é sempre META_DIARIA (motor.js) — fixa, não depende de
-     quantos concursos/matérias avulsas a conta segue nem do escopo
-     escolhido. blocosDaMeta() já rateia essa constante entre as matérias
-     pelo peso do edital; aqui só grava o total, que nunca muda. */
-  E.meta = META_DIARIA;
+  /* meta diária é META_DIARIA (motor.js) — fixa, não depende de quantos
+     concursos/matérias avulsas a conta segue nem do escopo escolhido.
+     blocosDaMeta() rateia essa constante entre as matérias pelo peso do
+     edital. A única coisa que soma por cima é matéria "metaPorFora" (o
+     Modelo de redação, 19/12): aí a meta é 50 + a cota dela. */
+  E.meta = META_DIARIA + BLOCOS_META.filter(b=> b.porFora).reduce((n,b)=> n + b.questoes, 0);
   // blocoDaMateria é do concurso em foco: é ele que diz de que bloco da prova
   // cada matéria faz parte (e blocos são por concurso, não globais)
   Object.keys(blocoDaMateria).forEach(k=>delete blocoDaMateria[k]);

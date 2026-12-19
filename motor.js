@@ -164,7 +164,21 @@ function blocosDaMeta(lista){
     const ia = ORDEM_MATERIAS.indexOf(a), ib = ORDEM_MATERIAS.indexOf(b);
     return (ia < 0 ? Infinity : ia) - (ib < 0 ? Infinity : ib);
   });
-  const cotas = apportion(ordenadas.map(m=> porMateria[m].questoes), META_DIARIA);
+  /* Matéria com "metaPorFora": true em materias.json (hoje só o Modelo de
+     redação; pedido do Francisco, 19/12, "Meta de 53") entra SOMADA: a cota
+     dela é a fatia que teria no rateio de todas, e as outras matérias
+     ficam com o rateio de META_DIARIA como se ela não existisse. Assim
+     seguir o modelo não tira cartão de Português nem de Direito, e a meta
+     do dia passa de 50 para 50 + a cota dele. Sozinha (nenhuma outra
+     matéria seguida) ela fica com META_DIARIA inteira, como qualquer
+     avulsa. */
+  const porFora = m => !!(MATERIAS[m] && MATERIAS[m].metaPorFora) && !!porMateria[m] &&
+                       porMateria[m].id === "avulsa";
+  const comTodas = apportion(ordenadas.map(m=> porMateria[m].questoes), META_DIARIA);
+  const dentro = ordenadas.filter(m=> !porFora(m));
+  const cotasDentro = dentro.length < ordenadas.length && dentro.length
+    ? apportion(dentro.map(m=> porMateria[m].questoes), META_DIARIA) : null;
+  const cotas = ordenadas.map((m,i)=> cotasDentro && !porFora(m) ? cotasDentro[dentro.indexOf(m)] : comTodas[i]);
   return ordenadas.map((m,i)=>{
     const bl = porMateria[m];
     const topicos = escopo[m] ? Array.from(escopo[m]) : null;
@@ -180,8 +194,10 @@ function blocosDaMeta(lista){
        diferentes (um por concurso), cada um cobrindo uma matéria diferente —
        usar bl.nome fazia a meta do dia mostrar três linhas idênticas e
        impossíveis de distinguir. MATERIAS[m].nome é sempre único. */
-    return {id: bl.id+"@"+m, nome: (MATERIAS[m] && MATERIAS[m].nome) || bl.nome,
+    const b = {id: bl.id+"@"+m, nome: (MATERIAS[m] && MATERIAS[m].nome) || bl.nome,
             questoes: cotas[i], peso: bl.questoes, materias: [m], topicos};
+    if(cotasDentro && porFora(m)) b.porFora = true;   // soma por cima de META_DIARIA
+    return b;
   });
 }
 
@@ -213,22 +229,26 @@ function blocosDoFoco(foco){
   });
 
   const menorPeso = doFoco.length ? Math.min.apply(null, doFoco.map(b=> b.peso)) : META_MATERIA_AVULSA;
-  const fora = uniao.filter(b=> !noFoco(b.materias[0])).map(b=>{
+  const fora = uniao.filter(b=> !noFoco(b.materias[0]) && !b.porFora).map(b=>{
     const m = b.materias[0];
     return Object.assign({}, b, {peso: menorPeso, soRevisao: true,
                                  limite: (feitasHoje[m] || 0) + (vencidas[m] || 0)});
   });
 
   const ordem = m => { const i = ORDEM_MATERIAS.indexOf(m); return i < 0 ? Infinity : i; };
+  const presaPorFora = {};
   const todos = doFoco.concat(fora).sort((a,b)=> ordem(a.materias[0]) - ordem(b.materias[0]));
+  /* bloco somado por fora (metaPorFora, blocosDaMeta) fica com a cota que já
+     tem; o rateio de META_DIARIA é só entre os outros */
+  todos.forEach((b,i)=>{ if(b.porFora) presaPorFora[i] = b.questoes; });
 
   /* Rateia, prende quem passou do limite e rateia de novo o resto entre os
      outros: soltar a sobra de um bloco pode empurrar outro para além do dele. */
-  const presa = {};
+  const presa = Object.assign({}, presaPorFora);
   let cotas, mudou;
   do{
     const pesos = todos.map((b,i)=> i in presa ? 0 : b.peso);
-    const usado = Object.keys(presa).reduce((n,i)=> n + presa[i], 0);
+    const usado = Object.keys(presa).filter(i=> !(i in presaPorFora)).reduce((n,i)=> n + presa[i], 0);
     cotas = apportion(pesos, META_DIARIA - usado);
     mudou = false;
     todos.forEach((b,i)=>{

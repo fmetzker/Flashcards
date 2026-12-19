@@ -34,6 +34,10 @@ que o código já diz não vem: some.
   "Texto fixo" e "Lacunas e curingas". Mesmo enunciado, mesmo id: o
   progresso ficou. O texto fixo passou de nível 2 para 1, porque no tópico
   novo ele é o primeiro degrau (antes o nível 1 era o resto do tópico).
+- Como avulsa comum, o modelo tirava 1 cartão por dia de Português, Direito
+  e Guarda Civil (meta fixa em 50 rateada). Ele escolheu "Meta de 53": o
+  modelo soma por cima (`metaPorFora` em materias.json) e as outras matérias
+  ficam como estavam (Port 8, Mat 4, Dir 15, Info 4, GCM 15, Red 4 + Modelo 3).
 
 ## Cadastro com nome e acesso liberado por pessoa (dezembro/2026, v348)
 

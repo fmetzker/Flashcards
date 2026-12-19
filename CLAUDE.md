@@ -660,6 +660,13 @@ abaixo). Seguir mais um concurso ou mais uma matéria avulsa muda a
 `META_DIARIA` (`aplicarFoco()`), com um concurso seguido ou com dez, com
 escopo restrito a um só ou com todos.
 
+**Única exceção: matéria com `"metaPorFora": true` em `materias.json`** (hoje
+só `modelo-redacao`, escolha dele em 19/12: "Meta de 53"). Seguida como
+avulsa ao lado de outras, ela ganha a fatia que teria no rateio de todas, e
+as outras ficam com o rateio de META_DIARIA como se ela não existisse; o bloco
+sai com `porFora: true` e `E.meta` vira 50 + a cota dela (53 no GCM dele).
+Sozinha, fica com os 50. `blocosDoFoco()` mantém a cota dela fora do re-rateio.
+
 - **A divisão entre matérias segue o peso do edital, quando disponível.**
   `blocosDaMeta()` monta, para cada matéria, o mesmo "peso vencedor" de
   sempre (a cota do bloco do edital, ou o peso da avulsa — o do menor bloco
