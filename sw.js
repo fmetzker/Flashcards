@@ -3,7 +3,7 @@
    mais questões), troque o número da VERSAO abaixo. É isso que faz o
    aparelho baixar o arquivo novo em vez de continuar servindo o antigo. */
 
-const VERSAO = "v351-peso-direito-paineis";
+const VERSAO = "v352-glossario-siglas-leis";
 const CACHE = "prova-enf-" + VERSAO;
 
 /* Cache do BANCO (tudo debaixo de ./banco/) é separado do cache do APP, e
@@ -54,6 +54,7 @@ const BANCO_FIXO = [
   "./banco/indice-legado.json",
   "./banco/reescritas.json",
   "./banco/topicos.json",
+  "./banco/glossario.json",
   "./banco/requisitos.json"
 ];
 function guardarSeFaltar(cache, urls){

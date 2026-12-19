@@ -17,6 +17,17 @@ que o código já diz não vem: some.
 
 ---
 
+## Glossário de siglas e normas (19/12, v352)
+
+- Pedidos do Francisco (19/12): "Sempre que tem uma sigla como “MJSP”,
+  gostaria que colocasse entre parênteses por extenso. E sempre que tiver o
+  número de uma lei, gostaria que falasse se é municipal, estadual ou federal
+  e o nome dela", e depois "Padronize a forma como escreve a lei". Ele
+  escolheu o glossário em vez de reescrever os cartões: 242 das 340 questões
+  com norma a têm no enunciado, e reescrever trocaria 242 ids. Primeira
+  leva: as 57 normas e 72 siglas das matérias do GCM; SUS, Saúde Pública,
+  Enfermagem e Marítimo ficam para a segunda.
+
 ## Leva de 19/12: peso da prova, Direito separado e "Exercícios de Aprendizagem" (v351)
 
 - Pedidos do Francisco (19/12), juntos num plano que ele aprovou ("Sim, com

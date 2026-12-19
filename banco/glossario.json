@@ -1,0 +1,547 @@
+{
+  "_leia": "Glossário de siglas e normas (pedido do Francisco, 19/12). O app completa o texto na hora de mostrar a questão (completarTexto, motor.js): sigla ganha o nome por extenso e norma ganha a esfera (federal, estadual ou municipal) e o nome, só na primeira vez em cada questão e só nas matérias de 'materias'. O banco não muda. Cada entrada foi conferida na fonte da norma ou no próprio cartão. 'modelo' escreve o trecho inteiro, para normas com órgão no nome ({n} = número/ano). Normas valem em todas as matérias; siglas só nas de 'materias'. Esfera municipal = Angra dos Reis.",
+  "materias": [
+    "guarda-municipal",
+    "direito-administrativo",
+    "direito-constitucional",
+    "informatica",
+    "redacao",
+    "modelo-redacao",
+    "portugues"
+  ],
+  "siglas": {
+    "GCMAR": {
+      "nome": "Guarda Civil Municipal de Angra dos Reis"
+    },
+    "GCM": {
+      "nome": "Guarda Civil Municipal"
+    },
+    "CPP": {
+      "nome": "Código de Processo Penal"
+    },
+    "CP": {
+      "nome": "Código Penal"
+    },
+    "CF": {
+      "nome": "Constituição Federal"
+    },
+    "CTB": {
+      "nome": "Código de Trânsito Brasileiro"
+    },
+    "CTN": {
+      "nome": "Código Tributário Nacional"
+    },
+    "ECA": {
+      "nome": "Estatuto da Criança e do Adolescente"
+    },
+    "CLT": {
+      "nome": "Consolidação das Leis do Trabalho"
+    },
+    "CNEN": {
+      "nome": "Comissão Nacional de Energia Nuclear"
+    },
+    "ANSN": {
+      "nome": "Autoridade Nacional de Segurança Nuclear"
+    },
+    "INB": {
+      "nome": "Indústrias Nucleares do Brasil"
+    },
+    "STF": {
+      "nome": "Supremo Tribunal Federal"
+    },
+    "CNJ": {
+      "nome": "Conselho Nacional de Justiça"
+    },
+    "CNMP": {
+      "nome": "Conselho Nacional do Ministério Público"
+    },
+    "TCU": {
+      "nome": "Tribunal de Contas da União"
+    },
+    "TRE": {
+      "nome": "Tribunal Regional Eleitoral"
+    },
+    "AGU": {
+      "nome": "Advocacia-Geral da União"
+    },
+    "MP": {
+      "nome": "Ministério Público"
+    },
+    "PM": {
+      "nome": "Polícia Militar"
+    },
+    "PRF": {
+      "nome": "Polícia Rodoviária Federal"
+    },
+    "DF": {
+      "nome": "Distrito Federal"
+    },
+    "MJSP": {
+      "nome": "Ministério da Justiça e Segurança Pública"
+    },
+    "MJ": {
+      "nome": "Ministério da Justiça"
+    },
+    "SDH": {
+      "nome": "Secretaria de Direitos Humanos"
+    },
+    "PR": {
+      "nome": "Presidência da República"
+    },
+    "CONTRAN": {
+      "nome": "Conselho Nacional de Trânsito"
+    },
+    "CNH": {
+      "nome": "Carteira Nacional de Habilitação"
+    },
+    "CNPCP": {
+      "nome": "Conselho Nacional de Política Criminal e Penitenciária"
+    },
+    "IPHAN": {
+      "nome": "Instituto do Patrimônio Histórico e Artístico Nacional"
+    },
+    "ONU": {
+      "nome": "Organização das Nações Unidas"
+    },
+    "OEA": {
+      "nome": "Organização dos Estados Americanos"
+    },
+    "ECOSOC": {
+      "nome": "Conselho Econômico e Social da ONU"
+    },
+    "IDIB": {
+      "nome": "Instituto de Desenvolvimento Institucional Brasileiro"
+    },
+    "EQP": {
+      "nome": "Estágio de Qualificação Profissional"
+    },
+    "APH": {
+      "nome": "Atendimento Pré-Hospitalar"
+    },
+    "EPI": {
+      "nome": "Equipamento de Proteção Individual"
+    },
+    "PNSPDS": {
+      "nome": "Política Nacional de Segurança Pública e Defesa Social"
+    },
+    "RE": {
+      "nome": "Recurso Extraordinário"
+    },
+    "MS": {
+      "nome": "Mandado de Segurança"
+    },
+    "LIMPE": {
+      "nome": "legalidade, impessoalidade, moralidade, publicidade e eficiência"
+    },
+    "CPF": {
+      "nome": "Cadastro de Pessoas Físicas"
+    },
+    "CNPJ": {
+      "nome": "Cadastro Nacional da Pessoa Jurídica"
+    },
+    "RG": {
+      "nome": "Registro Geral, a carteira de identidade"
+    },
+    "UF": {
+      "nome": "Unidade da Federação"
+    },
+    "BO": {
+      "nome": "Boletim de Ocorrência"
+    },
+    "EUA": {
+      "nome": "Estados Unidos da América"
+    },
+    "LGPD": {
+      "nome": "Lei Geral de Proteção de Dados Pessoais"
+    },
+    "CERT.br": {
+      "nome": "Centro de Estudos, Resposta e Tratamento de Incidentes de Segurança no Brasil"
+    },
+    "NIST": {
+      "nome": "instituto de padrões e tecnologia do governo dos EUA"
+    },
+    "HD": {
+      "nome": "disco rígido"
+    },
+    "SSD": {
+      "nome": "unidade de armazenamento de estado sólido"
+    },
+    "RAM": {
+      "nome": "memória de acesso aleatório"
+    },
+    "ROM": {
+      "nome": "memória somente de leitura"
+    },
+    "CPU": {
+      "nome": "unidade central de processamento"
+    },
+    "PC": {
+      "nome": "computador pessoal"
+    },
+    "URL": {
+      "nome": "endereço de uma página ou arquivo na internet"
+    },
+    "USB": {
+      "nome": "porta universal para conectar aparelhos"
+    },
+    "SMS": {
+      "nome": "mensagem de texto do celular"
+    },
+    "HTTP": {
+      "nome": "protocolo de transferência de páginas da web"
+    },
+    "HTTPS": {
+      "nome": "HTTP com conexão criptografada"
+    },
+    "FTP": {
+      "nome": "protocolo de transferência de arquivos"
+    },
+    "TLS": {
+      "nome": "protocolo de criptografia da conexão"
+    },
+    "SMTP": {
+      "nome": "protocolo de envio de e-mail"
+    },
+    "POP": {
+      "nome": "protocolo de recebimento de e-mail que baixa as mensagens"
+    },
+    "IMAP": {
+      "nome": "protocolo de recebimento de e-mail que mantém as mensagens no servidor"
+    },
+    "KB": {
+      "nome": "quilobyte"
+    },
+    "MB": {
+      "nome": "megabyte"
+    },
+    "GB": {
+      "nome": "gigabyte"
+    },
+    "U2F": {
+      "nome": "segundo fator universal, padrão de chave de segurança física"
+    },
+    "FIDO": {
+      "nome": "padrão de autenticação sem senha da Aliança FIDO"
+    },
+    "FIDO2": {
+      "nome": "versão 2 do padrão FIDO"
+    }
+  },
+  "normas": {
+    "Lei 14.132": {
+      "esfera": "federal",
+      "nome": "criou o crime de perseguição",
+      "apelido": "perseguição",
+      "ano": 2021
+    },
+    "Lei 13.022": {
+      "esfera": "federal",
+      "nome": "Estatuto Geral das Guardas Municipais",
+      "apelido": "Estatuto Geral",
+      "ano": 2014
+    },
+    "Lei 2.872": {
+      "esfera": "municipal",
+      "local": "Angra dos Reis",
+      "nome": "lei da Guarda Civil Municipal de Angra dos Reis",
+      "apelido": "GCMAR",
+      "ano": 2012
+    },
+    "Lei 4.049": {
+      "esfera": "municipal",
+      "local": "Angra dos Reis",
+      "nome": "mudou a lei da Guarda Civil Municipal de Angra dos Reis",
+      "apelido": "2.872",
+      "ano": 2022
+    },
+    "Lei 412": {
+      "esfera": "municipal",
+      "local": "Angra dos Reis",
+      "nome": "estatuto dos servidores",
+      "apelido": "estatuto dos servidores",
+      "ano": 1995
+    },
+    "Lei 1.683": {
+      "esfera": "municipal",
+      "local": "Angra dos Reis",
+      "nome": "Plano de Cargos",
+      "apelido": "Plano de Cargos",
+      "ano": 2006
+    },
+    "Lei 13.869": {
+      "esfera": "federal",
+      "nome": "Lei de Abuso de Autoridade",
+      "apelido": "abuso de autoridade",
+      "ano": 2019
+    },
+    "Lei 13.060": {
+      "esfera": "federal",
+      "nome": "uso dos instrumentos de menor potencial ofensivo",
+      "apelido": "menor potencial ofensivo",
+      "ano": 2014
+    },
+    "Lei 9.605": {
+      "esfera": "federal",
+      "nome": "Lei de Crimes Ambientais",
+      "apelido": "crimes ambientais",
+      "ano": 1998
+    },
+    "Lei 9.784": {
+      "esfera": "federal",
+      "nome": "Lei do Processo Administrativo",
+      "apelido": "processo administrativo",
+      "ano": 1999
+    },
+    "Lei 13.675": {
+      "esfera": "federal",
+      "nome": "Lei do Susp, Sistema Único de Segurança Pública",
+      "apelido": "Susp",
+      "ano": 2018
+    },
+    "Lei 9.099": {
+      "esfera": "federal",
+      "nome": "Lei dos Juizados Especiais",
+      "apelido": "Juizados Especiais",
+      "ano": 1995
+    },
+    "Lei 9.503": {
+      "esfera": "federal",
+      "nome": "Código de Trânsito Brasileiro",
+      "apelido": "CTB",
+      "ano": 1997
+    },
+    "Lei 8.429": {
+      "esfera": "federal",
+      "nome": "Lei de Improbidade Administrativa",
+      "apelido": "improbidade",
+      "ano": 1992
+    },
+    "Lei 14.230": {
+      "esfera": "federal",
+      "nome": "reforma da Lei de Improbidade Administrativa",
+      "ano": 2021
+    },
+    "Lei 11.340": {
+      "esfera": "federal",
+      "nome": "Lei Maria da Penha",
+      "apelido": "Maria da Penha",
+      "ano": 2006
+    },
+    "Lei 13.984": {
+      "esfera": "federal",
+      "nome": "mudou a Lei Maria da Penha",
+      "ano": 2020
+    },
+    "Lei 15.383": {
+      "esfera": "federal",
+      "nome": "mudou a Lei Maria da Penha",
+      "ano": 2026
+    },
+    "Lei 8.069": {
+      "esfera": "federal",
+      "nome": "Estatuto da Criança e do Adolescente",
+      "apelido": "ECA",
+      "ano": 1990
+    },
+    "Lei 10.826": {
+      "esfera": "federal",
+      "nome": "Estatuto do Desarmamento",
+      "apelido": "Desarmamento",
+      "ano": 2003
+    },
+    "Lei 7.716": {
+      "esfera": "federal",
+      "nome": "Lei dos Crimes de Racismo",
+      "apelido": "preconceito de raça",
+      "ano": 1989
+    },
+    "Lei 14.532": {
+      "esfera": "federal",
+      "nome": "equiparou a injúria racial ao racismo",
+      "ano": 2023
+    },
+    "Lei 13.709": {
+      "esfera": "federal",
+      "nome": "Lei Geral de Proteção de Dados Pessoais",
+      "apelido": "LGPD",
+      "ano": 2018
+    },
+    "Lei 10.308": {
+      "esfera": "federal",
+      "nome": "depósitos de rejeitos radioativos",
+      "apelido": "rejeitos radioativos",
+      "ano": 2001
+    },
+    "Lei 9.455": {
+      "esfera": "federal",
+      "nome": "Lei de Tortura",
+      "apelido": "tortura",
+      "ano": 1997
+    },
+    "Lei 12.731": {
+      "esfera": "federal",
+      "nome": "Sistema de Proteção ao Programa Nuclear Brasileiro, o Sipron",
+      "apelido": "Sipron",
+      "ano": 2012
+    },
+    "Lei 14.994": {
+      "esfera": "federal",
+      "nome": "pacote antifeminicídio",
+      "apelido": "feminicídio",
+      "ano": 2024
+    },
+    "Lei 4.717": {
+      "esfera": "federal",
+      "nome": "Lei da Ação Popular",
+      "apelido": "ação popular",
+      "ano": 1965
+    },
+    "Lei 4.118": {
+      "esfera": "federal",
+      "nome": "Política Nacional de Energia Nuclear e criação da Comissão Nacional de Energia Nuclear",
+      "ano": 1962
+    },
+    "Lei 6.189": {
+      "esfera": "federal",
+      "nome": "mudou a Lei 4.118/1962 e as competências da Comissão Nacional de Energia Nuclear",
+      "ano": 1974
+    },
+    "Lei 7.781": {
+      "esfera": "federal",
+      "nome": "mudou a Lei 6.189/1974 e as competências da Comissão Nacional de Energia Nuclear",
+      "ano": 1989
+    },
+    "Lei 14.222": {
+      "esfera": "federal",
+      "nome": "criação da Autoridade Nacional de Segurança Nuclear",
+      "apelido": "Autoridade Nacional",
+      "ano": 2021
+    },
+    "Lei 14.514": {
+      "esfera": "federal",
+      "nome": "minérios nucleares e Indústrias Nucleares do Brasil",
+      "apelido": "minérios nucleares",
+      "ano": 2022
+    },
+    "Lei 15.397": {
+      "esfera": "federal",
+      "nome": "mudou penas de crimes contra o patrimônio",
+      "ano": 2026
+    },
+    "Lei 15.384": {
+      "esfera": "federal",
+      "nome": "mudou o Código Penal",
+      "ano": 2026
+    },
+    "Lei 15.358": {
+      "esfera": "federal",
+      "nome": "marco legal do combate ao crime organizado",
+      "apelido": "crime organizado",
+      "ano": 2026
+    },
+    "Lei 13.964": {
+      "esfera": "federal",
+      "nome": "Pacote Anticrime",
+      "apelido": "anticrime",
+      "ano": 2019
+    },
+    "Lei 8.112": {
+      "esfera": "federal",
+      "nome": "estatuto dos servidores federais",
+      "ano": 1990
+    },
+    "Lei 14.321": {
+      "esfera": "federal",
+      "nome": "violência institucional",
+      "ano": 2022
+    },
+    "Lei 14.071": {
+      "esfera": "federal",
+      "nome": "mudou o Código de Trânsito Brasileiro",
+      "ano": 2020
+    },
+    "Lei 14.751": {
+      "esfera": "federal",
+      "nome": "Lei Orgânica Nacional das Polícias Militares e dos Corpos de Bombeiros Militares",
+      "ano": 2023
+    },
+    "Lei 5.172": {
+      "esfera": "federal",
+      "nome": "Código Tributário Nacional",
+      "apelido": "Código Tributário",
+      "ano": 1966
+    },
+    "Decreto 12.341": {
+      "esfera": "federal",
+      "nome": "uso da força e dos instrumentos de menor potencial ofensivo",
+      "apelido": "uso da força",
+      "ano": 2024
+    },
+    "Decreto 8.858": {
+      "esfera": "federal",
+      "nome": "uso de algemas",
+      "apelido": "algemas",
+      "ano": 2016
+    },
+    "Decreto 678": {
+      "esfera": "federal",
+      "nome": "promulgou o Pacto de São José da Costa Rica",
+      "apelido": "Pacto",
+      "ano": 1992
+    },
+    "Decreto 40": {
+      "esfera": "federal",
+      "nome": "promulgou a Convenção da ONU contra a Tortura",
+      "apelido": "Convenção",
+      "ano": 1991
+    },
+    "Decreto 7.053": {
+      "esfera": "federal",
+      "nome": "Política Nacional para a População em Situação de Rua",
+      "apelido": "situação de rua",
+      "ano": 2009
+    },
+    "Decreto-Lei 200": {
+      "esfera": "federal",
+      "nome": "organização da Administração Federal",
+      "ano": 1967
+    },
+    "Decreto-Lei 1.809": {
+      "esfera": "federal",
+      "nome": "criou o antigo Sipron",
+      "ano": 1980
+    },
+    "Portaria MJSP 855": {
+      "modelo": "Portaria federal nº {n} do MJSP (Ministério da Justiça e Segurança Pública)",
+      "ano": 2025
+    },
+    "Portaria Interministerial MJ/SDH/PR 4.226": {
+      "modelo": "Portaria Interministerial federal nº {n} do MJ (Ministério da Justiça), da SDH (Secretaria de Direitos Humanos) e da PR (Presidência da República)",
+      "ano": 2010
+    },
+    "Portaria Interministerial 4.226": {
+      "modelo": "Portaria Interministerial federal nº {n} do MJ (Ministério da Justiça), da SDH (Secretaria de Direitos Humanos) e da PR (Presidência da República)",
+      "ano": 2010
+    },
+    "Resolução CONTRAN 996": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2023
+    },
+    "Resolução CONTRAN 947": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Emenda Constitucional 19": {
+      "nome": "Reforma Administrativa",
+      "ano": 1998
+    },
+    "Emenda Constitucional 45": {
+      "nome": "Reforma do Judiciário",
+      "ano": 2004
+    },
+    "Emenda Constitucional 104": {
+      "nome": "criou as polícias penais",
+      "ano": 2019
+    }
+  }
+}

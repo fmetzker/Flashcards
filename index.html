@@ -988,7 +988,7 @@ function srcFigura(img){
   return (window.IMAGENS && IMAGENS[img]) || "banco/"+img;
 }
 function pintarEnunciado(el, q){
-  el.textContent = q.q;
+  el.textContent = exibicao(q).q;   // siglas e leis completadas pelo glossário (motor.js)
   if(!q.img) return;
   const fig = document.createElement("figure"); fig.className = "figura";
   const im = document.createElement("img");
@@ -1100,6 +1100,10 @@ async function carregarConfig(){
      prova cobra mesmo onde ainda não há cartão escrito. É opcional de
      propósito: se o arquivo faltar (versão antiga em cache, por exemplo), o
      app segue mostrando só o que existe no banco, como sempre fez. */
+  /* Glossário de siglas e leis (19/12): opcional, como topicos.json. Sem ele
+     o app mostra o texto do banco como está. */
+  try{ receberGlossario(await pega("banco/glossario.json")); }
+  catch(e){ receberGlossario(null); }
   try{ TOPICOS_EDITAL = (await pega("banco/topicos.json")).materias || {}; }
   catch(e){ TOPICOS_EDITAL = {}; }
 
@@ -3533,7 +3537,7 @@ function mostrarQuestao(){
     const el = document.createElement("div"); el.className="alt";
     el.innerHTML = '<div class="corpo-alt"><div class="bolha">'+"ABCDE"[i]+'</div><div class="txt"></div></div>'
       +'<button type="button" class="eliminar" title="Marcar como errada, sem responder">✕</button>';
-    el.querySelector(".txt").textContent = q.o[orig];
+    el.querySelector(".txt").textContent = exibicao(q).o[orig];
     /* eliminar é um pedaço separado do cartão (ver CSS), então o clique nele
        nunca cai em cima do corpo — não precisa nem de stopPropagation.
        eliminar é só anotação de raciocínio, não resposta: clicar no corpo
@@ -3597,14 +3601,14 @@ function responder(escolha){
     if(porAlternativa && q.eo[orig] && q.eo[orig].trim()){
       const porque = document.createElement("div");
       porque.className = "porque";
-      porque.textContent = q.eo[orig];
+      porque.textContent = exibicao(q).eo[orig];
       el.querySelector(".txt").appendChild(porque);
     }
   });
   const certo = S.perm[escolha]===q.c;
   const ex = document.getElementById("q-expl");
   ex.innerHTML = '<div class="expl"><div class="corpo"></div><div class="fonte"></div></div>';
-  ex.querySelector(".corpo").textContent = q.e;
+  ex.querySelector(".corpo").textContent = exibicao(q).e;
   ex.querySelector(".fonte").textContent = q.f;
   // só quem tem conta reporta — mesma regra de propor questão (RLS exige
   // conta_aprovada() na tabela reportes)
@@ -4247,7 +4251,7 @@ function mostrarSim(){
     if(SIM.respostas[SIM.pos]===i){ el.style.borderColor="var(--tinta)"; }
     el.innerHTML = '<div class="corpo-alt"><div class="bolha">'+"ABCDE"[i]+'</div><div class="txt"></div></div>';
     if(SIM.respostas[SIM.pos]===i){ const b=el.querySelector(".bolha"); b.style.background="var(--botao)"; b.style.borderColor="var(--botao)"; b.style.color="var(--sobre)"; }
-    el.querySelector(".txt").textContent = q.o[orig];
+    el.querySelector(".txt").textContent = exibicao(q).o[orig];
     el.querySelector(".corpo-alt").onclick = ()=>{ SIM.respostas[SIM.pos]=i; mostrarSim(); };
     box.appendChild(el);
   });

@@ -69,7 +69,7 @@ const FUNCOES = [
   'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
   'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',
   'registrarReleitura', 'resumosParaReler', 'resumosVencidos', 'relidosHoje', 'RELEITURAS_POR_DIA', 'nomeNaTela',
-  'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
+  'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'receberGlossario', 'completarTexto', 'exibicao', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',
   'sincronizarMateriasAtivas', 'zerar', 'zerarMateria', 'checarCronogramaFeito',
@@ -82,7 +82,7 @@ function lerDados() {
   const arquivos = [
     'concursos.json', 'supabase.json',
     'banco/materias.json', 'banco/indice-legado.json', 'banco/reescritas.json',
-    'banco/topicos.json', 'banco/requisitos.json',
+    'banco/topicos.json', 'banco/requisitos.json', 'banco/glossario.json',
   ];
   const materias = JSON.parse(fs.readFileSync(path.join(RAIZ, 'banco/materias.json'), 'utf8'));
   for (const m of materias) arquivos.push('banco/' + m.id + '.json');

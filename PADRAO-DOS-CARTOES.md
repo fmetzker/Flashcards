@@ -656,6 +656,37 @@ Pode ficar o termo que o cartão não cobra e sem o qual a pergunta não se ente
 como "cubo perfeito (isto é, P(x) = A(x + k)³)" num exercício de comparar
 coeficientes.
 
+### 1.10 Como escrever uma norma, e sigla sempre por extenso
+
+Pedido do Francisco (19/12): "Padronize a forma como escreve a lei". Na
+**primeira** menção no enunciado ou na explicação, a norma vem completa: tipo, esfera, nº, número/ano e o nome
+entre parênteses. Depois, na mesma questão, basta "Lei 13.022/2014" ou o nome.
+
+- ✅ "Lei federal nº 13.022/2014 (Estatuto Geral das Guardas Municipais)"
+- ✅ "Lei municipal nº 2.872/2012 de Angra dos Reis (lei da GCMAR)"
+- ✅ "Portaria federal nº 855/2025 do MJSP (Ministério da Justiça e Segurança Pública)"
+- ✅ "Estatuto do Desarmamento (Lei federal nº 10.826/2003)": com o nome antes, não repete
+- ✅ "Emenda Constitucional nº 19/1998 (Reforma Administrativa)": emenda não leva esfera
+- ❌ "Lei 13.022", "Lei nº 13.022/14", "a Lei do Estatuto"
+
+Nas alternativas, a norma fica na mesma forma curta em todas ("Lei
+13.022/2014"): escrever só uma por extenso a deixaria diferente das outras e
+apontaria a resposta (1.3.1). Pelo mesmo motivo o glossário nunca mexe nas
+alternativas, e não põe o nome quando ele entregaria a resposta ("Qual é o
+objeto da Lei 4.118/1962?").
+
+Sigla: na primeira vez, "CPP (Código de Processo Penal)", ou o nome antes e a
+sigla entre parênteses. Código citado sem número ("Código Penal, art. 121")
+fica como está.
+
+**Toda norma e toda sigla citada entra em `banco/glossario.json`**, com esfera,
+ano e nome conferidos no texto oficial (Planalto, Câmara ou a lei municipal).
+É o glossário que completa na tela as questões antigas, escritas antes da
+regra, sem mudar o enunciado nem o id; o validador avisa norma sem entrada e
+o aumento de menções fora do padrão. Nunca reescreva um enunciado antigo só
+para pôr a norma no padrão: o glossário já resolve na tela, e a reescrita
+trocaria o id.
+
 ## 2. O que não fazer
 
 | Padrão | Por quê |

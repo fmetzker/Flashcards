@@ -837,6 +837,104 @@ function filtroInscricao(){
 
 const blocoDe = q => blocoDaMateria[q.m];
 
+/* GLOSSÁRIO DE SIGLAS E LEIS (pedido do Francisco, 19/12: "Sempre que tem
+   uma sigla como “MJSP”, gostaria que colocasse entre parênteses por extenso.
+   E sempre que tiver o número de uma lei, gostaria que falasse se é
+   municipal, estadual ou federal e o nome dela"; ele escolheu o glossário).
+   banco/glossario.json guarda cada sigla e cada norma uma vez, conferida na
+   fonte, e o app completa o texto NA HORA DE MOSTRAR: o banco não muda, o id
+   não muda, e questão nova já sai completa. Só a primeira vez em cada
+   questão (enunciado, depois explicações; alternativas nunca), e só nas
+   matérias de `materias` do arquivo (sigla tem sentido por área: MS é
+   Mandado de Segurança em Direito e Ministério da Saúde em Enfermagem).
+   Nada é completado quando o texto já traz o nome: "Nome (SIGLA)",
+   "SIGLA (nome)", ou a lei dentro de parênteses depois do nome dela. */
+let GLOSSARIO = null;
+const _cacheExibicao = {};
+function receberGlossario(g){
+  GLOSSARIO = g && g.siglas && g.normas ? g : null;
+  for(const k in _cacheExibicao) delete _cacheExibicao[k];
+  if(!GLOSSARIO) return;
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const chaves = Object.keys(GLOSSARIO.siglas).sort((a,b)=> b.length - a.length);
+  GLOSSARIO._reSigla = chaves.length ? new RegExp("(^|[^\\wÀ-ÿ])(" + chaves.map(esc).join("|") + ")(?![\\wÀ-ÿ])", "g") : null;
+  const tipos = Array.from(new Set(Object.keys(GLOSSARIO.normas).map(k=> k.replace(/\s+[\d.]+$/, ""))))
+    .sort((a,b)=> b.length - a.length);
+  GLOSSARIO._reNorma = new RegExp("(^|[^\\wÀ-ÿ-])(" + tipos.map(esc).join("|") + ")(\\s+(?:federal|municipal|estadual))?(\\s+(?:n[º°o.]*\\s*)?)(\\d[\\d.]*\\d|\\d)(\\/\\d{2,4})?", "g");
+}
+/* O nome não pode entregar a resposta: em "Qual é o objeto da Lei
+   4.118/1962?", pôr o nome da lei no enunciado responde a questão. Quando a
+   maior parte das palavras do nome aparece numa alternativa, a questão fica
+   só com a esfera e o nº (norma) ou só com a sigla (sigla). */
+const _palavrasNome = n => (n || "").toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w=> w.length > 4);
+function nomeEntregaResposta(nome, alternativas){
+  const ws = _palavrasNome(nome);
+  if(ws.length < 2 || !alternativas) return false;
+  return alternativas.some(a=>{ const t = (a || "").toLowerCase(); return ws.filter(w=> t.indexOf(w) >= 0).length * 2 >= ws.length; });
+}
+function completarTexto(t, m, vistos, alternativas){
+  if(!GLOSSARIO || !t) return t;
+  const baixo = t.toLowerCase();
+  /* PADRÃO DA NORMA (pedido dele, 19/12: "Padronize a forma como escreve a
+     lei"): na primeira vez em cada questão, tipo + esfera + nº + número/ano
+     + (nome), como em "Lei federal nº 13.022/2014 (Estatuto Geral das
+     Guardas Municipais)". Norma vale em qualquer matéria (o número não muda
+     de sentido de uma área para outra); `modelo` serve às normas com órgão
+     no nome ("Portaria federal nº {n} do MJSP (...)"). O nome não se repete
+     quando o texto já traz: a norma entre parênteses depois do nome dela,
+     "(" logo depois, ou o nome/apelido em outro ponto do mesmo texto. */
+  t = t.replace(GLOSSARIO._reNorma, (tudo0, borda, tipo, esfera, meio, num, ano, pos0, txt)=>{
+    const tudo = tudo0.slice(borda.length), pos = pos0 + borda.length;
+    const chave = tipo + " " + num, n = GLOSSARIO.normas[chave];
+    if(!n || vistos.has("n:" + chave)) return tudo0;
+    vistos.add("n:" + chave);
+    const antes = txt.slice(0, pos), depois = txt.slice(pos + tudo.length);
+    const dataPorExtenso = /^,?\s*de \d{1,2}[ºo°]? de /.test(depois);
+    const numero = num + (ano || (n.ano && !dataPorExtenso ? "/" + n.ano : ""));
+    if(n.modelo) return borda + n.modelo.replace("{n}", numero);
+    const dentroDeParenteses = antes.lastIndexOf("(") > antes.lastIndexOf(")");
+    const temNome = !n.nome || dentroDeParenteses || nomeEntregaResposta(n.nome, alternativas) || /^\s*\(/.test(depois) ||
+                    baixo.indexOf(n.nome.toLowerCase()) >= 0 || (n.apelido && baixo.indexOf(n.apelido.toLowerCase()) >= 0);
+    return borda + tipo + (esfera || (n.esfera ? " " + n.esfera : "")) + " nº " + numero +
+           (n.local ? " de " + n.local : "") + (temNome ? "" : " (" + n.nome + ")");
+  });
+  if(GLOSSARIO.materias && GLOSSARIO.materias.indexOf(m) < 0) return t;   // sigla tem sentido por área
+  if(GLOSSARIO._reSigla) t = t.replace(GLOSSARIO._reSigla, (tudo, borda, sig, pos, txt)=>{
+    const sg = GLOSSARIO.siglas[sig];
+    if(!sg || vistos.has("s:" + sig)) return tudo;
+    if(sg.materias && sg.materias.indexOf(m) < 0) return tudo;
+    vistos.add("s:" + sig);
+    const ini = pos + borda.length, depois = txt.slice(ini + sig.length), antes = txt.slice(0, ini);
+    if(/^\s*\(/.test(depois) || txt.toLowerCase().indexOf(sg.nome.toLowerCase()) >= 0 ||
+       nomeEntregaResposta(sg.nome, alternativas)) return tudo;
+    /* dentro de parênteses, "(LGPD)" ou "(art. 5º do CPP)", o nome entra
+       depois de vírgula, sem parênteses dentro de parênteses */
+    if(/\(\s*$/.test(antes) || antes.lastIndexOf("(") > antes.lastIndexOf(")")) return borda + sig + ", " + sg.nome;
+    return borda + sig + " (" + sg.nome + ")";
+  });
+  return t;
+}
+/* O que a tela mostra de uma questão: enunciado e explicações completados
+   pelo glossário, na ordem em que a pessoa lê. O banco fica
+   intacto (o editor e a correção usam o texto cru). */
+function exibicao(q){
+  if(!q) return q;
+  if(!GLOSSARIO) return q;
+  if(_cacheExibicao[q.id] && _cacheExibicao[q.id].src === q) return _cacheExibicao[q.id].v;
+  const vistos = new Set();
+  const alt = q.o || [];
+  const v = {q: completarTexto(q.q, q.m, vistos, alt)};
+  /* alternativas ficam como estão: completar só uma delas a deixaria mais
+     longa ou diferente das outras, e a forma passaria a apontar a resposta
+     (PADRAO-DOS-CARTOES 1.3.1) */
+  v.o = alt.slice();
+  v.eo = Array.isArray(q.eo) ? q.eo.map(x=> typeof x === "string" ? completarTexto(x, q.m, vistos, alt) : x) : q.eo;
+  v.e = completarTexto(q.e, q.m, vistos, alt);
+  const r = Object.assign({}, q, v);
+  _cacheExibicao[q.id] = {src: q, v: r};
+  return r;
+}
+
 /* Resumo de estudo (banco/resumos/<matéria>.json): texto curto que ensina o
    tópico ou o subtópico ANTES do primeiro cartão novo dele. RESUMOS
    (index.html) é {chave: entrada}, chave "matéria|tópico" ou

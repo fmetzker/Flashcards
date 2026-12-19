@@ -109,7 +109,7 @@ def carrega_banco():
     # arquivo de matéria que não está no materias.json passaria despercebido
     for nome in sorted(os.listdir(BANCO_DIR)):
         base = os.path.splitext(nome)[0]
-        if not nome.endswith('.json') or base in ('materias', 'indice-legado', 'reescritas', 'topicos', 'requisitos'):
+        if not nome.endswith('.json') or base in ('materias', 'indice-legado', 'reescritas', 'topicos', 'requisitos', 'glossario'):
             continue
         if base not in nome_materia:
             erros.append(f"banco/{nome} não corresponde a nenhuma matéria de materias.json")
@@ -287,6 +287,54 @@ def valida_topicos(B, materias):
 
 
 RESUMO_MAX_PALAVRAS = 450
+
+
+def valida_glossario(B):
+    """Glossário de siglas e normas (banco/glossario.json, 19/12): o app
+    completa na hora de mostrar. Erro: entrada malformada. Aviso: norma citada
+    no banco que não está no glossário (a tela não consegue completar), e
+    menções fora do padrão "Lei federal nº 13.022/2014" acima da linha de
+    base de 19/12 (563), para o banco não piorar: cartão novo já nasce no
+    padrão (PADRAO-DOS-CARTOES, 1.10)."""
+    p = os.path.join(BANCO_DIR, 'glossario.json')
+    if not os.path.exists(p):
+        return
+    try:
+        g = json.load(open(p, encoding='utf-8'))
+    except Exception as e:
+        erros.append(f"glossario.json não é JSON válido: {e}")
+        return
+    for k, v in (g.get('siglas') or {}).items():
+        if not isinstance(v, dict) or not v.get('nome'):
+            erros.append(f"glossario.json: sigla '{k}' sem nome")
+    for k, n in (g.get('normas') or {}).items():
+        if not isinstance(n, dict) or not isinstance(n.get('ano'), int):
+            erros.append(f"glossario.json: norma '{k}' sem ano")
+            continue
+        if n.get('modelo'):
+            if '{n}' not in n['modelo']:
+                erros.append(f"glossario.json: norma '{k}': 'modelo' sem {{n}}")
+        elif not k.startswith('Emenda') and (n.get('esfera') not in ('federal', 'estadual', 'municipal') or not n.get('nome')):
+            erros.append(f"glossario.json: norma '{k}' sem esfera (federal, estadual ou municipal) ou sem nome")
+    rx = re.compile(r'(?:^|[^\wÀ-ÿ-])(Lei|Decreto-Lei|Decreto|Portaria(?: Interministerial)?(?: [A-Z/]+)?|Resolução(?: [A-Z]+)?|Emenda Constitucional)'
+                    r'(\s+(?:federal|municipal|estadual))?(\s+(?:n[º°o.]*\s*)?)(\d[\d.]*\d|\d)(/\d{2,4})?')
+    faltam, fora_do_padrao = {}, 0
+    for q in B:
+        textos = [q.get('q', '')] + list(q.get('o', [])) + [q.get('e', '')] + [x for x in (q.get('eo') or []) if isinstance(x, str)]
+        for t in textos:
+            for m in rx.finditer(t or ''):
+                chave = m.group(1) + ' ' + m.group(4)
+                if not (m.group(2) and 'nº' in (m.group(3) or '') and m.group(5)):
+                    fora_do_padrao += 1
+                if chave not in g.get('normas', {}) and not m.group(1).startswith('Resolução') or \
+                   (m.group(1).startswith('Resolução ') and chave not in g.get('normas', {})):
+                    faltam.setdefault(chave, q['id'])
+    if faltam:
+        avisos.append(f"glossario.json: {len(faltam)} norma(s) citada(s) no banco sem entrada, a tela mostra como está escrita: "
+                      + ", ".join(sorted(faltam)[:12]) + (" …" if len(faltam) > 12 else ""))
+    if fora_do_padrao > 563:
+        avisos.append(f"normas escritas fora do padrão subiram para {fora_do_padrao} (linha de base: 563, 19/12). "
+                      "Cartão novo escreve \"Lei federal nº 13.022/2014 (nome)\" na primeira menção")
 
 
 def valida_resumos(B, materias):
@@ -1443,6 +1491,7 @@ def main():
     valida_migracao(B, ids)
     valida_topicos(B, materias)
     valida_resumos(B, materias)
+    valida_glossario(B)
     valida_requisitos(B, materias)
     valida_escadas(B)
     valida_redundancia(B)

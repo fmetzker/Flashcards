@@ -646,6 +646,20 @@ está errado" numa questão existente — os dois reaproveitam os mesmos
 `revisores`/`sou_revisor()`, porque julgar proposta e julgar reporte são o
 mesmo tipo de trabalho.
 
+## Glossário de siglas e normas (desde a v352)
+
+`banco/glossario.json` completa o texto **na hora de mostrar** (`exibicao(q)`
+e `completarTexto`, motor.js): norma ganha esfera, nº, ano e nome
+("Lei federal nº 13.022/2014 (Estatuto Geral das Guardas Municipais)") e
+sigla ganha o nome por extenso, só na primeira vez em cada questão, no
+enunciado e nas explicações; alternativas nunca (a forma apontaria a
+resposta), e sem o nome quando ele entregaria a resposta. O banco
+não muda, então o id e o progresso ficam. Normas valem em todas as matérias;
+siglas só nas de `materias` (MS é Mandado de Segurança em Direito e
+Ministério da Saúde em Enfermagem). Editor e correção usam o texto cru.
+Questão nova já nasce no padrão (PADRAO-DOS-CARTOES 1.10), e toda norma ou
+sigla nova entra no glossário, conferida no texto oficial.
+
 ## Cronograma do dia (no lugar da meta, desde a v350)
 
 Pedido do Francisco (19/12): tirar a meta fixa e o card "Sequência de
