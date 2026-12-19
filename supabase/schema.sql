@@ -455,6 +455,21 @@ grant execute on function public.excluir_conta(uuid) to authenticated;
 
 
 -- ----------------------------------------------------------------------------
+-- 2.7 Escolhas do cronograma (19/12/2026)
+--
+-- O cronograma (index.html/motor.js, cronCfg) guarda as escolhas da pessoa:
+-- data alvo, dias antes da prova sem cartão novo, quantas questões aguenta
+-- por dia, dias sem estudo, corte por matéria e tópicos desligados. Ficam
+-- aqui só para não se perderem ao reinstalar o app ou trocar de aparelho:
+-- vale o mais novo (campo `atualizado` dentro do json). A própria pessoa
+-- grava (policy de update do dono, seção 2); o gatilho proteger_status_perfil
+-- não olha esta coluna. Sem a coluna o app segue funcionando só com o
+-- aparelho (o PATCH falha sozinho, em separado).
+-- ----------------------------------------------------------------------------
+alter table public.perfis add column if not exists cronograma jsonb;
+
+
+-- ----------------------------------------------------------------------------
 -- 3. Eventos de resposta — o log append-only
 --
 -- Cada resposta vira um evento. Duas decisões que valem explicação:

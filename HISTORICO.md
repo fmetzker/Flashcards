@@ -17,6 +17,25 @@ que o código já diz não vem: some.
 
 ---
 
+## Cronograma no lugar da meta (dezembro/2026, v350)
+
+- Pedido do Francisco (19/12): "Elabore um plano para modificação do app.
+  Onde se remove a sequência de estudo, remove a meta e transforma em um
+  cronograma (parecido com o do monster concurso) onde é possível ajustar a
+  quantidade de questões para conseguir ver tudo até a data estipulada".
+  Plano aprovado com as escolhas dele: corte por percentual + tópicos
+  desligados, novos param 5 dias antes da prova, todas as matérias juntas,
+  "quero que recalcule automaticamente. Caso eu estude mais uma que outra"
+  e "manter o bloqueio dos topicos".
+- Antes: meta fixa de 50 (53 com o Modelo de redação) rateada por peso do
+  edital, revisão disputando a mesma capacidade do dia, card de dias
+  seguidos batendo a meta, aviso por matéria batida. Números dele no dia:
+  1.035 de 1.376 cartões do GCM por ver, 43 dias até a prova; ver tudo dava
+  uns 28 novos e ~175 cartões por dia com revisão, contra ~120 que ele fazia.
+- O "continuar estudando" deixou de trazer cartão novo fora do recorte do
+  edital: com um concurso só, ele trazia, e esse cartão nunca voltava na
+  revisão (corte da v338).
+
 ## Excluir conta, Administração num botão só e modelo de redação avulso (dezembro/2026, v349)
 
 - Pedido do Francisco (19/12), logo depois da v348: "Quero que tenha a opção

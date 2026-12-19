@@ -421,13 +421,9 @@ Dá pra seguir só matéria avulsa, sem concurso nenhum — nesse caso `CONCURSO
 fica `null`, `BLOCOS` (que é `CONCURSO.blocos`, usado pelo simulado e pela
 regra de aprovação) fica `[]`, mas `BLOCOS_META` **não** fica vazio: tem um
 bloco sintético por matéria avulsa seguida. A tela inicial mostra "Estudo
-livre" em vez do cabeçalho de prova, o botão Simulado some, e o rótulo da
-meta muda para "Sessão de hoje" — não porque o número deixou de ser uma meta
-de verdade (cada matéria avulsa tem cota própria, soma igual a qualquer
-outra), mas porque não existe **prova** nenhuma atrás dela. `E.meta` só cai
-no fallback `SESSAO_SEM_CONCURSO` (20) no caso residual de `BLOCOS_META`
-ficar mesmo vazio — nem concurso, nem avulsa — o que hoje só acontece em
-estado transitório do boot ou pra quem ainda não seguiu nada.
+livre" em vez do cabeçalho de prova e o botão Simulado some. Sem prova com
+data, o cronograma fica sem prazo: `novosSemPrazo` cartões novos por dia
+(ver "Cronograma do dia").
 `exigeEscolherConcurso()` também aceita matéria avulsa sozinha: só força a
 tela de portão se não houver concurso **nem** avulsa nenhuma.
 
@@ -650,96 +646,66 @@ está errado" numa questão existente — os dois reaproveitam os mesmos
 `revisores`/`sou_revisor()`, porque julgar proposta e julgar reporte são o
 mesmo tipo de trabalho.
 
-## Meta e progresso do dia
+## Cronograma do dia (no lugar da meta, desde a v350)
 
-A meta diária **é fixa em `META_DIARIA` (50) questões**, sempre — não
-configurável pela pessoa, e também não é mais a soma das cotas dos
-concursos seguidos (regra anterior; virou peso, não quantidade — ver
-abaixo). Seguir mais um concurso ou mais uma matéria avulsa muda a
-**divisão** de META_DIARIA entre matérias, nunca o total: `E.meta` é sempre
-`META_DIARIA` (`aplicarFoco()`), com um concurso seguido ou com dez, com
-escopo restrito a um só ou com todos.
+Pedido do Francisco (19/12): tirar a meta fixa e o card "Sequência de
+estudo" e pôr um cronograma até a data da prova, que divide os cartões
+novos pelos dias e se refaz sozinho. A **trava dos tópicos continua** ("Mude
+para manter o bloqueio dos topicos. O cronograma tem que ir abrindo os
+tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
+(`cronogramaHoje`, `cronCartoes`, `simularCronograma`) e
+`pintarCronogramaCard`/`pintarCronograma` no `index.html`.
 
-**Única exceção: matéria com `"metaPorFora": true` em `materias.json`** (hoje
-só `modelo-redacao`, escolha dele em 19/12: "Meta de 53"). Seguida como
-avulsa ao lado de outras, ela ganha a fatia que teria no rateio de todas, e
-as outras ficam com o rateio de META_DIARIA como se ela não existisse; o bloco
-sai com `porFora: true` e `E.meta` vira 50 + a cota dela (53 no GCM dele).
-Sozinha, fica com os 50. `blocosDoFoco()` mantém a cota dela fora do re-rateio.
-
-- **A divisão entre matérias segue o peso do edital, quando disponível.**
-  `blocosDaMeta()` monta, para cada matéria, o mesmo "peso vencedor" de
-  sempre (a cota do bloco do edital, ou o peso da avulsa — o do menor bloco
-  das provas seguidas) e depois **rateia META_DIARIA proporcionalmente a esses pesos** —
-  `apportion()`, método do maior resto (Hamilton): cada matéria recebe o
-  piso da fração exata que lhe cabe, e as unidades que sobram por
-  arredondamento vão para quem tem a maior parte fracionária perdida,
-  desempatando pela mesma ordem de `ORDEM_MATERIAS` (determinístico, nunca
-  `Math.random()`). O peso pré-rateio fica exposto em `bl.peso` — é ele, não
-  `bl.questoes` (a cota já rateada), quem prova a regra abaixo.
-- **Matéria repetida não soma, vale o maior PESO.** Português cai em todos os
-  concursos cadastrados; somar o peso inflaria a fatia dele às custas das
-  outras matérias. Estudar a cota de Português no dia serve para todas as
-  provas ao mesmo tempo. A mesma regra vale entre bloco de concurso e
-  matéria avulsa: se a mesma matéria aparece nos dois, fica o maior peso,
-  nunca a soma.
-- **Revisão primeiro em TODA a sessão, não só dentro de cada matéria — e a
-  revisão atravessa a fronteira do BLOCO, o cartão novo não.**
-  `montarLoteSessao("normal")` soma o que falta em cada bloco numa
-  **capacidade do dia** só (a mesma soma de sempre, `Σ falta`). Toda revisão
-  vencida, de QUALQUER bloco com cota aberta, concorre por essa capacidade
-  ANTES de qualquer cartão novo — inclusive além da própria cota do bloco
-  dela, se sobrar espaço de outro bloco com fila curta. Cartão novo continua
-  limitado à cota de CADA bloco, individualmente, só que agora descontando
-  o que a revisão daquele bloco já tomou (e nunca além do que resta da
-  capacidade do dia, pra revisão não conseguir emprestar de um lado e o
-  cartão novo, sem saber disso, gastar de novo o mesmo espaço).
-
-  Duas versões anteriores, as duas corrigidas por serem parciais demais —
-  ver HISTORICO.md: a primeira concatenava bloco a bloco
-  (`[LP: rev,novo][SUS: rev,novo]…`), e cartão novo da primeira matéria
-  vinha antes da revisão pendente da segunda. A segunda (`falta` decidindo
-  quem entra, só a ORDEM mudando) corrigiu a ordem mas manteve a fronteira
-  do bloco para REVISÃO também: um bloco com fila de revisão maior que a
-  própria cota cedia lugar a cartão novo de um vizinho com fila curta,
-  porque o excedente de revisão simplesmente não entrava — não ficava
-  atrás do cartão novo, ficava de fora do lote inteiro.
-  - As revisões saem reordenadas por `ordenarRevisoes()` **entre** as
-    matérias (ver "A ordem dentro do que já venceu"), não agrupadas por
-    matéria. Os
-    cartões novos continuam agrupados por matéria, na ordem de
-    `BLOCOS_META` — ali não há urgência a comparar entre matérias.
-  - A meta continua honesta: tudo que entra na sessão conta em
-    `progressoDoDia()`, que capa por bloco do mesmo jeito de sempre —
-    estudar 40 revisões atrasadas de uma matéria com cota 7 move a barra
-    só 7. O que muda é só que o app agora DEIXA estudar as 40 na mesma
-    sessão, em vez de escondê-las atrás de cartão novo de outra matéria.
-  - Revisão que ainda exceder a CAPACIDADE DO DIA inteira (não só a cota do
-    próprio bloco) continua pendente para depois — inclusive para o
-    "continuar estudando depois de bater a meta" (`iniciarSessao`), que já
-    entrega esse excedente **antes de qualquer cartão novo**.
-  - **Bateu a meta de uma matéria, ela sai da sessão aberta.** O lote de
-    abertura pode trazer revisão dela além da cota (empréstimo acima), mas
-    `registrar()` remonta o resto do lote na resposta que fecha a cota
-    (`cotaFechouAgora()`), o mesmo que fechar e abrir o Estudar. A revisão
-    dela que sobrar volta só quando todas as metas fecharem ("continuar
-    depois da meta") ou no dia seguinte. Repetição de cartão errado
-    (`S.pendentes`) não sai. Só no modo normal: estudar uma matéria pela
-    tela Matérias segue sem cota.
-  - A cota fica congelada no mesmo momento em que `BLOCOS_META` já era
-    recalculado (boot, troca de dia, troca de foco), não a cada resposta —
-    vira alvo móvel senão.
-- **`BLOCOS` ≠ `BLOCOS_META`.** `BLOCOS` é da prova (`CONCURSO`) e manda no
-  simulado, na contagem regressiva, na regra de aprovação e em
-  `blocoDaMateria` (peso usado por `prioridade()`). `BLOCOS_META` manda só na
-  meta: `progressoDoDia`, `progressoPorBloco` e `iniciarSessao("normal")`.
-  Não unificar os dois — são perguntas diferentes.
-- **A Sequência de estudo não é de concurso nenhum.** Card no topo da tela
-  inicial, contagem de dias consecutivos (terminando hoje ou ontem) em que
-  a meta do dia foi batida — mede constância da conta, não de uma prova
-  específica. Não conta a partir de `CONCURSO.inicio`: trocar de concurso
-  não redesenha nada, e a contagem continua fazendo sentido depois da
-  prova.
+- **A conta.** Por matéria do plano (`cronMaterias()` = blocos de
+  `BLOCOS_META` que não são só de revisão): cartões no plano
+  (`cronCartoes`), vistos e falta. Data alvo = a escolhida na tela de ajuste,
+  senão a prova seguida mais próxima que cobra a matéria (`cronDataAlvo(m)`).
+  Os novos param `diasAntes` dias antes (padrão 5, escolha dele): o último
+  dia de novo é `alvo − diasAntes − 1`. Matérias com o mesmo fim formam um
+  grupo; o grupo divide a soma do que faltava **no começo do dia** pelos
+  dias de novo que restam (sem os dias marcados sem estudo), arredonda para
+  cima e rateia entre as matérias pelo que falta em cada uma (`apportion`).
+  Sem prova com data: `novosSemPrazo` por dia (padrão 15). Depois do fim
+  dos novos: só revisão.
+- **Recalcula sozinho.** `E.cronDia` guarda o que faltava em cada matéria no
+  começo do dia; "feitos hoje" = essa falta − a falta agora. Sem contador
+  próprio: vale com sincronização e offline. Estudar mais uma matéria baixa
+  a parte dela nos dias seguintes. O retrato só cresce no mesmo dia (banco
+  terminando de carregar não vira "feito") e é refeito quando a pessoa muda
+  uma escolha (`mudarCronograma` sobe `versao`).
+- **Sessão.** `montarLoteSessao("normal")`: toda revisão vencida das
+  matérias seguidas primeiro, sem teto; depois, por matéria, os novos que
+  restam da parte de hoje, só do plano e só do que a trava abriu
+  (`fila().novas`). O que a trava segurou volta para a conta da matéria.
+  Acabando tudo, vem o "continuar estudando" (revisão + novos do plano, sem
+  parte do dia). Fora do plano (recorte do edital) não entra cartão novo
+  nem no continuar.
+- **Corte por matéria.** `corte[m]` em %: tira primeiro os níveis mais altos
+  (n maior) e nunca o nível mais baixo de cada trecho tópico|subtópico, que
+  é o que abre o tópico seguinte. `fora[m]`: tópicos desligados, pulados na
+  trava como tópico fora do edital (`recorteDaTrava`, usado só por
+  `filaRecortada`/`cartoesDoTrecho`). Revisão de cartão cortado ou desligado
+  continua (`recorteDaFila` não muda).
+- **Escolhas** em `E.cronograma` (null = padrão) e no servidor em
+  `perfis.cronograma` (schema.sql 2.7), vale o `atualizado` mais novo
+  (`enviarCronograma`/`receberCronograma`).
+- **Simulação** (`simularCronograma`) só para a tela de ajuste: agenda as
+  revisões pelos intervalos do Leitner com o acerto dos últimos 14 dias
+  (0,8 com menos de 30 respostas) e diz quanto cabe em `aguento` por dia.
+  É estimativa; não limita a sessão.
+- **Aviso único** "Cronograma de hoje feito!" (`checarCronogramaFeito`), uma
+  vez por dia em `E.metasAnunciadas[dia].todas`.
+- **Saíram:** `E.meta`, `progressoDoDia`, `progressoPorBloco`,
+  `cotaFechouAgora`, `checarMetasBatidas`, o card de dias seguidos e o
+  alerta "no ritmo da meta não dá tempo". `META_DIARIA`, `apportion`,
+  `blocosDaMeta` e `blocosDoFoco` ficam: dizem QUAIS matérias e que recorte a
+  conta estuda (a cota `questoes` deles não é mostrada nem limita nada).
+  `prioridade()` usa `META_DIARIA` como escala fixa do peso do bloco.
+- **Matéria repetida não soma, vale o maior peso** (blocosDaMeta), e o
+  escopo de tópicos é a UNIÃO dos concursos seguidos.
+- **`BLOCOS` ≠ `BLOCOS_META`.** `BLOCOS` é da prova (`CONCURSO`): simulado,
+  contagem regressiva, aprovação, `blocoDaMateria`. `BLOCOS_META` diz o que
+  entra no cronograma e na sessão.
 - **Escopo de tópicos por bloco** (`blocos[].topicos`, opcional): a mesma
   matéria pode ter conteúdo programático diferente por cargo — um cargo de
   nível fundamental/médio, por exemplo, cobre menos itens de Português que
@@ -1071,29 +1037,24 @@ seguidos ao longo de no mínimo 11 dias. Ver `HISTORICO.md`.
 contagem regressiva no cabeçalho (`#cabecalho-contagem`,
 `diaUTC(CONCURSO.data) - diaUTC(hoje())` — a mesma conta de
 `diasAteMaisProxima()`) e, em `#alerta-area`, o aviso de **backlog vs. tempo
-restante**, cruzando `revisoesPorDia()` com `diasAteMaisProxima()`: só
-dispara quando o atrasado é matematicamente maior que `E.meta × dias
-restantes`, ou seja, quando nem estudando a meta inteira todo santo dia até a
-prova daria pra zerar. Limiar matemático de propósito, não estimativa
-arbitrária (mesmo espírito da regra 11: não inventar números como se fossem
-certeza) — e agora ele é sinal de verdade: com o teto, ele acendia sozinho a
-partir de D-10, porque o atrasado tendia ao total já estudado.
+restante** saiu com a meta (v350): o card do cronograma e a simulação da
+tela de ajuste mostram se o plano cabe até a data.
 
 Três respostas possíveis: "Sabia" sobe uma caixa; "Chutei" e "Errei" voltam
 para a caixa 1. O botão "Chutei" é central — não removê-lo nem transformá-lo
 em acerto.
 
 **A sessão concatena revisão e cartão novo — revisão primeiro, em toda a
-sessão.** `montarLoteSessao("normal")` entrega toda a revisão vencida que
-couber nas cotas do dia — de QUALQUER matéria — antes de qualquer cartão
-novo (ver "Meta e progresso do dia"). **Isto é uma reversão de propósito**:
+sessão.** `montarLoteSessao("normal")` entrega toda a revisão vencida — de
+QUALQUER matéria seguida, sem teto desde o cronograma — antes de qualquer
+cartão novo (ver "Cronograma do dia"). **Isto é uma reversão de propósito**:
 até agosto/2026 existia `intercalar()`, que espalhava as duas listas
 (proporção de cada uma no total, tipo Bresenham) para exatamente evitar isto
-— uma fila de revisão grande engolindo `E.meta` inteiro e cartão novo nunca
+— uma fila de revisão grande engolindo a meta inteira e cartão novo nunca
 aparecendo enquanto o backlog não zerasse. Passou a ser o comportamento
 **pedido**: o foco é esvaziar revisão antes de avançar. Só decide a ORDEM de
-apresentação; quem entra na sessão continua decidido por fora (cota do
-bloco, escada de pré-requisito).
+apresentação; quem entra na sessão continua decidido por fora (parte do dia
+do cronograma, escada de pré-requisito).
 
 **Os cartões vêm de 1 em 1, sem rodada nem fim de bloco** (pedido dele,
 dezembro/2026; até a v339 o "Estudar" pausava a cada 10 com "Mais 10"). A

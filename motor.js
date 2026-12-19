@@ -412,6 +412,24 @@ function recorteDaFila(m){
   return _cacheRecorte[m] = (r === undefined ? null : r);
 }
 
+/* O recorte que a TRAVA dos tópicos enxerga: o da fila (recorteDaFila) menos os
+   tópicos que a pessoa desligou no cronograma. Tópico desligado fica
+   transparente na fila, como tópico fora do edital: o seguinte passa a
+   depender do anterior a ele (pularForaDoRecorte). A revisão não usa isto:
+   cartão já visto de tópico desligado continua sendo revisado. */
+function recorteDaTrava(m){
+  const k = "trava|" + m;
+  if(k in _cacheRecorte) return _cacheRecorte[k];
+  const r = recorteDaFila(m);
+  const fora = topicosForaDoPlano(m);
+  if(!fora.length) return _cacheRecorte[k] = r;
+  const base = r === null ? BANCO.filter(q=> q.m === m).map(q=> q.t).filter((t,i,a)=> a.indexOf(t) === i) : r;
+  return _cacheRecorte[k] = base.filter(item=>{
+    const t = item.charAt(0) === "#" ? (porId[item.slice(1)] || {}).t : item.split("|")[0];
+    return fora.indexOf(t) < 0;
+  });
+}
+
 /* Nome da matéria na tela Matérias. Recortada por um bloco só, ela aparece com
    o nome que o edital dá ao bloco: para quem segue só o GCM de Angra, a
    Matemática recortada É o "Raciocínio Lógico-Matemático" da prova. Sem
@@ -435,7 +453,7 @@ function nomeNaTela(m){
 function cartoesDoTrecho(m, t, s, noRecorte){
   const todos = BANCO.filter(q=> q.m === m && q.t === t && (!s || q.s === s));
   if(!noRecorte) return todos;
-  const r = recorteDaFila(m);
+  const r = recorteDaTrava(m);
   const dentro = todos.filter(q=> noEscopo(r, q));
   return dentro.length ? dentro : todos;
 }
@@ -443,7 +461,7 @@ function cartoesDoTrecho(m, t, s, noRecorte){
 /* O trecho (tópico, ou {t,s}) tem cartão no recorte da matéria? Falso também
    quando a matéria não tem recorte: aí não há o que pular. */
 function filaRecortada(m, dep){
-  const r = recorteDaFila(m);
+  const r = recorteDaTrava(m);
   if(r === null) return false;
   const t = typeof dep === "string" ? dep : dep.t;
   const s = typeof dep === "string" ? undefined : dep.s;
@@ -1056,7 +1074,7 @@ function prioridade(id){
   const respostas = c.acertos + c.erros;
   const erro = respostas >= 3 ? c.erros / respostas : 0;   // 0..1
   const bl = BLOCOS.find(b => b.id === blocoDe(porId[id]));
-  const peso = bl ? bl.questoes / Math.max(1, E.meta) : 0; // 0..1
+  const peso = bl ? bl.questoes / META_DIARIA : 0; // 0..1 (escala fixa desde o cronograma)
   return c.caixa - erro * 0.6 - peso * 0.3;
 }
 
@@ -1180,56 +1198,260 @@ function fila(){
   return {revisar: revisarOrdenado, novas};
 }
 
-/* Quanto do dia conta para a meta. Duas regras:
+/* =======================================================================
+   CRONOGRAMA (pedido do Francisco, 19/12: "remove a sequência de estudo,
+   remove a meta e transforma em um cronograma [...] onde é possível
+   ajustar a quantidade de questões para conseguir ver tudo até a data
+   estipulada"). Substitui a meta fixa de 50 (META_DIARIA continua só como
+   peso interno de blocosDaMeta(), que segue sendo quem diz QUAIS matérias e
+   QUE recorte a conta estuda).
 
-   1. Matéria fora de todos os blocos da meta não conta — senão quem segue
-      dois concursos bateria a meta de um estudando só matéria do outro.
-   2. Cada bloco tem teto próprio, a cota dele. Fazer 50 de Português numa
-      cota de 10 conta 10, não 50: é o que faz a meta só fechar quando todas
-      as áreas foram estudadas.
+   A conta, refeita a cada chamada:
+     cartões no plano  = cartões do recorte de cada matéria, menos tópico
+                         desligado e menos o corte por percentual;
+     dias de novos     = de hoje até (data alvo − diasAntes − 1), sem os
+                         dias marcados como sem estudo;
+     novos do dia      = soma do que faltava em cada matéria no começo do
+                         dia ÷ dias de novos, arredondado para cima, e
+                         rateado entre as matérias pelo que falta em cada
+                         uma (apportion). Estudar mais uma matéria baixa a
+                         parte DELA nos dias seguintes; as outras não mudam
+                         ("Mas eu quero que recalcule automaticamente. Caso
+                         eu estude mais uma que outra").
+   Revisão vencida vem toda, antes, sem teto. A trava dos tópicos continua
+   ("Mude para manter o bloqueio dos topicos. O cronograma tem que ir abrindo
+   os tópicos para avançar"): a parte do dia de uma matéria só sai do que
+   está aberto, e o que não abriu volta para a conta dela nos dias seguintes.
 
-   Dois casos caem no `dias` bruto, sem detalhamento por matéria: dia
-   anterior a diasMateria existir (retroagir seria inventar de qual matéria
-   eram) e BLOCOS_META vazio (sem cota nenhuma para distribuir, contar tudo é
-   melhor que travar em 0). O segundo hoje só acontece em estado transitório
-   do boot ou para quem não segue nada — avulsa também vira bloco. */
-function progressoDoDia(k){
-  const porMat = E.diasMateria[k];
-  if(!porMat || !BLOCOS_META.length) return E.dias[k] || 0;
-  return BLOCOS_META.reduce((total, bl)=>{
-    const feitas = bl.materias.reduce((n,m)=> n + (porMat[m]||0), 0);
-    return total + Math.min(feitas, bl.questoes);
-  }, 0);
+   E.cronograma guarda as escolhas (null = padrão); E.cronDia guarda o que
+   faltava no começo do dia, para saber quantos novos já saíram hoje sem
+   contador próprio (funciona com a sincronização e offline). */
+const CRON_DIAS_ANTES = 5;        // novos param 5 dias antes da prova (escolha dele, 19/12)
+const CRON_NOVOS_SEM_PRAZO = 15;  // sem prova com data: novos por dia
+const CRON_AGUENTO = 120;         // "questões por dia que você aguenta", só para a simulação
+
+function cronCfg(){
+  const c = E.cronograma || {};
+  return {
+    dataAlvo: c.dataAlvo || null,
+    diasAntes: typeof c.diasAntes === "number" ? c.diasAntes : CRON_DIAS_ANTES,
+    aguento: typeof c.aguento === "number" ? c.aguento : CRON_AGUENTO,
+    folgas: Array.isArray(c.folgas) ? c.folgas : [],
+    corte: c.corte || {},
+    fora: c.fora || {},
+    novosSemPrazo: typeof c.novosSemPrazo === "number" ? c.novosSemPrazo : CRON_NOVOS_SEM_PRAZO,
+    versao: c.versao || 0
+  };
 }
 
-function feitasHoje(){ return progressoDoDia(hoje()); }
-
-/* A resposta que acabou de entrar (matéria m, dia k) fechou agora a cota do
-   bloco dela? Igualdade, não >=: só a resposta que FECHA conta, as de depois
-   (repetição de erro, estudo além da meta) não fecham de novo. É o gatilho
-   para a sessão aberta tirar o resto daquela matéria (ver registrar()). */
-function cotaFechouAgora(m, k){
-  const bl = BLOCOS_META.find(b=> b.materias.indexOf(m) >= 0);
-  if(!bl || !(bl.questoes > 0)) return false;
-  const porMat = E.diasMateria[k] || {};
-  return bl.materias.reduce((n,x)=> n + (porMat[x]||0), 0) === bl.questoes;
+/* Muda uma escolha e marca a versão: o retrato do dia (E.cronDia) é refeito,
+   senão um corte novo apareceria como "cartões feitos hoje". */
+function mudarCronograma(campos){
+  const c = Object.assign({}, E.cronograma || {}, campos);
+  c.versao = (c.versao || 0) + 1;
+  c.atualizado = new Date().toISOString();
+  E.cronograma = c;
+  limparCacheCronograma();
 }
 
-/* detalhamento por bloco do dia de hoje, para a tela inicial mostrar onde
-   ainda falta — devolve [{nome, feitas, cota, avulsa}] na ordem dos blocos
-   da meta (união dos inscritos), não só do concurso em foco. `avulsa` marca
-   os blocos sintéticos que blocosDaMeta() cria a partir de E.materiasAvulsas
-   (id "avulsa"), só para o rótulo "· avulsa" na tela — a cota já é uma
-   cota de verdade, tratada igual à de qualquer bloco de concurso. */
-function progressoPorBloco(k){
-  const porMat = E.diasMateria[k] || {};
-  return BLOCOS_META.map(bl=>({
-    nome: bl.nome,
-    feitas: bl.materias.reduce((n,m)=> n + (porMat[m]||0), 0),
-    cota: bl.questoes,
-    avulsa: bl.id.indexOf("avulsa@") === 0,
-    soRevisao: !!bl.soRevisao
-  }));
+/* Data alvo de uma matéria: a escolhida na tela de ajuste, se ainda não
+   passou; senão a prova seguida mais próxima que cobra a matéria (quem segue
+   duas provas não divide Física até a prova de Português); matéria avulsa
+   ou sem prova futura fica com a prova em foco / mais próxima (CONCURSO).
+   Sem nenhuma, null = sem prazo. Sem `m`, a data geral (a do CONCURSO). */
+function cronDataAlvo(m){
+  const h = hoje(), c = cronCfg();
+  if(c.dataAlvo && c.dataAlvo > h) return c.dataAlvo;
+  if(m){
+    const datas = INSCRITOS.filter(k=> k.data > h && (!E.escopoEstudo || k.id === E.escopoEstudo) &&
+      (k.blocos || []).some(b=> (b.materias || []).indexOf(m) >= 0)).map(k=> k.data).sort();
+    if(datas.length) return datas[0];
+  }
+  return CONCURSO && CONCURSO.data && CONCURSO.data > h ? CONCURSO.data : null;
+}
+function cronFimNovos(m){
+  const alvo = cronDataAlvo(m);
+  return alvo ? somarDias(alvo, -(cronCfg().diasAntes + 1)) : null;
+}
+/* dias de estudo com cartão novo, de `desde` até `fim`, inclusive, sem os
+   dias marcados como sem estudo */
+function cronDiasDeNovos(desde, fim){
+  if(fim === undefined) fim = cronFimNovos();
+  if(!fim || fim < desde) return 0;
+  const folga = new Set(cronCfg().folgas);
+  let n = 0;
+  for(let d = desde, i = 0; d <= fim && i < 3660; d = somarDias(d, 1), i++) if(!folga.has(d)) n++;
+  return n;
+}
+
+/* matérias que recebem cartão novo: as da meta de antes (blocosDaMeta, ou só
+   as da prova em foco), menos as de só revisão */
+function cronMaterias(){
+  return BLOCOS_META.filter(b=> !b.soRevisao && b.materias.length === 1)
+    .map(b=> ({m: b.materias[0], nome: nomeNaTela(b.materias[0]), topicos: b.topicos}));
+}
+
+function topicosForaDoPlano(m){
+  const f = cronCfg().fora[m];
+  return Array.isArray(f) ? f : [];
+}
+
+/* Os cartões de uma matéria que estão no plano. O percentual tira primeiro os
+   níveis mais altos (n maior), e nunca o nível mais baixo de cada trecho
+   (tópico|subtópico): é ele que abre o tópico seguinte na trava, então cortar
+   não para a fila. Por isso o corte pode ficar um pouco menor que o pedido. */
+const _cacheCron = {};
+function limparCacheCronograma(){ for(const k in _cacheCron) delete _cacheCron[k]; }
+function cronCartoes(m, topicos){
+  const c = cronCfg();
+  const chave = m + "|" + c.versao + "|" + BANCO.length + "|" + JSON.stringify(topicos || null);
+  if(chave in _cacheCron) return _cacheCron[chave];
+  const fora = topicosForaDoPlano(m);
+  let lista = BANCO.filter(q=> q.m === m && noEscopo(topicos, q) && fora.indexOf(q.t) < 0);
+  const pct = c.corte[m];
+  if(typeof pct === "number" && pct < 100){
+    const menor = {};
+    lista.forEach(q=>{ const k = q.t + "|" + (q.s || ""); if(!(k in menor) || grauDe(q) < menor[k]) menor[k] = grauDe(q); });
+    const cortar = lista.length - Math.ceil(lista.length * Math.max(0, pct) / 100);
+    const sai = new Set(lista.filter(q=> grauDe(q) > menor[q.t + "|" + (q.s || "")])
+      .sort((a,b)=> grauDe(b) - grauDe(a) || cmpId(a.id, b.id))
+      .slice(0, Math.max(0, cortar)).map(q=> q.id));
+    lista = lista.filter(q=> !sai.has(q.id));
+  }
+  return _cacheCron[chave] = lista.map(q=> q.id);
+}
+function cronIdsNoPlano(){
+  const s = new Set();
+  cronMaterias().forEach(b=> cronCartoes(b.m, b.topicos).forEach(id=> s.add(id)));
+  return s;
+}
+
+/* O cronograma de hoje: por matéria, quanto tem no plano, quanto já viu,
+   quanto falta, a parte de hoje, quanto dela já saiu e quanto resta.
+   modo: "prazo" (tem data), "fim" (já passou do fim dos novos: só revisão),
+   "livre" (sem prova com data: novosSemPrazo por dia). */
+function cronogramaHoje(){
+  const h = hoje(), c = cronCfg();
+  const alvo = cronDataAlvo(), fim = cronFimNovos();
+  const modo = !alvo ? "livre" : (fim < h ? "fim" : "prazo");
+  const dias = modo === "prazo" ? cronDiasDeNovos(h, fim) : 0;
+  const linhas = cronMaterias().map(b=>{
+    const ids = cronCartoes(b.m, b.topicos);
+    const vistos = ids.reduce((n,id)=> n + (E.cartoes[id] ? 1 : 0), 0);
+    const alvoM = cronDataAlvo(b.m), fimM = alvoM ? somarDias(alvoM, -(c.diasAntes + 1)) : null;
+    return {m: b.m, nome: b.nome, total: ids.length, vistos, falta: ids.length - vistos,
+            alvo: alvoM, fim: fimM, modo: !alvoM ? "livre" : (fimM < h ? "fim" : "prazo"),
+            dias: alvoM && fimM >= h ? cronDiasDeNovos(h, fimM) : 0};
+  });
+  /* retrato do começo do dia. Só cresce no mesmo dia: falta maior que a
+     guardada é banco que terminou de carregar ou cartão novo publicado, não
+     resposta (resposta só diminui a falta). */
+  const assin = c.versao + "|" + (alvo || "") + "|" + c.diasAntes + "|" + (E.escopoEstudo || "");
+  let snap = E.cronDia;
+  if(!snap || snap.dia !== h || snap.assin !== assin) snap = E.cronDia = {dia: h, assin, falta: {}};
+  linhas.forEach(l=>{ if(!(l.m in snap.falta) || l.falta > snap.falta[l.m]) snap.falta[l.m] = l.falta; });
+  linhas.forEach(l=>{ l.ini = snap.falta[l.m]; l.cota = 0; });
+  /* cada grupo de matérias com a mesma data divide a sua soma pelos seus
+     dias; a parte de cada matéria é rateada pelo que faltava nela */
+  const folgaHoje = c.folgas.indexOf(h) >= 0;
+  const grupos = {};
+  linhas.forEach(l=>{ const k = l.modo + "|" + (l.fim || ""); (grupos[k] = grupos[k] || []).push(l); });
+  Object.keys(grupos).forEach(k=>{
+    const g = grupos[k], l0 = g[0];
+    const somaIni = g.reduce((n,l)=> n + l.ini, 0);
+    let totalDia = 0;
+    if(l0.modo === "prazo") totalDia = l0.dias > 0 ? Math.ceil(somaIni / l0.dias) : 0;
+    else if(l0.modo === "livre") totalDia = Math.min(somaIni, Math.max(0, c.novosSemPrazo));
+    if(folgaHoje) totalDia = 0;
+    const cotas = apportion(g.map(l=> l.ini), totalDia);
+    g.forEach((l,i)=>{ l.cota = Math.min(cotas[i], l.ini); });
+  });
+  linhas.forEach(l=>{
+    l.feitos = Math.max(0, l.ini - l.falta);
+    l.resta = Math.max(0, l.cota - l.feitos);
+  });
+  const soma = k => linhas.reduce((n,l)=> n + l[k], 0);
+  return {modo, alvo, fim, dias, linhas, folgaHoje,
+          total: soma("total"), vistos: soma("vistos"), falta: soma("falta"),
+          cota: soma("cota"), feitos: soma("feitos"), resta: soma("resta")};
+}
+
+/* Simulação dos próximos dias para a tela de ajuste: com os intervalos do
+   Leitner (INTERVALOS) e o acerto real da conta, quantos cartões por dia
+   (revisão + novos) o plano pede, e quanto dele cabe em `aguento` por dia.
+   É estimativa, e a tela diz isso. Determinística: o acerto entra como
+   fração esperada, sem sorteio. */
+function acertoRecente(){
+  let certas = 0, total = 0;
+  for(let i = 0; i < 14; i++){
+    const k = somarDias(hoje(), -i);
+    total += E.diasTotal[k] || 0; certas += E.diasCertas[k] || 0;
+  }
+  return total >= 30 ? Math.max(0.3, Math.min(0.98, certas / total)) : 0.8;
+}
+function simularCronograma(opcoes){
+  const o = opcoes || {};
+  const cr = o.cron || cronogramaHoje();
+  const aguento = typeof o.aguento === "number" ? o.aguento : cronCfg().aguento;
+  const acerto = typeof o.acerto === "number" ? o.acerto : acertoRecente();
+  const h = hoje(), alvo = cr.linhas.reduce((x,l)=> l.alvo && l.alvo > x ? l.alvo : x, cr.alvo || "");
+  const folga = new Set(cronCfg().folgas);
+  if(!alvo) return {modo: cr.modo, acerto, dias: []};
+  /* revisões já agendadas: por dia, a partir de hoje (atrasada conta hoje) */
+  const agenda = {};
+  const plano = o.ids || cronIdsNoPlano();
+  Object.keys(E.cartoes).forEach(id=>{
+    const q = porId[id];
+    if(!q || !plano.has(id)) return;
+    const c = E.cartoes[id];
+    const d = c.prox < h ? h : c.prox;
+    (agenda[d] = agenda[d] || []).push(c.caixa || 1);
+  });
+  let faltam = cr.falta, vistosPlano = 0;
+  const porFim = {};
+  cr.linhas.forEach(l=>{ if(l.modo !== "prazo") return; (porFim[l.fim] = porFim[l.fim] || {fim: l.fim, faltam: 0}).faltam += l.falta; });
+  const grupos = Object.keys(porFim).sort().map(k=> porFim[k]);
+  faltam = grupos.reduce((n,g)=> n + g.faltam, 0);
+  const faltaPrazo = faltam;
+  const dias = [];
+  for(let d = h, i = 0; d < alvo && i < 400; d = somarDias(d, 1), i++){
+    const estuda = !folga.has(d);
+    const vencem = agenda[d] || [];
+    delete agenda[d];
+    if(!estuda){ const prox = somarDias(d, 1); agenda[prox] = (agenda[prox] || []).concat(vencem); dias.push({dia: d, rev: 0, novos: 0, folga: true}); continue; }
+    /* novos do dia: cada matéria pela própria data (o que falta dela ÷ os
+       dias dela), como cronogramaHoje() */
+    let novos = 0;
+    grupos.forEach(g=>{
+      const dr = g.fim && d <= g.fim ? cronDiasDeNovos(d, g.fim) : 0;
+      g.hoje = dr > 0 ? Math.ceil(g.faltam / dr) : 0;
+      novos += g.hoje;
+    });
+    /* não passa do que aguenta: revisão primeiro, novo no que sobrar */
+    const cabe = Math.max(0, aguento - vencem.length);
+    novos = Math.min(novos, cabe);
+    /* o que não coube sai dos grupos na ordem da data mais próxima primeiro */
+    let sobra = novos;
+    grupos.forEach(g=>{ const v = Math.min(g.hoje, sobra); g.faltam -= v; sobra -= v; });
+    faltam -= novos; vistosPlano += novos;
+    /* cada revisão e cada novo vira caixa nova e volta na data do intervalo */
+    const reagendar = (caixa, certo)=>{
+      const nova = certo ? Math.min(CAIXA_MAX, caixa + 1) : 1;
+      const prox = somarDias(d, Math.max(1, INTERVALOS[nova - 1]));
+      (agenda[prox] = agenda[prox] || []).push(nova);
+    };
+    /* acerto esperado: as primeiras round(acerto × n) acertam */
+    const nRev = vencem.length, certosRev = Math.round(acerto * nRev);
+    vencem.forEach((cx, j)=> reagendar(cx, j < certosRev));
+    const certosNov = Math.round(acerto * novos);
+    for(let j = 0; j < novos; j++) reagendar(1, j < certosNov);
+    dias.push({dia: d, rev: nRev, novos, total: nRev + novos});
+  }
+  const estudo = dias.filter(x=> !x.folga);
+  const media = estudo.length ? Math.round(estudo.reduce((n,x)=> n + x.total, 0) / estudo.length) : 0;
+  const pico = estudo.reduce((n,x)=> Math.max(n, x.total), 0);
+  return {modo: cr.modo, acerto, aguento, dias, media, pico,
+          novosVistos: faltaPrazo - faltam, ficamFora: faltam, falta: faltaPrazo};
 }
 
 /* A árvore da tela Matérias. Matéria recortada pelos concursos seguidos mostra
@@ -1371,6 +1593,9 @@ function porDesbloqueioSub(mid, t, mapa){
    quem reabastece pega mais de outra matéria/tópico ainda aberto, e a
    sessão só termina quando isso também vier vazio; estudar cartão antes da
    hora só enfraquecia o espaçamento sem essa necessidade). */
+/* lote do estudo de uma matéria ou tópico pela tela Matérias (reabastece
+   quando acaba). Era E.meta, que saiu com o cronograma. */
+const LOTE_FILTRO = 50;
 function montarLoteSessao(modo, filtro, excluir){
   const q = fila();
   let lista = [];
@@ -1407,100 +1632,44 @@ function montarLoteSessao(modo, filtro, excluir){
     nov.sort(cmpId);
     // revisão primeiro, cartão novo só se sobrar espaço — ver o comentário
     // no modo normal, mais abaixo, sobre a troca de intercalar() por isto
-    lista = rev.concat(nov).slice(0, E.meta);
+    lista = rev.concat(nov).slice(0, LOTE_FILTRO);
   } else {
-    /* Monta a sessão RESPEITANDO A COTA DE CADA BLOCO DA META — a união dos
-       concursos inscritos, não só o que está em foco. Antes isto seguia o
-       foco, e quem seguia dois concursos nunca recebia a matéria exclusiva
-       do outro; agora a sessão cobre tudo que a meta cobra, na mesma sessão.
+    /* Sessão do CRONOGRAMA (19/12): toda a revisão vencida das matérias
+       seguidas primeiro, sem teto (é o que segura a memória), e depois os
+       cartões novos que restam da parte de hoje de cada matéria
+       (cronogramaHoje), só do plano (sem tópico desligado nem cartão
+       cortado) e só do que a trava dos tópicos já abriu (fila().novas). O que
+       não abriu hoje volta para a conta da matéria nos dias seguintes.
 
-       Sorteia dentro do escopo do bloco, quando ele existe (noEscopo): um
-       concurso pode cobrar só parte da matéria — tópicos inteiros ou só
-       alguns subtópicos deles. Sem `topicos` declarado, a matéria entra
-       inteira.
-
-       Cada bloco entra com o que ainda falta para fechar a cota dele. A
-       cota (`bl.questoes`) é a fatia renormalizada da meta fixa — ver
-       blocosDaMeta(). */
-    const h = hoje();
-    const porBloco = progressoPorBloco(h);
-    /* CAPACIDADE DE HOJE é a soma do que falta em cada bloco — o mesmo
-       número de sempre, só dado um nome porque agora ele é usado duas
-       vezes: uma para REVISÃO (que enche essa capacidade inteira, de
-       QUALQUER bloco, antes de qualquer cartão novo — ver abaixo) e outra
-       para CARTÃO NOVO (que continua limitado à cota de cada bloco,
-       individualmente, como sempre foi). */
-    const areas = BLOCOS_META.map((bl,i)=>{
-      const falta = Math.max(0, bl.questoes - Math.min(porBloco[i].feitas, bl.questoes));
-      const daArea = topicos => id => {
-        const x = porId[id];
-        if(!x || excluir.has(id) || bl.materias.indexOf(x.m) < 0) return false;
-        return noEscopo(topicos, x);
-      };
-      /* escopo próprio da revisão só existe com prova em foco: ver blocosDoFoco() */
-      const rev = q.revisar.filter(daArea("topicosRevisao" in bl ? bl.topicosRevisao : bl.topicos));
-      /* bloco só de revisão não empresta capacidade da prova em foco: é o que
-         impede um atraso grande em outra matéria de engolir a sessão da prova */
-      if(bl.soRevisao) return {falta, rev: rev.slice(0, falta), nov: []};
-      return {falta, rev, nov: q.novas.filter(daArea(bl.topicos))};
+       Revisão de outra prova seguida (bloco soRevisao, com prova em foco)
+       entra também: a meta de antes já trazia, só que com teto. */
+    const inscritas = new Set(BLOCOS_META.map(bl=> bl.materias[0]));
+    const escopoRev = {};
+    BLOCOS_META.forEach(bl=>{ escopoRev[bl.materias[0]] = "topicosRevisao" in bl ? bl.topicosRevisao : bl.topicos; });
+    const revs = q.revisar.filter(id=>{
+      const x = porId[id];
+      return x && !excluir.has(id) && inscritas.has(x.m) && noEscopo(escopoRev[x.m], x);
     });
-    const capacidade = areas.reduce((n,a)=> n + a.falta, 0);
-
-    /* Revisão vem antes de cartão novo em TODA a sessão, não só dentro de
-       cada matéria — e agora "dentro de cada matéria" deixou de ser a
-       fronteira: revisão vencida de QUALQUER bloco com cota aberta entra
-       na capacidade de hoje ANTES de cartão novo de QUALQUER outro,
-       mesmo que isso tome mais espaço que a cota da PRÓPRIA matéria. Sem
-       isso, um bloco com fila de revisão maior que a cota dele (`falta`)
-       cedia lugar a cartão novo de um bloco vizinho com fila curta — a
-       pessoa via revisão atrasada de uma matéria enquanto o app já
-       oferecia conteúdo inédito de outra (ver HISTORICO.md).
-
-       `q.revisar` já vem ordenado por ordenarRevisoes() (fila()); filtrar por
-       área preserva essa ordem, então juntar as áreas e ordenar de novo é
-       só reimpor a ordem GLOBAL onde a concatenação por bloco a
-       desfez. */
-    const todasRevisoes = [];
-    areas.forEach(a=>{ if(a.falta) todasRevisoes.push.apply(todasRevisoes, a.rev); });
-    const revs = ordenarRevisoes(todasRevisoes).slice(0, capacidade);
-
-    /* Cartão NOVO continua com a cota de cada bloco, individualmente — é o
-       que ela existe para dividir. Só muda o quanto dela sobra: um bloco
-       cuja revisão consumiu mais que a própria cota (o "empréstimo" acima)
-       não fica com saldo negativo emprestável a outro — fica com zero.
-
-       `restante` é o que resta da CAPACIDADE DO DIA depois da revisão, e
-       cada bloco só tira dele o que ainda não tirou — sem isto, o
-       empréstimo do parágrafo anterior aconteceria só de um lado: a
-       revisão de um bloco tomaria a capacidade de outro, mas cada bloco
-       ainda ganharia cartão novo pela cota CHEIA dele, e a sessão inflaria
-       além do dia inteiro (no exemplo do bug: 40 de revisão + 7 + 36 de
-       novo = 83, quando a capacidade do dia é 50). O saldo que sobra
-       depois da revisão é rateado na ordem de BLOCOS_META — a mesma ordem
-       que já valia para agrupar cartão novo. */
-    const revsSet = new Set(revs);
-    let restante = capacidade - revs.length;
+    const cr = cronogramaHoje();
+    const plano = cronIdsNoPlano();
     const novs = [];
-    areas.forEach(a=>{
-      const tomado = a.rev.reduce((n,id)=> n + (revsSet.has(id) ? 1 : 0), 0);
-      const disponivel = Math.max(0, a.falta - tomado);
-      const parte = a.nov.slice(0, Math.min(disponivel, restante));
-      novs.push.apply(novs, parte);
-      restante -= parte.length;
+    cr.linhas.forEach(l=>{
+      if(!l.resta) return;
+      const daMateria = q.novas.filter(id=> !excluir.has(id) && plano.has(id) && porId[id].m === l.m);
+      novs.push.apply(novs, daMateria.slice(0, l.resta));
     });
     lista = revs.concat(novs);
-    /* nenhuma cota aberta (meta do dia já fechada) ou nada nas matérias da
-       prova: sobra tudo que a pessoa segue e ainda está vencido ou liberado,
-       sem respeitar cota de bloco nenhuma — é o "continuar estudando depois
-       de bater a meta", real, não adiantado. Termina de vez só quando isto
-       também vier vazio. */
+    /* parte de hoje feita e revisão em dia: "continuar estudando" de verdade,
+       com tudo que a pessoa segue ainda vencido ou liberado no plano, sem
+       parte de dia nenhuma. Adiantar cartão novo do plano encurta os dias
+       seguintes (a conta se refaz). Termina de vez só quando vier vazio. */
     if(lista.length===0){
       /* com prova em foco entre várias seguidas, cartão novo continua sendo só
-         dela, mesmo depois da meta; a revisão segue vindo de tudo */
+         dela; a revisão segue vindo de tudo */
       const foco = INSCRITOS.length > 1 ? INSCRITOS.find(c=> c.id === E.escopoEstudo) : null;
       const blocosNovo = foco ? blocosDaMeta([foco]) : null;
-      const novoPermitido = id => !blocosNovo || blocosNovo.some(b=>
-        b.materias.indexOf(porId[id].m) >= 0 && noEscopo(b.topicos, porId[id]));
+      const novoPermitido = id => plano.has(id) && (!blocosNovo || blocosNovo.some(b=>
+        b.materias.indexOf(porId[id].m) >= 0 && noEscopo(b.topicos, porId[id])));
       lista = q.revisar.filter(id=>!excluir.has(id))
         .concat(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id)));
     }

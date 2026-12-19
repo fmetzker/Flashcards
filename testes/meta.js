@@ -296,36 +296,6 @@ module.exports = function (APP, t) {
     t.igual(soma, APP.META_DIARIA);
   });
 
-  t.grupo('progresso do dia');
-
-  t.teste('excedente de um bloco não compensa outro', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const hoje = APP.hoje();
-    const bMat = bloco('matematica');
-    /* estudou o TRIPLO da cota de matemática e nada das outras */
-    APP.E.diasMateria[hoje] = { matematica: bMat.questoes * 3 };
-    const total = APP.progressoDoDia(hoje);
-    const soma = APP.BLOCOS_META.reduce((s, b) => s + b.questoes, 0);
-    t.ok(total < soma, 'estourar uma matéria não pode fechar a meta inteira');
-    t.igual(total, bMat.questoes, 'cada bloco entra limitado à própria cota');
-  });
-
-  t.teste('matéria fora dos inscritos não conta para a meta', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const hoje = APP.hoje();
-    APP.E.diasMateria[hoje] = { enfermagem: 50 };   // não é matéria deste concurso
-    t.igual(APP.progressoDoDia(hoje), 0);
-  });
-
-  t.teste('progressoPorBloco espelha os blocos da meta', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const p = APP.progressoPorBloco(APP.hoje());
-    t.igual(p.length, APP.BLOCOS_META.length);
-    p.forEach((linha, i) => {
-      t.igual(linha.cota, APP.BLOCOS_META[i].questoes, `cota do bloco ${i}`);
-      t.igual(linha.nome, APP.BLOCOS_META[i].nome, `nome do bloco ${i}`);
-    });
-  });
 
   t.grupo('meta — evento de matéria não carregada não pode inflar o total do dia');
 
@@ -346,81 +316,7 @@ module.exports = function (APP, t) {
     t.ok(APP.E.diasMateria[h], 'diasMateria[hoje] tinha que existir depois do evento, mesmo vazio');
   });
 
-  t.teste('evento remoto de matéria não carregada soma no gráfico bruto mas NÃO na meta do dia', async () => {
-    /* Reproduz o sintoma relatado: painel mostra "224/50" no topo (bruto)
-       enquanto cada bloco individual mostra "0/25" — sintoma de conta que
-       trocou/desseguiu um concurso e o pull ainda traz histórico antigo
-       daquela matéria. E.dias precisa continuar contando (é o gráfico
-       "quanto você estudou", de propósito bruto — CLAUDE.md), mas
-       progressoDoDia() (a META) não pode usar esse número. */
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const h = APP.hoje();
-    for (let i = 0; i < 5; i++) {
-      APP.aplicarEventoRemoto({
-        id: 'ev-' + i, questao_id: 'id-inexistente-' + i,
-        ts: new Date().toISOString(), resultado: 'sabia', caixa_depois: 2, prox: h,
-      }, new Set());
-    }
-    t.igual(APP.E.dias[h], 5, 'o gráfico bruto "quanto você estudou" precisa continuar contando');
-    t.igual(APP.progressoDoDia(h), 0, 'sem matéria carregada correspondente, a meta não pode usar o bruto');
 
-    const porBloco = APP.progressoPorBloco(h).reduce((s, b) => s + Math.min(b.feitas, b.cota), 0);
-    t.igual(APP.progressoDoDia(h), porBloco, 'topo da meta e soma dos blocos individuais têm que bater');
-  });
-
-  t.grupo('aviso de meta batida — uma vez por DIA, não por sessão');
-
-  const avisos = () => { const a = []; APP.__ctx.mostrarToast = m => a.push(m); return a; };
-
-  t.teste('bater uma matéria mostra o aviso individual uma única vez', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const h = APP.hoje();
-    const bMat = bloco('matematica');
-    APP.E.diasMateria[h] = { matematica: bMat.questoes };   // só matemática bate
-    const a = avisos();
-    APP.checarMetasBatidas();
-    t.igual(a.length, 1, 'devia mostrar exatamente um aviso: ' + JSON.stringify(a));
-    t.ok(a[0].includes('Matemática') || a[0].includes(bMat.nome), 'aviso não citou a matéria certa: ' + a[0]);
-    t.ok(!a[0].includes('todas'), 'não devia ser o aviso de "todas as metas" ainda');
-
-    // chamar de novo, sem mudar nada e SEM sessão nenhuma (S null) — não repete
-    APP.S = null;
-    const a2 = avisos();
-    APP.checarMetasBatidas();
-    t.igual(a2.length, 0, 'não podia repetir o aviso só porque a sessão (S) mudou/sumiu');
-  });
-
-  t.teste('fechar a ÚLTIMA matéria pendente mostra só "todas as metas", não o aviso individual dela', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const h = APP.hoje();
-    APP.E.diasMateria[h] = {};
-    APP.BLOCOS_META.forEach(bl => { APP.E.diasMateria[h][bl.materias[0]] = bl.questoes; });
-    const a = avisos();
-    APP.checarMetasBatidas();
-    t.igual(a.length, 1, 'devia mostrar exatamente um aviso, não um por matéria + o de todas: ' + JSON.stringify(a));
-    t.ok(a[0].includes('todas as metas'), 'o único aviso tinha que ser o de "todas as metas": ' + a[0]);
-  });
-
-  t.teste('depois de "todas as metas" já anunciado, nenhum aviso novo aparece', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const h = APP.hoje();
-    APP.E.diasMateria[h] = {};
-    APP.BLOCOS_META.forEach(bl => { APP.E.diasMateria[h][bl.materias[0]] = bl.questoes; });
-    APP.checarMetasBatidas();   // primeira vez: anuncia "todas"
-    const a = avisos();
-    APP.checarMetasBatidas();   // segunda vez: nada novo
-    t.igual(a.length, 0, 'não podia mostrar nada de novo: ' + JSON.stringify(a));
-  });
-
-  t.teste('o controle fica em E.metasAnunciadas[dia], não em S — dia diferente não herda nada', async () => {
-    await APP.montar({ concursos: ['transpetro-mec'] });
-    const h = APP.hoje();
-    const bMat = bloco('matematica');
-    APP.E.diasMateria[h] = { matematica: bMat.questoes };
-    APP.checarMetasBatidas();
-    t.ok(APP.E.metasAnunciadas[h].blocos.includes(bloco('matematica').id), 'devia ter marcado o aviso de hoje');
-    t.igual(APP.E.metasAnunciadas['2020-01-01'], undefined, 'um dia sem histórico não pode ter entrada nenhuma');
-  });
   t.grupo('meta — prova em foco, o resto só em revisão');
 
   const vencer = (ids) => {
@@ -448,8 +344,7 @@ module.exports = function (APP, t) {
     t.ok(lote.includes(id), 'a revisão de Enfermagem tinha que entrar');
     t.igual(novosDa(lote, 'enfermagem').length, 0, 'cartão novo de matéria fora do foco não pode entrar');
     t.ok(novosDa(lote, 'matematica').length > 0, 'a prova em foco continua recebendo cartão novo');
-    const linha = APP.progressoPorBloco(APP.hoje()).find(b => b.nome === bloco('enfermagem').nome);
-    t.ok(linha.soRevisao, 'a tela precisa saber que o bloco é só de revisão');
+    t.ok(!APP.cronogramaHoje().linhas.some(l => l.m === 'enfermagem'), 'matéria só de revisão não ganha parte de cartão novo no cronograma');
   });
 
   t.teste('a cota só de revisão para no que há para fazer, e a soma segue em META_DIARIA', async () => {
@@ -479,17 +374,18 @@ module.exports = function (APP, t) {
     t.igual(soma, APP.META_DIARIA);
   });
 
-  t.teste('atraso grande fora do foco não toma a sessão da prova', async () => {
+  t.teste('atraso grande fora do foco vem inteiro, e o cartão novo da prova continua', async () => {
     await APP.montar({ concursos: ['vr-enf-2026', 'caaq-cdm'] });
     APP.abrirEscada();
     vencer(daMateria('enfermagem', 200));
     APP.aplicarFoco('caaq-cdm');
     const bl = bloco('enfermagem');
     t.igual(bl.peso, Math.min(bloco('portugues').peso, bloco('matematica').peso), 'peso do menor bloco da prova em foco');
-    t.ok(bl.questoes < APP.META_DIARIA / 2, `cota de ${bl.questoes} pesa como matéria principal`);
+    /* cronograma (19/12): revisão vencida vem toda, sem teto, e o cartão
+       novo da prova em foco vem depois dela, pela parte do dia */
     const lote = APP.montarLoteSessao('normal', null, new Set());
     const deEnf = lote.filter(id => APP.porId[id].m === 'enfermagem').length;
-    t.ok(deEnf <= bl.questoes, `${deEnf} revisões passaram da cota ${bl.questoes}`);
+    t.igual(deEnf, 200, 'toda revisão vencida entra');
     t.ok(novosDa(lote, 'matematica').length > 0, 'o atraso expulsou o cartão novo da prova em foco');
   });
 
@@ -514,17 +410,20 @@ module.exports = function (APP, t) {
     });
   });
 
-  t.teste('depois de fechar a meta, a revisão continua e o cartão novo segue só da prova em foco', async () => {
+  t.teste('depois da parte do dia, a revisão continua e o cartão novo segue só da prova em foco', async () => {
     await APP.montar({ concursos: ['vr-enf-2026', 'caaq-cdm'] });
     APP.abrirEscada();
     const ids = daMateria('enfermagem', 2);
     vencer(ids);
     APP.aplicarFoco('caaq-cdm');
-    const h = APP.hoje();
-    APP.E.diasMateria[h] = {};
-    APP.BLOCOS_META.forEach(bl => { APP.E.diasMateria[h][bl.materias[0]] = bl.questoes; });
-    const lote = APP.montarLoteSessao('normal', null, new Set());
-    ids.forEach(id => t.ok(lote.includes(id), 'revisão vencida sumiu depois da meta'));
+    /* hoje sem parte de cartão novo (dia sem estudo): o lote do dia é só a
+       revisão; ela acabando, vem o "continuar" */
+    APP.E.cronograma = { folgas: [APP.hoje()], versao: 1 };
+    const lote1 = APP.montarLoteSessao('normal', null, new Set());
+    t.igual(novosDa(lote1, 'matematica').length, 0, 'dia sem parte de novos: o lote é só revisão');
+    const lote = APP.montarLoteSessao('normal', null, new Set(ids));
+    APP.E.cronograma = null;
+    ids.forEach(id => t.ok(lote1.includes(id), 'revisão vencida sumiu'));
     t.igual(novosDa(lote, 'enfermagem').length, 0, 'cartão novo fora do foco entrou depois da meta');
     t.ok(novosDa(lote, 'matematica').length > 0, 'a prova em foco devia continuar oferecendo cartão novo');
   });
@@ -541,17 +440,20 @@ module.exports = function (APP, t) {
     t.igual(novosDa(lote, 'enfermagem').length, 0, 'cartão novo entrou no lugar da revisão excluída');
   });
 
-  t.teste('com um concurso só, depois da meta o resto da matéria continua liberado', async () => {
+  t.teste('com um concurso só, depois da parte do dia o cartão novo do plano continua liberado', async () => {
     await APP.montar({ concursos: ['cfaq-moc-mom'] });
     await semFila(async () => {
       APP.abrirEscada();
       APP.aplicarFoco('cfaq-moc-mom');
-      const h = APP.hoje();
-      APP.E.diasMateria[h] = {};
-      APP.BLOCOS_META.forEach(bl => { APP.E.diasMateria[h][bl.materias[0]] = bl.questoes; });
+      APP.E.cronograma = { folgas: [APP.hoje()], versao: 1 };
       const lote = APP.montarLoteSessao('normal', null, new Set());
-      t.ok(lote.some(id => APP.porId[id].s === 'Equações logarítmicas'),
-        'o foco só restringe cartão novo quando há outra prova seguida');
+      APP.E.cronograma = null;
+      /* cronograma (19/12): o "continuar" traz cartão novo do plano, que é o
+         recorte do edital. Antes vinha também o que a prova não cobra, e esse
+         cartão nunca mais voltava na revisão (corte da v338). */
+      t.ok(lote.some(id => !APP.E.cartoes[id]), 'depois da parte do dia o cartão novo continua liberado');
+      t.ok(!lote.some(id => APP.porId[id].s === 'Equações logarítmicas'),
+        'cartão novo fora do recorte da prova não entra no continuar');
     });
   });
 

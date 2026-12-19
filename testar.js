@@ -60,8 +60,10 @@ const FUNCOES = [
   'grauDe', 'grauLiberado', 'grauAberto', 'menorGrauExistente', 'limparCacheGrau',
   'atualizarEscada', 'revisaoEmEspera', 'emEspera', 'chaveEscada', 'grauPelaHistoria', 'materiaComProvaProxima',
   'profundidadeTopico', 'profundidadeSubtopico', 'porDesbloqueio', 'porDesbloqueioSub',
-  'blocosDaMeta', 'noEscopo', 'travaExternaPendente', 'progressoDoDia', 'progressoPorBloco',
-  'feitasHoje', 'cotaFechouAgora', 'montarLoteSessao', 'agendarRepeticao', 'resumoDoBanco',
+  'blocosDaMeta', 'noEscopo', 'travaExternaPendente',
+  'cronCfg', 'mudarCronograma', 'cronDataAlvo', 'cronFimNovos', 'cronDiasDeNovos', 'cronMaterias', 'cronCartoes',
+  'cronIdsNoPlano', 'cronogramaHoje', 'simularCronograma', 'acertoRecente', 'recorteDaTrava', 'limparCacheCronograma',
+  'montarLoteSessao', 'agendarRepeticao', 'resumoDoBanco',
   'materiasInscritas', 'filtroInscricao', 'provaMaisProxima', 'blocoDe', 'embaralhaOrdem',
   'revisoesPorDia', 'resumoPendencias', 'aplicarFoco', 'carregarConfig', 'carregarBancoParcial',
   'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
@@ -70,7 +72,7 @@ const FUNCOES = [
   'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',
-  'sincronizarMateriasAtivas', 'zerar', 'zerarMateria', 'checarMetasBatidas',
+  'sincronizarMateriasAtivas', 'zerar', 'zerarMateria', 'checarCronogramaFeito',
   'registrar', 'aplicarEventoRemoto', 'puxarEventos', 'puxarSimulados',
   'sincronizar', 'montarEstadoReconstruido', 'reconstruirDoProprioLog',
 ];
@@ -238,6 +240,7 @@ function carregarApp(opcoes = {}) {
     APP.E.materiasAvulsas = avulsas;
     APP.E.escopoEstudo = null;
     APP.E.escada = {};
+    APP.E.cronograma = null; APP.E.cronDia = null; APP.E.metasAnunciadas = {};
     APP.INSCRITOS = APP.CONCURSOS.filter(c => concursos.includes(c.id));
     const aCarregar = materias.length ? materias : APP.materiasInscritas();
     await APP.carregarBancoParcial(aCarregar);
