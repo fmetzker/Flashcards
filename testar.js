@@ -66,7 +66,7 @@ const FUNCOES = [
   'revisoesPorDia', 'resumoPendencias', 'aplicarFoco', 'carregarConfig', 'carregarBancoParcial',
   'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
   'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',
-  'registrarReleitura', 'resumosParaReler', 'nomeNaTela',
+  'registrarReleitura', 'resumosParaReler', 'resumosVencidos', 'relidosHoje', 'RELEITURAS_POR_DIA', 'nomeNaTela',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',
   'sincronizarMateriasAtivas', 'zerar', 'zerarMateria', 'checarMetasBatidas',

@@ -1651,7 +1651,10 @@ const padrao = {
   /* agenda de releitura dos resumos — ver prepararReleituras() (motor.js).
      null de propósito, não {}: é o sinal de "ainda não montada", e um {}
      aqui seria o MESMO objeto para todo E criado a partir de `padrao` */
-  resumosRevisao: null};
+  resumosRevisao: null,
+  /* {dia, n}: resumos relidos hoje — releitura limitada a 5 por dia
+     (RELEITURAS_POR_DIA, motor.js). null pelo mesmo motivo de cima. */
+  releiturasDoDia: null};
 let E = Object.assign({}, padrao, ler()||{});
 
 /* =======================================================================

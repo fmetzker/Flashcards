@@ -43,12 +43,13 @@ module.exports = function (APP, t) {
 
   /* resumos fabricados, com chaves que não existem em matéria nenhuma */
   function comResumos(chaves, fn) {
-    const antes = { lidos: APP.E.resumosLidos, agenda: APP.E.resumosRevisao };
+    const antes = { lidos: APP.E.resumosLidos, agenda: APP.E.resumosRevisao, dia: APP.E.releiturasDoDia };
     chaves.forEach(k => { APP.RESUMOS[k] = { m: 'teste', t: k, texto: ['x'], fontes: ['y'] }; });
+    APP.E.releiturasDoDia = null;   // cada teste começa sem releitura feita hoje
     try { fn(); }
     finally {
       chaves.forEach(k => { delete APP.RESUMOS[k]; });
-      APP.E.resumosLidos = antes.lidos; APP.E.resumosRevisao = antes.agenda;
+      APP.E.resumosLidos = antes.lidos; APP.E.resumosRevisao = antes.agenda; APP.E.releiturasDoDia = antes.dia;
     }
   }
 
@@ -86,6 +87,32 @@ module.exports = function (APP, t) {
       t.igual(APP.resumosParaReler(), ['teste|A', 'teste|B', 'teste|C'], 'hoje: os 3 lidos há mais tempo');
       t.igual(APP.E.resumosRevisao['teste|D'].prox, APP.somarDias(APP.hoje(), 1));
       t.igual(APP.E.resumosRevisao['teste|E'].prox, APP.somarDias(APP.hoje(), 1));
+    }));
+
+  t.teste('no máximo 5 por dia; o resto espera, o que venceu antes primeiro', () =>
+    comResumos(['teste|A', 'teste|B', 'teste|C', 'teste|D', 'teste|E', 'teste|F', 'teste|G'], () => {
+      {
+        const h = APP.hoje(), d = n => APP.somarDias(h, -n);
+        APP.E.resumosLidos = {};
+        APP.E.releiturasDoDia = null;
+        APP.E.resumosRevisao = {
+          'teste|G': { caixa: 2, prox: d(7) }, 'teste|F': { caixa: 3, prox: d(6) },
+          'teste|A': { caixa: 2, prox: d(1) }, 'teste|B': { caixa: 2, prox: d(2) },
+          'teste|C': { caixa: 2, prox: d(3) }, 'teste|D': { caixa: 2, prox: d(4) },
+          'teste|E': { caixa: 2, prox: d(5) } };
+        t.igual(APP.RELEITURAS_POR_DIA, 5);
+        t.igual(APP.resumosVencidos().length, 7, 'os 7 continuam vencidos');
+        t.igual(APP.resumosParaReler(), ['teste|G', 'teste|F', 'teste|E', 'teste|D', 'teste|C'], 'hoje só os 5 mais antigos');
+        APP.registrarReleitura('teste|G', true);
+        APP.registrarReleitura('teste|F', false);
+        t.igual(APP.relidosHoje(), 2);
+        t.igual(APP.resumosParaReler(), ['teste|E', 'teste|D', 'teste|C'], 'relidos contam: faltam 3 hoje, B e A esperam');
+        ['teste|E', 'teste|D', 'teste|C'].forEach(k => APP.registrarReleitura(k, true));
+        t.igual(APP.resumosParaReler(), [], 'feitos os 5, nada mais hoje');
+        t.igual(APP.resumosVencidos(), ['teste|B', 'teste|A'], 'B e A seguem na fila, em ordem');
+        APP.E.releiturasDoDia = { dia: d(1), n: 5 };
+        t.igual(APP.resumosParaReler(), ['teste|B', 'teste|A'], 'dia novo, contagem zera');
+      }
     }));
 
   t.teste('resumo de matéria não carregada não entra na releitura', () => comResumos([], () => {

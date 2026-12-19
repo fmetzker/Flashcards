@@ -728,19 +728,34 @@ function previsaoReleitura(k, lembrava){
   const caixa = caixaDaReleitura(k, lembrava), data = proximaData(caixa);
   return {caixa, data, dias: Math.round((diaUTC(data) - diaUTC(hoje()))/86400000)};
 }
+/* No máximo RELEITURAS_POR_DIA resumos por dia (pedido dele, 19/12: "só
+   mostre essa quantidade"). Não é meta: não tem banner nem contagem. Os que
+   passarem disso esperam os dias seguintes na ordem em que venceram — o que
+   venceu antes vem primeiro, porque continua com a data mais antiga.
+   E.releiturasDoDia = {dia, n}: quantos já foram relidos hoje (Brasília). */
+const RELEITURAS_POR_DIA = 5;
+function relidosHoje(){
+  const r = E.releiturasDoDia;
+  return r && r.dia === hoje() ? r.n : 0;
+}
 function registrarReleitura(k, lembrava){
   prepararReleituras();
   const caixa = caixaDaReleitura(k, lembrava);
   E.resumosRevisao[k] = {caixa, prox: proximaData(caixa)};
+  E.releiturasDoDia = {dia: hoje(), n: relidosHoje() + 1};
 }
-/* resumos vencidos hoje, só os das matérias carregadas (RESUMOS), os mais
-   atrasados primeiro */
-function resumosParaReler(){
+/* todos os resumos vencidos, só os das matérias carregadas (RESUMOS), os
+   mais atrasados primeiro */
+function resumosVencidos(){
   prepararReleituras();
   const h = hoje(), ag = E.resumosRevisao;
   return Object.keys(ag)
     .filter(k => RESUMOS[k] && ag[k].prox <= h)
     .sort((a,b)=> (ag[a].prox < ag[b].prox ? -1 : ag[a].prox > ag[b].prox ? 1 : cmpId(a,b)));
+}
+/* os de hoje: os mais antigos da fila, até completar RELEITURAS_POR_DIA */
+function resumosParaReler(){
+  return resumosVencidos().slice(0, Math.max(0, RELEITURAS_POR_DIA - relidosHoje()));
 }
 
 /* E.eventosProprios só cresce, e cada id é uma string de 36 caracteres.

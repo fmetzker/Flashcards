@@ -17,6 +17,17 @@ que o código já diz não vem: some.
 
 ---
 
+## Releitura de resumos limitada a 5 por dia (dezembro/2026, v347)
+
+- Pedido do Francisco (19/12): ler no máximo 5 resumos por dia; o resto
+  espera os dias seguintes, em ordem. Corrigiu na hora: "Na verdade não como
+  meta. Mas só mostre essa quantidade" — então não tem banner, meta nem
+  contagem; o card "Resumos para reler" só mostra até 5.
+- `resumosParaReler()` passou a devolver os 5 que venceram há mais tempo,
+  menos os já relidos hoje (`E.releiturasDoDia = {dia, n}`). O que sobra
+  continua vencido em `resumosVencidos()` e sobe na fila por ter a data mais
+  antiga. Só a releitura mudou: cartões e a divisão do estudo ficaram iguais.
+
 ## Tema noite e letra maior (dezembro/2026, v346)
 
 - Pedido do Francisco: dor de cabeça em sessões longas de estudo, que muitas
