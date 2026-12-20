@@ -17,6 +17,19 @@ que o código já diz não vem: some.
 
 ---
 
+## Novas questões no topo e degradê dos botões mais curto (v356, 20/12)
+
+- Pedido do Francisco (20/12): "Gostaria que adicionasse também quantas
+  questões novas faltam para fazer no topo. E diminua um pouco o degradê para
+  não atrapalhar na visualização".
+- O canto da tela de questão passou de "Revisões 2 · Hoje: 155" para
+  "Revisões 2 · Novas 10 · Hoje: 155". "Novas" é a mesma conta do cartão
+  "Cronograma de hoje" (novasQueFaltamHoje) e some quando zera, como as
+  revisões. Cada pedaço fica inteiro; se não couber no iPhone, a linha quebra
+  entre os pedaços.
+- O único degradê do app é o da barra de botões de baixo (Próxima etc.): a
+  faixa que desbota por cima do texto caiu de 28% para 12% da altura da barra.
+
 ## Direito, Informática, Raciocínio Lógico e Específicos na ordem da IDIB (20/12)
 
 - Pedido do Francisco (20/12), depois da v355: "Faz nas outras, mas leve em
