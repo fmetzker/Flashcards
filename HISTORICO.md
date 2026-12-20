@@ -17,6 +17,23 @@ que o código já diz não vem: some.
 
 ---
 
+## Porcentagem no gráfico das Estatísticas (20/12, v354)
+
+- Pedidos do Francisco (20/12): "Em estatística, seria interessante ter
+  porcentagem no gráfico" e "Troque os termos novas e travadas por não
+  vistas e bloqueadas". A rosca do card "Questões estudadas" ganhou o % de
+  cada fatia na legenda (arredondado pelo maior resto, soma 100%; fatia
+  pequena com questão aparece "<1%") e o % em dia no meio do anel. Na
+  legenda, "Novas" virou "Não vistas" e "Travadas" virou "Bloqueadas"; na
+  tela Matérias, "nível N travado" virou "nível N bloqueado", e o selo da
+  questão nunca respondida virou "Não vista" ("Troque e publique"). O
+  "novas questões" do cronograma ficou (escolha dele, 19/12). O que
+  é contado não mudou. As barras dos 7 dias ficaram sem %: o acerto por dia
+  (E.diasCertas/diasTotal) soma todas as matérias, e as barras contam só as
+  inscritas.
+
+---
+
 ## Card do cronograma numa tela só (20/12, v353)
 
 - Pedido do Francisco (20/12): "remover as matérias do painel do

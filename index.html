@@ -144,6 +144,9 @@ h2{font-size:19px;font-weight:600}
 .donut-legenda i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
 .donut-legenda .nome{flex:1;color:var(--tinta2)}
 .donut-legenda b{font-family:var(--dado)}
+.donut-legenda .pct{font-family:var(--dado);font-size:12px;color:var(--tinta2);min-width:34px;text-align:right}
+.donut-centro{font-family:var(--dado);font-size:15px;font-weight:700;fill:var(--tinta)}
+.donut-centro-rot{font-size:8.5px;fill:var(--tinta2)}
 
 /* meta */
 .barra{height:9px;background:var(--trilho);border-radius:99px;overflow:hidden;margin-top:9px}
@@ -2722,12 +2725,28 @@ function pintarGraficos(){
   const segmentos = [
     {rotulo:"Em dia",        n:emDia,    classe:"arco-verde"},
     {rotulo:"Para revisar",  n:revisar,  classe:"arco-ambar"},
-    {rotulo:"Novas",         n:novas,    classe:"arco-azul"},
-    {rotulo:"Travadas",      n:travadas, classe:"arco-travada"}
+    {rotulo:"Não vistas",    n:novas,    classe:"arco-azul"},
+    {rotulo:"Bloqueadas",    n:travadas, classe:"arco-travada"}
   ];
+  /* Porcentagem de cada fatia sobre as questões do recorte (pedido do
+     Francisco, 20/12). Arredonda pelo maior resto, para a soma dar 100%;
+     fatia com alguma questão que arredondaria para 0 aparece como "<1%". */
+  const pcts = (()=>{
+    if(!totalBanco) return segmentos.map(()=>null);
+    const brutos = segmentos.map(s=>s.n/totalBanco*100);
+    const inteiros = brutos.map(Math.floor);
+    let falta = 100 - inteiros.reduce((a,b)=>a+b, 0);
+    brutos.map((b,i)=>[b-inteiros[i], i]).sort((a,b)=>b[0]-a[0])
+      .forEach(([,i])=>{ if(falta > 0){ inteiros[i]++; falta--; } });
+    return inteiros.map((v,i)=> (v===0 && segmentos[i].n>0) ? "<1%" : v+"%");
+  })();
   const raio = 32, cx = 40, cy = 40, circ = 2*Math.PI*raio;
   let acumulado = 0;
-  document.getElementById("grafico-donut").innerHTML = segmentos.map(s=>{
+  /* no meio do anel, o quanto do recorte está em dia */
+  const centro = pcts[0] === null ? "" :
+    '<text class="donut-centro" x="40" y="41" text-anchor="middle">'+pcts[0]+'</text>'+
+    '<text class="donut-centro-rot" x="40" y="52" text-anchor="middle">em dia</text>';
+  document.getElementById("grafico-donut").innerHTML = centro + segmentos.map(s=>{
     const fr = totalBanco ? s.n/totalBanco : 0;
     const dash = fr*circ, offset = -acumulado*circ;
     acumulado += fr;
@@ -2738,12 +2757,14 @@ function pintarGraficos(){
 
   const leg = document.getElementById("grafico-legenda"); leg.innerHTML = "";
   const corDe = {"arco-verde":"var(--verde)", "arco-ambar":"var(--ambar)", "arco-azul":"var(--azul)", "arco-travada":"var(--tinta2)"};
-  segmentos.forEach(s=>{
+  segmentos.forEach((s,k)=>{
     const linha = document.createElement("span"); linha.className = "legenda-linha";
     const i = document.createElement("i"); i.style.background = corDe[s.classe];
     const nome = document.createElement("span"); nome.className = "nome"; nome.textContent = s.rotulo;
     const num = document.createElement("b"); num.textContent = s.n;
-    linha.appendChild(i); linha.appendChild(nome); linha.appendChild(num);
+    const pct = document.createElement("span"); pct.className = "pct";
+    pct.textContent = pcts[k] === null ? "" : pcts[k];
+    linha.appendChild(i); linha.appendChild(nome); linha.appendChild(num); linha.appendChild(pct);
     leg.appendChild(linha);
   });
 }
@@ -2858,7 +2879,7 @@ function linhaNivel(cls, rotulo, d, aoEstudar, trava, chaveRes){
       tv.textContent = "🔒 estude antes: " + trava.faltam.map(rotuloDep).join(", ");
       tv.title = "Isto abre quando a base do que falta estiver dominada";
     } else {
-      tv.textContent = "🔒 nível " + (trava.aberto+1) + " travado · faltam "
+      tv.textContent = "🔒 nível " + (trava.aberto+1) + " bloqueado · faltam "
                      + trava.faltam + " do nível " + trava.aberto;
       tv.title = trava.presos + " questão(ões) esperando este degrau abrir";
     }
@@ -3465,7 +3486,7 @@ function mostrarQuestao(){
      resposta), por isso pinta já aqui, antes de responder. */
   const origem = document.getElementById("q-origem");
   const revisao = !!E.cartoes[id];
-  origem.textContent = revisao ? "Revisão" : "Nova";
+  origem.textContent = revisao ? "Revisão" : "Não vista";
   origem.classList.toggle("azul", !revisao);
   document.getElementById("q-teimosa").style.display = ehTeimosa(id) ? "" : "none";
   /* tópico/subtópico só aparecem DEPOIS de responder (ver responder()) —
