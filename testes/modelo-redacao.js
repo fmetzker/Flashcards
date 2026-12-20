@@ -31,10 +31,10 @@ module.exports = function (APP, t) {
     } finally { APP.E.materiasAvulsas = v.a; APP.E.modeloRedacaoSeparado = v.f; }
   });
 
-  t.teste('os 32 cartões do modelo estão na matéria nova, com o mesmo id', async () => {
+  t.teste('os 32 cartões da separação estão na matéria nova, com o mesmo id', async () => {
     await APP.montar({ materias: ['redacao', 'modelo-redacao'] });
     const mod = APP.BANCO.filter(q => q.m === 'modelo-redacao');
-    t.igual(mod.length, 32, '32 cartões no modelo');
+    t.ok(mod.length >= 32, 'os 32 da separação seguem no modelo (cartões novos somam por cima)');
     t.ok(!APP.BANCO.some(q => q.m === 'redacao' && /^Modelo/.test(q.s || '')), 'nenhum ficou em Redação');
     t.ok(APP.porId['f2381546fd'] && APP.porId['f2381546fd'].m === 'modelo-redacao', 'id de exemplo mudou de matéria, não de id');
   });
