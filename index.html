@@ -2823,7 +2823,7 @@ function travaDoTopico(mid, t, dt, temSub){
   if(temSub || !dt || !dt.graus) return null;
   const graus = Object.keys(dt.graus).map(Number).sort((a,b)=>a-b);
   if(graus.length < 2) return null;
-  const aberto = grauLiberado(mid, t);
+  const aberto = grauLiberado(mid, t, undefined, filaRecortada(mid, t));
   if(aberto > graus[graus.length-1]) return null;
   const dg = dt.graus[aberto] || {total:0, dominados:0};
   const presos = graus.filter(g=> g > aberto)
@@ -2844,7 +2844,7 @@ function travaDoSubtopico(mid, t, s, ds){
   if(!ds || !ds.graus) return null;
   const graus = Object.keys(ds.graus).map(Number).sort((a,b)=>a-b);
   if(graus.length < 2) return null;
-  const aberto = grauLiberado(mid, t, s);
+  const aberto = grauLiberado(mid, t, s, filaRecortada(mid, {t, s}));
   if(aberto > graus[graus.length-1]) return null;
   const dg = ds.graus[aberto] || {total:0, dominados:0};
   const presos = graus.filter(g=> g > aberto)

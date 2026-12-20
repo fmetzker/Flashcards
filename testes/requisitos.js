@@ -604,4 +604,32 @@ module.exports = function (APP, t) {
       t.ok(iguais(APP.requisitosDaFila(m, tt), APP.REQUISITOS[chave]), `${chave}: sem recorte, a fila mudou`);
     }
   });
+
+  t.teste('degrau medido no recorte: nível 1 fora do recorte não segura o nível 2 de dentro', async () => {
+    /* 20/12: o recorte de Português da GCM é por id. Cartão de nível 1 fora
+       dele nunca aparece; medido no tópico inteiro, segurava para sempre o
+       nível 2 do recorte. Procura um trecho assim no banco de hoje. */
+    await APP.montar({ concursos: ['angra-gcm-2026'] });
+    const m = 'portugues';
+    const r = APP.recorteDaFila(m);
+    if (r === null) return;
+    const dentro = q => APP.noEscopo(r, q);
+    const chave = q => q.t + '|' + (q.s || '');
+    const trechos = {};
+    APP.BANCO.filter(q => q.m === m).forEach(q => { (trechos[chave(q)] = trechos[chave(q)] || []).push(q); });
+    const alvo = Object.values(trechos).find(qs =>
+      qs.some(q => dentro(q) && APP.grauDe(q) === 2) &&
+      qs.some(q => dentro(q) && APP.grauDe(q) === 1) &&
+      qs.some(q => !dentro(q) && APP.grauDe(q) === 1));
+    if (!alvo) return;   // nenhum trecho com esse formato hoje: nada a provar
+    // abre tudo que vem antes na fila (base de cada tópico, inteira)
+    APP.BANCO.filter(q => q.m === m && q.t !== alvo[0].t && APP.grauDe(q) === 1)
+      .forEach(q => { APP.E.cartoes[q.id] = { caixa: 3, acertos: 1, erros: 0, prox: '2099-01-01' }; });
+    // só o nível 1 de DENTRO do recorte, no trecho alvo
+    alvo.filter(q => dentro(q) && APP.grauDe(q) === 1)
+      .forEach(q => { APP.E.cartoes[q.id] = { caixa: 3, acertos: 1, erros: 0, prox: '2099-01-01' }; });
+    APP.limparCacheGrau();
+    const n2 = alvo.filter(q => dentro(q) && APP.grauDe(q) === 2);
+    t.ok(n2.some(q => APP.grauAberto(q)), `${chave(alvo[0])}: nível 2 do recorte ficou preso por cartão de fora`);
+  });
 };

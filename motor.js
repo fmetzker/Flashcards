@@ -561,11 +561,19 @@ function rotuloDep(d){ return typeof d === "string" ? d : d.s + " (em " + d.t + 
    dá a cada subtópico a própria escada de nível, casada com a escada de
    desbloqueio. Medir pelo tópico inteiro empaca a escada e nunca destrava —
    é um bug real, ver HISTORICO.md. Cartão sem `s` cai no tópico inteiro
-   automaticamente, que é o comportamento de sempre. */
+   automaticamente, que é o comportamento de sempre.
+
+   E é medido DENTRO DO RECORTE quando o trecho tem cartão nele (20/12): na
+   GCM, Português é um recorte por id, e cartão de nível 1 fora dele nunca
+   aparece para a pessoa. Medido no tópico inteiro, esse cartão invisível
+   segurava para sempre o nível 2 do recorte (74 das 331 questões de Português
+   da GCM ficavam presas assim). Mesma régua que topicoAberto() já usava para
+   abrir o tópico. */
+function degrauNoRecorte(q){ return filaRecortada(q.m, q.s ? {t: q.t, s: q.s} : q.t); }
 function grauAberto(q){
   if(!topicoAberto(q.m, q.t)) return false;
   if(q.s && !subtopicoAberto(q.m, q.t, q.s)) return false;
-  return grauDe(q) <= grauLiberado(q.m, q.t, q.s);
+  return grauDe(q) <= grauLiberado(q.m, q.t, q.s, degrauNoRecorte(q));
 }
 
 /* A escada só sobe. E.escada guarda, por recorte (matéria|tópico|subtópico), o
@@ -638,10 +646,11 @@ function atualizarEscada(){
     if(vistos[k]) return;
     vistos[k] = true;
     const aberto = topicoAberto(q.m, q.t) && (!q.s || subtopicoAberto(q.m, q.t, q.s));
-    let grau = aberto ? grauLiberado(q.m, q.t, q.s) : 0;
+    const noRec = degrauNoRecorte(q);
+    let grau = aberto ? grauLiberado(q.m, q.t, q.s, noRec) : 0;
     if(!(k in E.escada)){
       const abriu = q.s ? subtopicoPelaHistoria(q.m, q.t, q.s) : topicoPelaHistoria(q.m, q.t);
-      if(abriu) grau = Math.max(grau, grauPelaHistoria(q.m, q.t, q.s));
+      if(abriu) grau = Math.max(grau, grauPelaHistoria(q.m, q.t, q.s, noRec));
     }
     E.escada[k] = Math.max(E.escada[k] || 0, grau);
   });
