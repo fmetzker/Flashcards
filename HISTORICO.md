@@ -17,6 +17,36 @@ que o código já diz não vem: some.
 
 ---
 
+## Português na ordem do que mais cai na IDIB, com interpretação em quatro níveis (20/12, v355)
+
+- Pedidos do Francisco (20/12): "Interpretação de texto cai muito. Avalie a
+  possibilidade de colocar no início da matéria, mesmo que tenha vários
+  niveis que vão se desbloqueando conforme eu vá aprendendo outros
+  tópicos. Gostaria que fizesse mais questões também" e, depois, "Avalie os
+  tópicos que mais caem na idib e defina a ordem de aprendizagem baseado
+  nisso. Para que eu aprenda primeiro o que mais cai, mas seguindo uma ordem
+  que eu consiga aprender".
+- Contagem: 128 questões de Português de 12 provas de nível médio da IDIB
+  (2024 a 2026), pelos assuntos do QConcursos e, em três provas, pelo PDF. A
+  conta e as provas estão no 'criterio' de Português em banco/requisitos.json.
+  Antes, a fila seguia a progressão clássica (Gramática, Classes de palavras,
+  Fonética, Acentuação, Ortografia, Semântica... e Interpretação de texto no
+  fim, último dos 24 tópicos do recorte da GCM).
+- O tópico único "Interpretação de texto" virou quatro (ideia central;
+  inferências; pressupostos e subentendidos; tese e gênero). Os 45 cartões
+  antigos foram redistribuídos (mesmos ids, só t e n mudaram; o subtópico
+  "Inferência e coesão" saiu), entraram 30 cartões novos com textos curtos
+  originais, todos no recorte da GCM, e o resumo de estudo virou quatro.
+- Achado no caminho: grauAberto() media o degrau no tópico inteiro, mas o
+  recorte de Português da GCM é por id. Cartão de nível 1 fora do recorte
+  nunca aparece, e segurava para sempre o nível 2 do recorte: 74 das 331
+  questões de Português da GCM ficavam presas para a conta dele. Desde a
+  v355 o degrau é medido no recorte quando o trecho tem cartão nele, a mesma
+  régua que topicoAberto() já usava (motor.js, degrauNoRecorte; também na
+  escada e na tela Matérias).
+
+---
+
 ## Porcentagem no gráfico das Estatísticas (20/12, v354)
 
 - Pedidos do Francisco (20/12): "Em estatística, seria interessante ter

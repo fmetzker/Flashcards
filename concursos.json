@@ -206,7 +206,10 @@
           "questoes": 20,
           "materias": ["portugues"],
           "topicos": [
-            "Interpretação de texto",
+            "Interpretação 1: ideia central",
+            "Interpretação 2: inferências",
+            "Interpretação 3: pressupostos e subentendidos",
+            "Interpretação 4: tese e gênero",
             "Classes de palavras",
             "Pronomes",
             "Flexão verbal",
@@ -343,9 +346,15 @@
             "#d3b5e0f752", "#d5bcb62fa0", "#daa223a0eb", "#e09506b37d", "#f56cc7fce8", "#fc6898c339", "#15bc90535d", "#2932d6cb42",
             "#293429b531", "#29dc120731", "#29e94447f8", "#3062a4cb8f", "#341082851e", "#7e50012037", "#8636035d77", "#a1c584d5eb",
             "#bef813e9b6", "#eb285b30f5", "#f4f4645059", "#010c489a22", "#1ca4b5f2a9", "#63bdc437b8", "#69dcde1032", "#8ef4ff0520",
-            "#c34a1f433c", "#c917018661", "#fd1560a81c", "#13077486ba", "#4c336e3aae"
+            "#c34a1f433c", "#c917018661", "#fd1560a81c", "#13077486ba", "#4c336e3aae",
+            "#bed61aaee4", "#6e4a66d512", "#d9be55ef88", "#dec7a0f45c", "#51bd7d327a",
+            "#251180baf8", "#a1be75be49", "#b1da18e572", "#4403cf9388", "#bc767a23c6",
+            "#69ef1b5776", "#3205a50e43", "#70ba193a4d", "#ea7d888d78", "#a66285ef13",
+            "#4f326d2087", "#20d4a88efa", "#f25e104e44", "#862b796220", "#213293d583",
+            "#dac4377611", "#49fc77bea4", "#e89d0de083", "#12dc55a3b0", "#936e2e2e41",
+            "#70eb79b1bb", "#f07010b835", "#7ea0311201", "#aa924bce1a", "#6a25f4f955"
           ],
-          "_topicos": "Anexo II, Língua Portuguesa, inteiro, só com o essencial de cada item, a pedido do dono do projeto: a prova tem 10 questões e o banco tem mais de mil cartões. Ficam as definições de cada assunto e uma ou duas aplicações das regras que mais variam (crase, concordância, regência, colocação, pontuação), e saem os exercícios repetidos de identificar a classe da palavra numa frase. Itens do edital: compreensão e interpretação (ideia central, inferências, pressupostos e subentendidos), tipologia e gêneros, ortografia e acentuação, classes de palavras, emprego e colocação de pronomes, tempos, modos e vozes verbais, sintaxe com coordenação e subordinação, concordância, regência, crase, pontuação, semântica, coesão, coerência e reescrita. Flexão nominal entra por classes de palavras, Figuras de linguagem pelo sentido conotativo e Ambiguidade pela reescrita sem alteração de sentido. Ficam fora o que o edital não cita: Fonética, Gramática (tipos e divisões), Variação linguística, Intertextualidade e Formação de palavras. Redação oficial é cobrada pela matéria redacao."
+          "_topicos": "Anexo II, Língua Portuguesa, inteiro, só com o essencial de cada item, a pedido do dono do projeto: a prova tem 10 questões e o banco tem mais de mil cartões. Ficam as definições de cada assunto e uma ou duas aplicações das regras que mais variam (crase, concordância, regência, colocação, pontuação), e saem os exercícios repetidos de identificar a classe da palavra numa frase. Itens do edital: compreensão e interpretação (ideia central, inferências, pressupostos e subentendidos), tipologia e gêneros, ortografia e acentuação, classes de palavras, emprego e colocação de pronomes, tempos, modos e vozes verbais, sintaxe com coordenação e subordinação, concordância, regência, crase, pontuação, semântica, coesão, coerência e reescrita. Flexão nominal entra por classes de palavras, Figuras de linguagem pelo sentido conotativo e Ambiguidade pela reescrita sem alteração de sentido. Ficam fora o que o edital não cita: Fonética, Gramática (tipos e divisões), Variação linguística, Intertextualidade e Formação de palavras. Redação oficial é cobrada pela matéria redacao. Em 20/12/2026 entraram 30 questões de interpretação com texto curto original, a pedido do Francisco (\"Gostaria que fizesse mais questões também\"), distribuídas pelos quatro níveis de Interpretação da fila."
         },
         {
           "id": "rlm",
