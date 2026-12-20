@@ -17,6 +17,30 @@ que o código já diz não vem: some.
 
 ---
 
+## Direito, Informática, Raciocínio Lógico e Específicos na ordem da IDIB (20/12)
+
+- Pedido do Francisco (20/12), depois da v355: "Faz nas outras, mas leve em
+  conta as particularidades que tem em um concurso municipal".
+- Contagem em 4 provas de guarda municipal da IDIB (Maxaranguape/RN 2026,
+  Ipu/CE 2026, Ceará-Mirim/RN 2024 e Araguaína/TO 2020). O que só Angra cobra
+  (lei da GCMAR, Regime Jurídico Único, usinas nucleares, Mata Atlântica e
+  Zona Costeira) não tem como ser contado em provas de outros municípios:
+  entrou pelo espaço que o Anexo II dá a cada item. Nenhuma das 4 provas cobrou
+  a lei da guarda do próprio município; Ipu cobrou 5 questões de história
+  local, que o edital de Angra não tem. Contas e razões no 'criterio' de cada
+  matéria em banco/requisitos.json.
+- Mudanças maiores: Trânsito (14 questões nas 4 provas) saiu do último lugar
+  de Específicos para o segundo; Internet subiu para logo depois de Hardware
+  em Informática; o setor nuclear e o meio ambiente subiram em Constitucional
+  (particularidade de Angra); Lógica passou para antes de Análise
+  combinatória em Matemática, e dentro dela sequências e associação abrem
+  antes de proposições. Lógica não virou a raiz de Matemática: os concursos
+  da Marinha começam pela aritmética e os testes do motor usam essa raiz.
+- Só banco/requisitos.json mudou (sem VERSAO nova). Só a conta do Francisco
+  estuda essas matérias (tabela acessos, 20/12).
+
+---
+
 ## Português na ordem do que mais cai na IDIB, com interpretação em quatro níveis (20/12, v355)
 
 - Pedidos do Francisco (20/12): "Interpretação de texto cai muito. Avalie a

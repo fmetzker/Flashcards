@@ -488,7 +488,7 @@
       }
     },
     "matematica": {
-      "criterio": "A fila segue os blocos naturais da matéria, cada um do mais geral para o mais específico. (1) Aritmética, a única raiz conceitual e o maior tópico do banco. (2-4) álgebra: Álgebra, depois Funções (a mesma manipulação simbólica aplicada a f(x)) e Matrizes (o mesmo sistema linear representado em tabela). (5-7) geometria: Geometria, depois Trigonometria (que vem das razões no triângulo retângulo) e Vetores (geometria analítica pura). (8-10) contagem e dados: Análise combinatória → Probabilidade (contar casos favoráveis e possíveis) → Estatística. (11) Lógica por último, e de propósito: é o único tópico da matéria que NÃO consta do Anexo IV. Fica no banco por ser útil, mas obrigar a passar por 90 cartões fora do edital para alcançar conteúdo cobrado seria cobrar da pessoa o que a prova não cobra — na fila, tudo que é do edital vem antes. Depois da Lógica vem o conteúdo de nível superior do ASON, que CDM, ELT e CFAQ recortam fora: Cálculo só abre com toda a base da matéria dominada, porque limite, derivada e integral usam função, trigonometria e álgebra o tempo todo.",
+      "criterio": "Lógica sobe para antes de Análise combinatória desde 20/12/2026, a pedido do Francisco (\"Faz nas outras, mas leve em conta as particularidades que tem em um concurso municipal\"): no Raciocínio Lógico das provas de guarda da IDIB (Maxaranguape/RN 2026, Ceará-Mirim/RN 2024 e Araguaína/TO 2020) lógica foi 9 das 22 questões (sequências 3, problemas lógicos 3, diagramas 2, equivalência 1), contra aritmética 6, combinatória 3 e probabilidade 2. No recorte da GCM a fila fica aritmética da prova (razão, regra de três, porcentagem, sequências), lógica, combinatória e probabilidade. Lógica não abre a matéria inteira porque os concursos da Marinha começam pela aritmética e os testes do motor usam essa raiz. Dentro de Lógica, sequências e associação, as mais cobradas e que não pedem notação, vêm antes de proposições. O resto segue a fila de antes: A fila segue os blocos naturais da matéria, cada um do mais geral para o mais específico. (1) Aritmética, a única raiz conceitual e o maior tópico do banco. (2-4) álgebra: Álgebra, depois Funções (a mesma manipulação simbólica aplicada a f(x)) e Matrizes (o mesmo sistema linear representado em tabela). (5-7) geometria: Geometria, depois Trigonometria (que vem das razões no triângulo retângulo) e Vetores (geometria analítica pura). (8-10) contagem e dados: Análise combinatória → Probabilidade (contar casos favoráveis e possíveis) → Estatística. (11) Lógica por último, e de propósito: é o único tópico da matéria que NÃO consta do Anexo IV. Fica no banco por ser útil, mas obrigar a passar por 90 cartões fora do edital para alcançar conteúdo cobrado seria cobrar da pessoa o que a prova não cobra — na fila, tudo que é do edital vem antes. Depois da Lógica vem o conteúdo de nível superior do ASON, que CDM, ELT e CFAQ recortam fora: Cálculo só abre com toda a base da matéria dominada, porque limite, derivada e integral usam função, trigonometria e álgebra o tempo todo.",
       "requisitos": {
         "Álgebra": [
           "Aritmética"
@@ -508,8 +508,11 @@
         "Vetores": [
           "Trigonometria"
         ],
-        "Análise combinatória": [
+        "Lógica": [
           "Vetores"
+        ],
+        "Análise combinatória": [
+          "Lógica"
         ],
         "Probabilidade": [
           "Análise combinatória"
@@ -517,11 +520,8 @@
         "Estatística": [
           "Probabilidade"
         ],
-        "Lógica": [
-          "Estatística"
-        ],
         "Limites": [
-          "Lógica"
+          "Estatística"
         ],
         "Derivadas": [
           "Limites"
@@ -615,7 +615,7 @@
           "Integrais"
         ]
       },
-      "criterio_subtopicos": "Escada em ONDAS: dentro de cada tópico grande, uma leva pequena de subtópicos abre de cada vez (2 a 4), não tudo nem um por um — os mais básicos primeiro, os mais complexos esperando mais. Onde existe dependência matemática real, ela manda; onde os subtópicos são fatos paralelos sem dependência real entre si, a ordem é pedagógica (mesmo espírito do '_cadeia_entre_raizes' do topo do arquivo, um nível mais fundo). Aritmética (18 subtópicos): Multiplicação é a única raiz — sustenta todo o resto. Onda 2 (após Multiplicação): Operações e expressões numéricas e Conjuntos numéricos, os dois mais básicos. Onda 3 (após Operações): Potenciação, Sistema de unidades de medida, Divisibilidade e Médias — contas do dia a dia sobre a base de operações já dominada; Potenciação vem primeiro na fila porque é multiplicação repetida e a notação de expoente aparece nos subtópicos seguintes. Onda 4 (após Divisibilidade e Potenciação): Sequências numéricas, Radiciação (a operação inversa da potência), Notação científica (potências de 10) — mais especializadas. Fatoração em números primos também exige Potenciação: o resultado se escreve com expoentes (2³ × 5). Dali em diante, a cadeia de dependência real de sempre: Fatoração em números primos -> MMC e MDC (os dois) -> Frações -> Razão e proporção -> Porcentagem/Regra de três -> Juros; e Sequências numéricas -> Progressões. Álgebra (12 subtópicos): duas raízes — Equações do 1º grau (a mais básica de verdade) e Produtos notáveis (identidades algébricas, base de fatoração). Inequações, Sistemas de equações e Equações exponenciais exigem só 1º grau (generalizam ou reaplicam a mesma manipulação); Fatoração e Equações racionais exigem Produtos notáveis (fatorar é aplicar as identidades). Equações do 2º grau exige Fatoração (resolver por fatoração é o método mais básico); dali saem Equações biquadradas e irracionais (ambas reduzem a uma equação do 2º grau depois de uma substituição ou de elevar ao quadrado). Equações modulares exige só 1º grau; Equações logarítmicas exige Equações exponenciais, sua operação inversa. Geometria (9 subtópicos): duas raízes — Ângulos e Segmentos, as duas medidas mais elementares. Polígonos e quadriláteros e Circunferência e círculo exigem Ângulos; Triângulos exige os dois (usa ângulo interno e comprimento de lado). Poliedros exige Polígonos (um sólido é limitado por faces poligonais); Áreas compostas e Geometria analítica exigem Triângulos (área composta decompõe em triângulos; geometria analítica usa distância/ponto médio de segmento, que o triângulo retângulo de apoio já pressupõe). Geometria espacial, o tópico mais avançado, exige Poliedros. Lógica (8 subtópicos): quatro raízes verdadeiramente independentes — Proposições, Conjuntos, Associação lógica e Sequências lógicas (as duas últimas são estilos de questão próprios, sem pré-requisito real). Conectivos e tabela-verdade e Quantificadores exigem só Proposições; Equivalências lógicas e Argumentos e silogismos exigem Conectivos e tabela-verdade, que é a ferramenta que os dois usam pra verificar validade. Funções (4 subtópicos): Conceitos gerais de função é a única raiz; Função afim exige essa base; Função quadrática e Função exponencial e logarítmica exigem Função afim, o tipo mais simples de função antes de generalizar. Trigonometria (4 subtópicos): Razões no triângulo retângulo é a raiz (a mesma que Trigonometria já exige de Geometria); Ângulos notáveis e Leis do triângulo exigem essa base (a lei do triângulo generaliza a razão do triângulo retângulo pra qualquer triângulo); Círculo trigonométrico, o mais abstrato, exige Ângulos notáveis. Matrizes (2 subtópicos): Operações com matrizes é a raiz; Determinantes exige essa base, porque o cálculo de determinante parte das mesmas operações. Desde a fila, esses subtópicos abrem UM DE CADA VEZ: 'requisitos_subtopicos' é a serialização das ondas descritas acima — mesma ordem, desempatada dentro de cada onda pelo subtópico com mais cartões —, e as ondas originais ficam registradas em 'requisitos_conceituais_subtopicos'. Em Limites, a ideia vem antes da conta, e continuidade por último, porque é definida por um limite. Em Derivadas, a definição vem antes das regras, cada regra antes das funções em que é usada, e as aplicações por último. L'Hôpital fecha o tópico porque usa todas as regras de derivação em limites. Em Integrais, antiderivada vem antes da integral definida, porque o Teorema Fundamental usa as duas; depois as técnicas, da mais simples para a mais trabalhosa, e por fim as aplicações, que usam as técnicas. Em Cálculo II, dentro de cada tópico, o conceito vem antes da aplicação: coordenadas antes das paramétricas, derivada parcial antes da integral múltipla, sequência antes de série e série numérica antes de série de potências. Em Álgebra Linear, sistemas e vetores vêm antes de espaços vetoriais, e transformações antes de autovalores. Em Cálculo Numérico, a noção de erro vem antes dos métodos, e cada método antes do seguinte em dificuldade.",
+      "criterio_subtopicos": "Escada em ONDAS: dentro de cada tópico grande, uma leva pequena de subtópicos abre de cada vez (2 a 4), não tudo nem um por um — os mais básicos primeiro, os mais complexos esperando mais. Onde existe dependência matemática real, ela manda; onde os subtópicos são fatos paralelos sem dependência real entre si, a ordem é pedagógica (mesmo espírito do '_cadeia_entre_raizes' do topo do arquivo, um nível mais fundo). Aritmética (18 subtópicos): Multiplicação é a única raiz — sustenta todo o resto. Onda 2 (após Multiplicação): Operações e expressões numéricas e Conjuntos numéricos, os dois mais básicos. Onda 3 (após Operações): Potenciação, Sistema de unidades de medida, Divisibilidade e Médias — contas do dia a dia sobre a base de operações já dominada; Potenciação vem primeiro na fila porque é multiplicação repetida e a notação de expoente aparece nos subtópicos seguintes. Onda 4 (após Divisibilidade e Potenciação): Sequências numéricas, Radiciação (a operação inversa da potência), Notação científica (potências de 10) — mais especializadas. Fatoração em números primos também exige Potenciação: o resultado se escreve com expoentes (2³ × 5). Dali em diante, a cadeia de dependência real de sempre: Fatoração em números primos -> MMC e MDC (os dois) -> Frações -> Razão e proporção -> Porcentagem/Regra de três -> Juros; e Sequências numéricas -> Progressões. Álgebra (12 subtópicos): duas raízes — Equações do 1º grau (a mais básica de verdade) e Produtos notáveis (identidades algébricas, base de fatoração). Inequações, Sistemas de equações e Equações exponenciais exigem só 1º grau (generalizam ou reaplicam a mesma manipulação); Fatoração e Equações racionais exigem Produtos notáveis (fatorar é aplicar as identidades). Equações do 2º grau exige Fatoração (resolver por fatoração é o método mais básico); dali saem Equações biquadradas e irracionais (ambas reduzem a uma equação do 2º grau depois de uma substituição ou de elevar ao quadrado). Equações modulares exige só 1º grau; Equações logarítmicas exige Equações exponenciais, sua operação inversa. Geometria (9 subtópicos): duas raízes — Ângulos e Segmentos, as duas medidas mais elementares. Polígonos e quadriláteros e Circunferência e círculo exigem Ângulos; Triângulos exige os dois (usa ângulo interno e comprimento de lado). Poliedros exige Polígonos (um sólido é limitado por faces poligonais); Áreas compostas e Geometria analítica exigem Triângulos (área composta decompõe em triângulos; geometria analítica usa distância/ponto médio de segmento, que o triângulo retângulo de apoio já pressupõe). Geometria espacial, o tópico mais avançado, exige Poliedros. Lógica (8 subtópicos): quatro raízes verdadeiramente independentes — Proposições, Conjuntos, Associação lógica e Sequências lógicas (as duas últimas são estilos de questão próprios, sem pré-requisito real). Conectivos e tabela-verdade e Quantificadores exigem só Proposições; Equivalências lógicas e Argumentos e silogismos exigem Conectivos e tabela-verdade, que é a ferramenta que os dois usam pra verificar validade. Funções (4 subtópicos): Conceitos gerais de função é a única raiz; Função afim exige essa base; Função quadrática e Função exponencial e logarítmica exigem Função afim, o tipo mais simples de função antes de generalizar. Trigonometria (4 subtópicos): Razões no triângulo retângulo é a raiz (a mesma que Trigonometria já exige de Geometria); Ângulos notáveis e Leis do triângulo exigem essa base (a lei do triângulo generaliza a razão do triângulo retângulo pra qualquer triângulo); Círculo trigonométrico, o mais abstrato, exige Ângulos notáveis. Matrizes (2 subtópicos): Operações com matrizes é a raiz; Determinantes exige essa base, porque o cálculo de determinante parte das mesmas operações. Desde a fila, esses subtópicos abrem UM DE CADA VEZ: 'requisitos_subtopicos' é a serialização das ondas descritas acima — mesma ordem, desempatada dentro de cada onda pelo subtópico com mais cartões —, e as ondas originais ficam registradas em 'requisitos_conceituais_subtopicos'. Em Limites, a ideia vem antes da conta, e continuidade por último, porque é definida por um limite. Em Derivadas, a definição vem antes das regras, cada regra antes das funções em que é usada, e as aplicações por último. L'Hôpital fecha o tópico porque usa todas as regras de derivação em limites. Em Integrais, antiderivada vem antes da integral definida, porque o Teorema Fundamental usa as duas; depois as técnicas, da mais simples para a mais trabalhosa, e por fim as aplicações, que usam as técnicas. Em Cálculo II, dentro de cada tópico, o conceito vem antes da aplicação: coordenadas antes das paramétricas, derivada parcial antes da integral múltipla, sequência antes de série e série numérica antes de série de potências. Em Álgebra Linear, sistemas e vetores vêm antes de espaços vetoriais, e transformações antes de autovalores. Em Cálculo Numérico, a noção de erro vem antes dos métodos, e cada método antes do seguinte em dificuldade. Lógica (20/12/2026): Sequências lógicas e Associação lógica abrem, antes de Proposições, porque são as mais cobradas pela IDIB e não usam conectivo nem tabela-verdade.",
       "requisitos_subtopicos": {
         "Aritmética|Operações e expressões numéricas": [
           {
@@ -869,48 +869,6 @@
             "s": "Geometria analítica"
           }
         ],
-        "Lógica|Conectivos e tabela-verdade": [
-          {
-            "t": "Lógica",
-            "s": "Proposições"
-          }
-        ],
-        "Lógica|Conjuntos": [
-          {
-            "t": "Lógica",
-            "s": "Conectivos e tabela-verdade"
-          }
-        ],
-        "Lógica|Equivalências lógicas": [
-          {
-            "t": "Lógica",
-            "s": "Conjuntos"
-          }
-        ],
-        "Lógica|Quantificadores": [
-          {
-            "t": "Lógica",
-            "s": "Equivalências lógicas"
-          }
-        ],
-        "Lógica|Argumentos e silogismos": [
-          {
-            "t": "Lógica",
-            "s": "Quantificadores"
-          }
-        ],
-        "Lógica|Sequências lógicas": [
-          {
-            "t": "Lógica",
-            "s": "Argumentos e silogismos"
-          }
-        ],
-        "Lógica|Associação lógica": [
-          {
-            "t": "Lógica",
-            "s": "Sequências lógicas"
-          }
-        ],
         "Matrizes|Determinantes": [
           {
             "t": "Matrizes",
@@ -1089,6 +1047,48 @@
           {
             "t": "Cálculo Numérico",
             "s": "Interpolação"
+          }
+        ],
+        "Lógica|Associação lógica": [
+          {
+            "t": "Lógica",
+            "s": "Sequências lógicas"
+          }
+        ],
+        "Lógica|Proposições": [
+          {
+            "t": "Lógica",
+            "s": "Associação lógica"
+          }
+        ],
+        "Lógica|Conectivos e tabela-verdade": [
+          {
+            "t": "Lógica",
+            "s": "Proposições"
+          }
+        ],
+        "Lógica|Conjuntos": [
+          {
+            "t": "Lógica",
+            "s": "Conectivos e tabela-verdade"
+          }
+        ],
+        "Lógica|Equivalências lógicas": [
+          {
+            "t": "Lógica",
+            "s": "Conjuntos"
+          }
+        ],
+        "Lógica|Quantificadores": [
+          {
+            "t": "Lógica",
+            "s": "Equivalências lógicas"
+          }
+        ],
+        "Lógica|Argumentos e silogismos": [
+          {
+            "t": "Lógica",
+            "s": "Quantificadores"
           }
         ]
       },
@@ -5226,28 +5226,19 @@
       }
     },
     "guarda-municipal": {
-      "criterio": "Fila de ORDEM DE ENSINO, não de dependência de conceito (ver '_a_fila'). Abre pelo Estatuto Geral das Guardas Municipais, porque é a lei que diz o que a guarda é, o que ela pode fazer e como responde, e situa todo o resto. A lei da GCMAR (Lei Municipal 2.872/2012, com a redação da Lei 4.049/2022) vem logo depois, porque aplica o Estatuto à guarda de Angra dos Reis. Uso da força vem logo depois, porque o uso progressivo da força já aparece como princípio do Estatuto (art. 3º, V) e é o que a Lei 13.060/2014 e o Decreto 12.341/2024 detalham. Os parâmetros da ONU para a atuação policial (Código de Conduta de 1979 e Princípios Básicos de 1990) vêm em seguida, porque são a origem internacional dessas mesmas regras. Os Direitos Humanos de base (como um tratado entra no ordenamento, a Declaração Universal e o Pacto de São José) vêm antes do Direito Penal, porque presunção de inocência, proibição da tortura e apresentação do preso ao juiz são o pano de fundo de tudo o que se segue. Depois vem o Direito Penal na ordem do próprio Código: a parte geral (aplicação da lei penal, fato típico, exclusão da ilicitude, imputabilidade e concurso de pessoas) antes dos crimes em espécie, porque tentativa, dolo, culpa e legítima defesa são usados para entender cada crime. Os crimes seguem a ordem do Código (pessoa, patrimônio, Administração Pública). O Processo Penal vem em seguida, na ordem em que a ocorrência acontece: quem investiga (inquérito), como se preserva a prova (cadeia de custódia), quando se pode revistar (busca), como se prende (flagrante) e como se conduz o preso (algemas), e as Regras de Bangkok, que tratam da presa mulher em revista, contenção e custódia. As leis penais especiais vêm por último, porque pressupõem a parte geral: Estatuto do Desarmamento, com o porte do guarda e os crimes com arma, e Abuso de autoridade, que pune o agente que excede tudo o que veio antes. Tortura vem logo depois do abuso, pelo mesmo motivo: é o crime do agente que usa a força contra quem está sob seu poder. Em seguida, as leis dos grupos que a abordagem precisa tratar com cuidado próprio (mulher em violência doméstica, vítima de racismo, população em situação de rua, criança e adolescente), e por fim os Juizados Especiais, onde termina boa parte das ocorrências menores, o trânsito e os crimes ambientais.",
+      "criterio": "Fila de ORDEM DE ENSINO (ver '_a_fila'), pelo que mais cai nas provas de guarda da IDIB, a banca da GCM de Angra, sem pôr um tópico antes do que ele usa. Contagem em 4 provas de guarda municipal da IDIB: Maxaranguape/RN 2026, Ipu/CE 2026, Ceará-Mirim/RN 2024 e Araguaína/TO 2020 (assuntos do QConcursos para cada questão e, em Ipu, leitura do PDF). Pedido do Francisco em 20/12/2026: \"Faz nas outras, mas leve em conta as particularidades que tem em um concurso municipal\". O que só Angra cobra (lei da GCMAR, Regime Jurídico Único, usinas nucleares, Mata Atlântica e Zona Costeira) não aparece nas provas de outros municípios: entra pelo espaço que o Anexo II do edital 01/2026 dá a cada item. Antes de 20/12/2026 a fila seguia a ordem do Anexo II (ver HISTORICO.md). Contagem: trânsito 14, Estatuto Geral das Guardas Municipais 12, crimes contra a pessoa 5, Maria da Penha 4, ECA 4, inquérito e audiência de custódia 4, Estatuto do Desarmamento 3, noções de penal 3, crimes ambientais 2, patrimônio, juizados e tortura 1 cada. A lei da GCMAR vem em terceiro: nenhuma prova de outro município cobrou a lei da própria guarda, mas o edital de Angra cobra a da GCMAR artigo por artigo. Uso da força vem logo depois porque o edital o cobra duas vezes (Portaria 855/2025 e Lei 13.060/2014). A parte penal segue a ordem de aprender: lei penal, fato típico, ilicitude e imputabilidade antes dos crimes; crimes contra a pessoa antes de Maria da Penha; inquérito antes de flagrante, busca e cadeia de custódia. Abuso de autoridade sobe pelo espaço no edital (disciplina exclusiva, 15 artigos). Direitos humanos não apareceram nas provas de outros municípios (os editais deles não cobravam): ficam no fim, teoria geral antes das normas.",
       "requisitos": {
-        "Lei da Guarda Civil Municipal de Angra dos Reis": [
+        "Trânsito": [
           "Estatuto Geral das Guardas Municipais"
+        ],
+        "Lei da Guarda Civil Municipal de Angra dos Reis": [
+          "Trânsito"
         ],
         "Uso da força": [
           "Lei da Guarda Civil Municipal de Angra dos Reis"
         ],
-        "Parâmetros internacionais da atuação policial": [
-          "Uso da força"
-        ],
-        "Teoria geral dos direitos humanos": [
-          "Parâmetros internacionais da atuação policial"
-        ],
-        "Declaração Universal dos Direitos Humanos": [
-          "Teoria geral dos direitos humanos"
-        ],
-        "Pacto de São José da Costa Rica": [
-          "Declaração Universal dos Direitos Humanos"
-        ],
         "Aplicação da lei penal": [
-          "Pacto de São José da Costa Rica"
+          "Uso da força"
         ],
         "Fato típico": [
           "Aplicação da lei penal"
@@ -5261,76 +5252,85 @@
         "Crimes contra a pessoa": [
           "Imputabilidade e concurso de pessoas"
         ],
-        "Crimes contra o patrimônio": [
+        "Violência doméstica contra a mulher": [
           "Crimes contra a pessoa"
         ],
-        "Crimes contra a Administração Pública": [
-          "Crimes contra o patrimônio"
+        "Estatuto da Criança e do Adolescente": [
+          "Violência doméstica contra a mulher"
         ],
         "Inquérito policial": [
-          "Crimes contra a Administração Pública"
-        ],
-        "Cadeia de custódia": [
-          "Inquérito policial"
-        ],
-        "Busca pessoal e domiciliar": [
-          "Cadeia de custódia"
+          "Estatuto da Criança e do Adolescente"
         ],
         "Prisão em flagrante": [
-          "Busca pessoal e domiciliar"
-        ],
-        "Uso de algemas": [
-          "Prisão em flagrante"
-        ],
-        "Regras de Bangkok": [
-          "Uso de algemas"
+          "Inquérito policial"
         ],
         "Estatuto do Desarmamento": [
-          "Regras de Bangkok"
+          "Prisão em flagrante"
         ],
         "Abuso de autoridade": [
           "Estatuto do Desarmamento"
         ],
-        "Proibição da tortura": [
+        "Crimes contra o patrimônio": [
           "Abuso de autoridade"
         ],
-        "Violência doméstica contra a mulher": [
+        "Crimes contra a Administração Pública": [
+          "Crimes contra o patrimônio"
+        ],
+        "Crimes ambientais": [
+          "Crimes contra a Administração Pública"
+        ],
+        "Juizados Especiais": [
+          "Crimes ambientais"
+        ],
+        "Proibição da tortura": [
+          "Juizados Especiais"
+        ],
+        "Busca pessoal e domiciliar": [
           "Proibição da tortura"
         ],
+        "Cadeia de custódia": [
+          "Busca pessoal e domiciliar"
+        ],
+        "Uso de algemas": [
+          "Cadeia de custódia"
+        ],
+        "Teoria geral dos direitos humanos": [
+          "Uso de algemas"
+        ],
+        "Declaração Universal dos Direitos Humanos": [
+          "Teoria geral dos direitos humanos"
+        ],
+        "Pacto de São José da Costa Rica": [
+          "Declaração Universal dos Direitos Humanos"
+        ],
+        "Parâmetros internacionais da atuação policial": [
+          "Pacto de São José da Costa Rica"
+        ],
+        "Regras de Bangkok": [
+          "Parâmetros internacionais da atuação policial"
+        ],
         "Racismo e injúria racial": [
-          "Violência doméstica contra a mulher"
+          "Regras de Bangkok"
         ],
         "População em situação de rua": [
           "Racismo e injúria racial"
-        ],
-        "Estatuto da Criança e do Adolescente": [
-          "População em situação de rua"
-        ],
-        "Juizados Especiais": [
-          "Estatuto da Criança e do Adolescente"
-        ],
-        "Trânsito": [
-          "Juizados Especiais"
-        ],
-        "Crimes ambientais": [
-          "Trânsito"
         ]
       }
     },
     "informatica": {
-      "criterio": "Fila de ORDEM DE ENSINO, não de dependência de conceito (ver '_a_fila'). Segue a ordem do Anexo II, que já vai do concreto para o abstrato: primeiro o computador (peças, programas e onde os dados ficam guardados), depois o sistema operacional que o controla, os aplicativos de escritório que rodam nele, a rede que liga tudo, os cuidados de segurança dessa rede e, por último, a proteção legal dos dados pessoais, que pressupõe saber o que é um dado e como ele vaza.",
+      "criterio": "Fila de ORDEM DE ENSINO (ver '_a_fila'), pelo que mais cai nas provas de guarda da IDIB, a banca da GCM de Angra, sem pôr um tópico antes do que ele usa. Contagem em 4 provas de guarda municipal da IDIB: Maxaranguape/RN 2026, Ipu/CE 2026, Ceará-Mirim/RN 2024 e Araguaína/TO 2020 (assuntos do QConcursos para cada questão e, em Ipu, leitura do PDF). Pedido do Francisco em 20/12/2026: \"Faz nas outras, mas leve em conta as particularidades que tem em um concurso municipal\". O que só Angra cobra (lei da GCMAR, Regime Jurídico Único, usinas nucleares, Mata Atlântica e Zona Costeira) não aparece nas provas de outros municípios: entra pelo espaço que o Anexo II do edital 01/2026 dá a cada item. Antes de 20/12/2026 a fila seguia a ordem do Anexo II (ver HISTORICO.md). Contagem: internet, navegador, e-mail e redes 7; Windows, pastas e extensões 4; Word e Excel 4; segurança 2; hardware 1; LGPD 0. Hardware fica no começo porque é o vocabulário de todo o resto.",
       "requisitos": {
-        "Windows 10 e 11": [
+        "Internet, correio eletrônico e nuvem": [
           "Hardware, software e armazenamento"
+        ],
+        "Windows 10 e 11": [
+          "Internet, correio eletrônico e nuvem"
         ],
         "Editor de texto e planilha": [
           "Windows 10 e 11"
         ],
-        "Internet, correio eletrônico e nuvem": [
-          "Editor de texto e planilha"
-        ],
         "Segurança da informação": [
-          "Internet, correio eletrônico e nuvem"
+          "Editor de texto e planilha"
         ],
         "Proteção de dados pessoais": [
           "Segurança da informação"
@@ -5360,42 +5360,42 @@
       }
     },
     "direito-administrativo": {
-      "criterio": "Fila de ORDEM DE ENSINO, não de dependência de conceito (ver '_a_fila'). Do geral para o particular: quem é a Administração, que princípios a regem, que poderes ela tem (com o poder de polícia, que é o dia a dia da guarda, e o abuso, que é o limite desses poderes), o ato que ela produz, quem age por ela (agentes, e o regime jurídico de Angra dos Reis), por quais danos responde, os bens que protege e, por último, a improbidade, que pune o agente desonesto e pressupõe tudo o que veio antes. Desde 19/12/2026 é matéria separada de Direito Constitucional e anda em paralelo com ela, sem esperar a fila de lá.",
+      "criterio": "Fila de ORDEM DE ENSINO (ver '_a_fila'), pelo que mais cai nas provas de guarda da IDIB, a banca da GCM de Angra, sem pôr um tópico antes do que ele usa. Contagem em 4 provas de guarda municipal da IDIB: Maxaranguape/RN 2026, Ipu/CE 2026, Ceará-Mirim/RN 2024 e Araguaína/TO 2020 (assuntos do QConcursos para cada questão e, em Ipu, leitura do PDF). Pedido do Francisco em 20/12/2026: \"Faz nas outras, mas leve em conta as particularidades que tem em um concurso municipal\". O que só Angra cobra (lei da GCMAR, Regime Jurídico Único, usinas nucleares, Mata Atlântica e Zona Costeira) não aparece nas provas de outros municípios: entra pelo espaço que o Anexo II do edital 01/2026 dá a cada item. Antes de 20/12/2026 a fila seguia a ordem do Anexo II (ver HISTORICO.md). Contagem (com o art. 37 da Constituição, que as provas põem em Constitucional): Administração Pública e servidores 5, atos 2, regime jurídico e princípios 1; os outros itens não apareceram. Princípios e agentes públicos abrem; o Regime Jurídico Único de Angra vem logo depois de agentes, porque é a lei local que o edital cobra artigo por artigo (Lei Municipal 412/1995, art. 6º a 16) e só se entende sabendo o que é cargo, provimento e posse. Poderes antes de atos, porque vinculado e discricionário são a base da classificação dos atos; poder de polícia depois de atos, porque seus atributos são atributos do ato; abuso depois dos poderes que ele limita.",
       "requisitos": {
-        "Princípios da Administração Pública": [
-          "Organização da Administração Pública"
-        ],
-        "Poderes administrativos": [
-          "Princípios da Administração Pública"
-        ],
-        "Poder de polícia": [
-          "Poderes administrativos"
-        ],
-        "Abuso de poder": [
-          "Poder de polícia"
-        ],
-        "Atos administrativos": [
-          "Abuso de poder"
-        ],
         "Agentes públicos": [
-          "Atos administrativos"
+          "Princípios da Administração Pública"
         ],
         "Regime Jurídico Único de Angra dos Reis": [
           "Agentes públicos"
         ],
-        "Responsabilidade civil do Estado": [
+        "Poderes administrativos": [
           "Regime Jurídico Único de Angra dos Reis"
         ],
-        "Bens públicos": [
-          "Responsabilidade civil do Estado"
+        "Atos administrativos": [
+          "Poderes administrativos"
+        ],
+        "Poder de polícia": [
+          "Atos administrativos"
+        ],
+        "Abuso de poder": [
+          "Poder de polícia"
+        ],
+        "Organização da Administração Pública": [
+          "Abuso de poder"
+        ],
+        "Responsabilidade civil do Estado": [
+          "Organização da Administração Pública"
         ],
         "Improbidade administrativa": [
-          "Bens públicos"
+          "Responsabilidade civil do Estado"
+        ],
+        "Bens públicos": [
+          "Improbidade administrativa"
         ]
       }
     },
     "direito-constitucional": {
-      "criterio": "Fila de ORDEM DE ENSINO, não de dependência de conceito (ver '_a_fila'). Abre pela base: princípios fundamentais, direitos individuais e organização do Estado. A segurança pública vem logo depois porque é o centro do cargo: o art. 144 da Constituição, a Lei do Susp, que põe a guarda entre os integrantes operacionais, e o Livro Azul, que orienta a guarda dentro desse sistema. Fecha com patrimônio cultural e meio ambiente e com o setor nuclear, temas próprios de Angra dos Reis: a Constituição primeiro, as leis federais do setor depois.",
+      "criterio": "Fila de ORDEM DE ENSINO (ver '_a_fila'), pelo que mais cai nas provas de guarda da IDIB, a banca da GCM de Angra, sem pôr um tópico antes do que ele usa. Contagem em 4 provas de guarda municipal da IDIB: Maxaranguape/RN 2026, Ipu/CE 2026, Ceará-Mirim/RN 2024 e Araguaína/TO 2020 (assuntos do QConcursos para cada questão e, em Ipu, leitura do PDF). Pedido do Francisco em 20/12/2026: \"Faz nas outras, mas leve em conta as particularidades que tem em um concurso municipal\". O que só Angra cobra (lei da GCMAR, Regime Jurídico Único, usinas nucleares, Mata Atlântica e Zona Costeira) não aparece nas provas de outros municípios: entra pelo espaço que o Anexo II do edital 01/2026 dá a cada item. Antes de 20/12/2026 a fila seguia a ordem do Anexo II (ver HISTORICO.md). Contagem: direitos individuais e remédios 4, organização do Estado e municípios 4, segurança pública 3, princípios fundamentais 2. Princípios fundamentais ficam no começo porque são a base de leitura dos direitos. Depois da segurança pública vêm as usinas: Angra tem as usinas nucleares, e o edital dá ao setor nuclear (CF art. 21, 22 e 177 e seis leis federais) mais espaço que a qualquer outro item de Constitucional; patrimônio e meio ambiente (Mata Atlântica, Zona Costeira, localização das usinas) seguem pelo mesmo motivo. Susp e Livro Azul não apareceram nas provas e fecham a matéria.",
       "requisitos": {
         "Direitos e deveres individuais e coletivos": [
           "Princípios fundamentais"
@@ -5406,20 +5406,20 @@
         "Segurança pública na Constituição": [
           "Organização político-administrativa"
         ],
-        "Sistema Único de Segurança Pública": [
-          "Segurança pública na Constituição"
-        ],
-        "Livro Azul das Guardas Municipais": [
-          "Sistema Único de Segurança Pública"
-        ],
         "Atividades nucleares": [
-          "Patrimônio cultural e meio ambiente"
+          "Segurança pública na Constituição"
         ],
         "Legislação federal do setor nuclear": [
           "Atividades nucleares"
         ],
         "Patrimônio cultural e meio ambiente": [
-          "Livro Azul das Guardas Municipais"
+          "Legislação federal do setor nuclear"
+        ],
+        "Sistema Único de Segurança Pública": [
+          "Patrimônio cultural e meio ambiente"
+        ],
+        "Livro Azul das Guardas Municipais": [
+          "Sistema Único de Segurança Pública"
         ]
       }
     }
