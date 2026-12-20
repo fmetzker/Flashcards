@@ -508,10 +508,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
        pintarCronogramaCard(); toque abre a tela de ajuste -->
   <div class="card" id="cron-card" onclick="ir('cronograma')" style="cursor:pointer">
     <div class="rotulo" id="cron-rotulo">Cronograma de hoje</div>
-    <div id="cron-hoje" class="dado" style="font-size:24px;font-weight:700;margin-top:4px">–</div>
+    <div id="cron-hoje" class="dado" style="font-size:21px;font-weight:700;margin-top:4px">–</div>
     <div class="barra"><i id="cron-barra" style="width:0%"></i></div>
     <div id="cron-plano" style="margin-top:7px;font-size:13px;color:var(--tinta2)"></div>
-    <div id="cron-materias" style="margin-top:8px"></div>
     <div id="cron-aviso" class="aviso" style="display:none"></div>
     <div class="linha" style="margin-top:11px;font-size:13px;color:var(--tinta2)">
       <span id="fila-info">–</span><span style="color:var(--verde-forte,var(--verde));font-weight:600">Ajustar ›</span>
@@ -3085,9 +3084,9 @@ function mostrarToast(msg){
 
 /* Card "Cronograma de hoje" do Início (19/12, substitui Sequência de estudo e
    Meta de hoje). Diz o que falta hoje (revisões vencidas + novos da parte do
-   dia), quanto do plano já foi visto e, por matéria, quanto da parte de hoje
-   já saiu. Se a trava dos tópicos segura os novos de uma matéria, diz qual
-   base falta acertar. */
+   dia) e quanto do plano já foi visto. Sem lista por matéria (pedido dele,
+   20/12: "remover as matérias do painel do cronograma"). Se a trava dos
+   tópicos segura os novos de uma matéria, diz qual base falta acertar. */
 function numBR(n){ return Number(n).toLocaleString("pt-BR"); }
 function diaMes(ymd){ return ymd ? ymd.slice(8)+"/"+ymd.slice(5,7) : ""; }
 
@@ -3110,89 +3109,50 @@ function baseQueSegura(m){
 
 function pintarCronogramaCard(){
   const tit = document.getElementById("cron-hoje"), sub = document.getElementById("cron-plano");
-  const barra = document.getElementById("cron-barra"), mats = document.getElementById("cron-materias");
+  const barra = document.getElementById("cron-barra");
   const aviso = document.getElementById("cron-aviso"), info = document.getElementById("fila-info");
   const rot = document.getElementById("cron-rotulo");
-  mats.innerHTML = ""; aviso.textContent = ""; aviso.style.display = "none";
+  aviso.textContent = ""; aviso.style.display = "none";
   if(!BANCO_FOCO_PRONTO){
     tit.textContent = "–"; sub.textContent = ""; barra.style.width = "0%";
     info.textContent = "carregando questões…";
     return;
   }
-  /* Duas fases (pedido dele, 19/12: "mostrar a lista das matérias em relação
-     às revisões pendentes. Uma vez concluído, o painel do cronograma muda
-     [...] para estudar as questões novas"). Com revisão vencida, o painel é
-     dela: quantas, de quais matérias, e uma linha do que vem depois. Sem
-     revisão, é das novas questões do dia, com a sugestão por matéria. Nova
-     errada volta para a caixa 1 vencendo hoje (INTERVALOS[0] = 0), então ela
-     traz o painel de volta para a fase de revisão até ser acertada. */
+  /* Uma tela só (pedido dele, 20/12: "remover as matérias do painel do
+     cronograma" e "Já deixa as revisões e as novas programadas"): o título
+     traz os dois totais do dia juntos, revisões vencidas e novas questões
+     programadas, sem lista por matéria. Substitui as duas fases de 19/12. A
+     ordem do estudo não muda (revisão primeiro); nova errada volta para a
+     caixa 1 vencendo hoje (INTERVALOS[0] = 0) e entra no total de revisões. */
   const cr = cronogramaHoje();
   const f = fila();
   const rev = f.revisar.length;
   const semNovos = cr.modo === "fim" || cr.folgaHoje;
-  const novasTxt = n => n + (n === 1 ? " nova questão" : " novas questões");
-  const linhaMateria = (nome, direita, frac, cheia)=>{
-    const linha = document.createElement("div");
-    linha.style.cssText = "display:flex;align-items:center;gap:9px;font-size:12.5px;margin-top:6px;color:var(--tinta2)";
-    const n = document.createElement("span");
-    n.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
-    n.textContent = nome;
-    linha.appendChild(n);
-    if(frac !== null){
-      const mini = document.createElement("span");
-      mini.style.cssText = "flex:0 0 54px;height:5px;background:var(--trilho);border-radius:99px;overflow:hidden";
-      const dentro = document.createElement("i");
-      dentro.style.cssText = "display:block;height:100%;border-radius:99px;background:" +
-        (cheia ? "var(--verde)" : "var(--ambar)") + ";width:" + Math.round(frac * 100) + "%";
-      mini.appendChild(dentro);
-      linha.appendChild(mini);
+  const novas = semNovos ? 0 : Math.max(0, cr.resta);
+  rot.textContent = "Cronograma de hoje";
+  if(rev === 0 && novas === 0) tit.textContent = "Feito por hoje";
+  else tit.textContent = rev + (rev === 1 ? " revisão" : " revisões") + " · " +
+                         novas + (novas === 1 ? " nova questão" : " novas questões");
+  /* barra: o que já saiu hoje contra o que já saiu + o que falta */
+  const feitasHoje = E.diasTotal[hoje()] || 0;
+  barra.style.width = (feitasHoje + rev + novas ? Math.round(feitasHoje / (feitasHoje + rev + novas) * 100) : 100) + "%";
+  let txt = numBR(cr.vistos) + " de " + numBR(cr.total) + " vistas";
+  if(cr.modo === "prazo") txt += " · novas até " + diaMes(cr.fim) + " · " + cr.dias + (cr.dias === 1 ? " dia" : " dias");
+  else if(cr.modo === "fim") txt += " · novas encerradas em " + diaMes(cr.fim) + ", só revisão até a prova";
+  else txt += " · sem prova com data: " + cronCfg().novosSemPrazo + " novas por dia";
+  if(cr.folgaHoje) txt += " · hoje é dia sem estudo";
+  sub.textContent = txt;
+  /* trava dos tópicos: segue avisando qual base falta acertar */
+  const plano = cronIdsNoPlano(), abertos = {};
+  f.novas.forEach(id=>{ if(plano.has(id)){ const m = porId[id].m; abertos[m] = (abertos[m] || 0) + 1; } });
+  const presas = [];
+  if(!semNovos) cr.linhas.forEach(l=>{
+    if(l.resta > 0 && !abertos[l.m]){
+      const base = baseQueSegura(l.m);
+      if(base) presas.push(l.nome + ": acerte a base de " + base + " para abrir o próximo tópico");
     }
-    const num = document.createElement("span");
-    num.className = "dado"; num.style.cssText = "flex:0 0 auto;font-size:12px";
-    num.textContent = direita;
-    linha.appendChild(num);
-    mats.appendChild(linha);
-  };
-
-  if(rev > 0){
-    /* fase 1: revisões */
-    rot.textContent = "Revisões de hoje";
-    tit.textContent = rev + (rev === 1 ? " revisão" : " revisões");
-    const feitasHoje = Math.max(0, (E.diasTotal[hoje()] || 0) - cr.feitos);
-    barra.style.width = Math.round(feitasHoje / (feitasHoje + rev) * 100) + "%";
-    sub.textContent = !semNovos && cr.resta > 0 ? "Depois: " + novasTxt(cr.resta) : "Depois: só revisão hoje";
-    const porM = {};
-    f.revisar.forEach(id=>{ const x = porId[id]; if(x) porM[x.m] = (porM[x.m] || 0) + 1; });
-    ORDEM_MATERIAS.concat(Object.keys(porM).filter(m=> ORDEM_MATERIAS.indexOf(m) < 0))
-      .filter(m=> porM[m]).forEach(m=> linhaMateria(nomeNaTela(m), String(porM[m]), null));
-  } else {
-    /* fase 2: novas questões (ou o dia feito) */
-    rot.textContent = "Cronograma de hoje";
-    if(cr.resta > 0 && !semNovos) tit.textContent = novasTxt(cr.resta);
-    else tit.textContent = "Feito por hoje";
-    barra.style.width = (cr.cota ? Math.min(100, Math.round(cr.feitos / cr.cota * 100)) : 100) + "%";
-    let txt = numBR(cr.vistos) + " de " + numBR(cr.total) + " vistas";
-    if(cr.modo === "prazo") txt += " · novas até " + diaMes(cr.fim) + " · " + cr.dias + (cr.dias === 1 ? " dia" : " dias");
-    else if(cr.modo === "fim") txt += " · novas encerradas em " + diaMes(cr.fim) + ", só revisão até a prova";
-    else txt += " · sem prova com data: " + cronCfg().novosSemPrazo + " novas por dia";
-    if(cr.folgaHoje) txt += " · hoje é dia sem estudo";
-    sub.textContent = txt;
-    const plano = cronIdsNoPlano(), abertos = {};
-    f.novas.forEach(id=>{ if(plano.has(id)){ const m = porId[id].m; abertos[m] = (abertos[m] || 0) + 1; } });
-    const presas = [];
-    cr.linhas.forEach(l=>{
-      if(!l.cota && !l.feitos) return;          // sem parte hoje e nada feito: fora da lista
-      const cheio = Math.min(l.feitos, l.cota);
-      const extra = l.feitos > l.cota ? " (+" + (l.feitos - l.cota) + ")" : "";
-      linhaMateria(l.nome, cheio + "/" + l.cota + extra, l.cota ? cheio / l.cota : (l.feitos ? 1 : 0),
-                   l.cota > 0 && cheio >= l.cota);
-      if(l.resta > 0 && !abertos[l.m]){
-        const base = baseQueSegura(l.m);
-        if(base) presas.push(l.nome + ": acerte a base de " + base + " para abrir o próximo tópico");
-      }
-    });
-    if(presas.length){ aviso.textContent = presas.join(". ") + "."; aviso.style.display = ""; }
-  }
+  });
+  if(presas.length){ aviso.textContent = presas.join(". ") + "."; aviso.style.display = ""; }
   info.textContent = rev + " para revisar · " + numBR(cr.falta) + " novas questões no plano";
 }
 

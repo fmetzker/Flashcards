@@ -707,10 +707,10 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   restam da parte de hoje, só do plano e só do que a trava abriu
   (`fila().novas`), e o que faltar para o total do dia sai de outra matéria
   do plano.
-- **Painel em duas fases (19/12).** Com revisão vencida, o card mostra as
-  revisões por matéria e "Depois: N novas questões"; sem revisão, as novas
-  questões do dia com a sugestão por matéria. Nova errada vence hoje
-  (`INTERVALOS[0] = 0`) e traz o painel de volta para a revisão. Durante o
+- **Painel numa tela só (20/12, v353; antes eram duas fases).** O card
+  mostra juntos os dois totais do dia: "N revisões · M novas questões", sem
+  lista por matéria (pedido dele). A trava dos tópicos segue no aviso. Nova
+  errada vence hoje (`INTERVALOS[0] = 0`) e entra no total de revisões. Durante o
   estudo, o canto mostra "Revisões N · Hoje: M".
   Acabando tudo, vem o "continuar estudando" (revisão + novos do plano, sem
   parte do dia). Fora do plano (recorte do edital) não entra cartão novo

@@ -17,6 +17,18 @@ que o código já diz não vem: some.
 
 ---
 
+## Card do cronograma numa tela só (20/12, v353)
+
+- Pedido do Francisco (20/12): "remover as matérias do painel do
+  cronograma", "Já deixa as revisões e as novas programadas" e "Em vez de
+  aparecer só as revisões e depois aparecer as novas". O card de 19/12 tinha
+  duas fases (só revisões por matéria, depois novas por matéria). Agora
+  mostra os dois totais juntos e nenhuma lista por matéria; a barra conta o
+  que já saiu hoje contra o que falta. O aviso da trava dos tópicos ficou.
+  A lógica do cronograma e a tela Ajustar não mudaram.
+
+---
+
 ## Glossário de siglas e normas (19/12, v352)
 
 - Pedidos do Francisco (19/12): "Sempre que tem uma sigla como “MJSP”,
