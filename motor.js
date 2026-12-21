@@ -1892,6 +1892,13 @@ function montarLoteSessao(modo, filtro, excluir){
        com tudo que a pessoa segue ainda vencido ou liberado no plano, sem
        parte de dia nenhuma. Adiantar cartão novo do plano encurta os dias
        seguintes (a conta se refaz). Termina de vez só quando vier vazio. */
+    /* Revisão vencida que já está NESTA sessão (cartão errado agora, que volta
+       como repetição em S.pendentes) segura o "continuar estudando": antes,
+       o lote acabava, as erradas ficavam fora por já estarem na sessão, e
+       entrava questão não vista com o topo dizendo "Revisões 4" e sem novas
+       (21/12). Vazio aqui faz seguirSessao() servir a repetição primeiro;
+       o "continuar" só abre com a revisão de hoje feita de verdade. */
+    if(lista.length===0 && q.revisar.some(id=> excluir.has(id))) return [];
     if(lista.length===0){
       /* com prova em foco entre várias seguidas, cartão novo continua sendo só
          dela; a revisão segue vindo de tudo */

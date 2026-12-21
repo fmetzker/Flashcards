@@ -17,6 +17,23 @@ que o código já diz não vem: some.
 
 ---
 
+## Questão não vista com revisões pendentes no topo (v357, 21/12)
+
+- Francisco (21/12, 04:43): "Eu não tinha nenhuma nova, mas apareceu uma". O
+  topo dizia "Revisões 4 · Hoje: 162", sem novas, e veio o de55794d83 (CPP
+  art. 303) como "Não vista".
+- Causa (conferida em eventos_resposta): as 4 revisões eram questões novas
+  erradas nos 4 cartões anteriores, esperando a repetição em S.pendentes (5 a
+  10 cartões à frente). O lote acabou ali; montarLoteSessao() tirava as 4 por
+  já estarem na sessão, a parte de hoje estava zerada, e o lote vazio abria o
+  "continuar estudando", que traz questão não vista.
+- Correção: o "continuar estudando" só abre quando não há revisão vencida
+  dentro da sessão; com ela, o lote volta vazio e seguirSessao() serve a
+  repetição. Se alguma revisão vencida ficar na sessão sem repetição marcada,
+  ela volta antes da tela de fim.
+
+---
+
 ## Novas questões no topo e degradê dos botões mais curto (v356, 20/12)
 
 - Pedido do Francisco (20/12): "Gostaria que adicionasse também quantas

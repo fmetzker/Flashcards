@@ -3729,6 +3729,13 @@ function seguirSessao(){
     return;
   }
   if(mais.length===0){
+    /* revisão vencida que ficou presa nesta sessão sem repetição marcada
+       (montarLoteSessao não reabre o que já está na sessão): volta agora,
+       em vez de fechar com o topo ainda mostrando revisões (21/12) */
+    if(S.modo === "normal"){
+      const presas = fila().revisar.filter(id=> S.lista.indexOf(id) >= 0);
+      if(presas.length){ S.lista = S.lista.concat(presas); mostrarQuestao(); return; }
+    }
     /* no "Estudar", o fim de tudo vira uma tela com o resultado, em vez de
        um alert() que joga direto no Início */
     if(S.modo === "normal"){ mostrarFim(); return; }

@@ -421,11 +421,32 @@ module.exports = function (APP, t) {
     APP.E.cronograma = { folgas: [APP.hoje()], versao: 1 };
     const lote1 = APP.montarLoteSessao('normal', null, new Set());
     t.igual(novosDa(lote1, 'matematica').length, 0, 'dia sem parte de novos: o lote é só revisão');
+    /* revisão respondida (acertou): sai do dia */
+    ids.forEach(id => { APP.E.cartoes[id].prox = APP.somarDias(APP.hoje(), 3); });
     const lote = APP.montarLoteSessao('normal', null, new Set(ids));
     APP.E.cronograma = null;
     ids.forEach(id => t.ok(lote1.includes(id), 'revisão vencida sumiu'));
     t.igual(novosDa(lote, 'enfermagem').length, 0, 'cartão novo fora do foco entrou depois da meta');
     t.ok(novosDa(lote, 'matematica').length > 0, 'a prova em foco devia continuar oferecendo cartão novo');
+  });
+
+  t.teste('revisão vencida na sessão (repetição de errada) segura o continuar estudando', async () => {
+    /* 21/12: errou as últimas novas da parte do dia, elas esperavam a
+       repetição, o lote acabou e veio questão não vista com o topo dizendo
+       "Revisões 4" e sem novas */
+    await APP.montar({ concursos: ['cfaq-moc-mom'] });
+    await semFila(async () => {
+      APP.abrirEscada();
+      const ids = daMateria('matematica', 2);
+      vencer(ids);
+      APP.E.cronograma = { folgas: [APP.hoje()], versao: 1 };
+      const lote = APP.montarLoteSessao('normal', null, new Set(ids));
+      t.igual(lote.length, 0, 'com revisão vencida na sessão, o lote fica vazio para a repetição vir antes');
+      ids.forEach(id => { APP.E.cartoes[id].prox = APP.somarDias(APP.hoje(), 1); });
+      const depois = APP.montarLoteSessao('normal', null, new Set(ids));
+      APP.E.cronograma = null;
+      t.ok(depois.some(id => !APP.E.cartoes[id]), 'revisão feita: o continuar estudando volta a trazer não vista');
+    });
   });
 
   t.teste('revisão já na sessão não abre vaga para cartão novo fora do foco', async () => {
