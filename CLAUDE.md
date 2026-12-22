@@ -18,14 +18,16 @@
 > era assim", "descoberto em setembro") vai para o histórico.
 
 Aplicativo web de questões com repetição espaçada, contas e banco
-colaborativo. Hoje atende seis concursos: Enfermeiro/Volta Redonda (edital
+colaborativo. Hoje atende sete concursos: Enfermeiro/Volta Redonda (edital
 003/2026-SMA, prova reaplicada em 29/11/2026), CAAQ-CDM e CAAQ-ELT/Marinha (mesma
 estrutura de prova, datas provisórias até os editais novos), ASON/Marinha (nível
 superior, data provisória), CFAQ-MOC/MOM/Marinha
 (Moço de Convés e Moço de Máquinas, mesma prova; **pré-edital**, com base
 nas Normas CPES 2026 enquanto a Capitania da conta não abre o PS) e Guarda
 Civil Municipal/Angra dos Reis (edital 01/2026, IDIB, prova prevista para
-31/01/2027). Novo
+31/01/2027) e Policial Rodoviário Federal (**pré-edital e vazio**: sem
+matérias nem composição até sair o edital; data é estimativa do Francisco,
+meados de 2027). Novo
 concurso é editar `concursos.json` — não exige mexer no código.
 
 Os cargos da Transpetro (Moço de Máquinas, Enfermagem do Trabalho e

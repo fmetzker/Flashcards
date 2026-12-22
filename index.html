@@ -4204,6 +4204,15 @@ const daProva = (bl, q) => blocoDe(q)===bl.id && noEscopo(bl.topicosSimulado || 
 const disponivel = bl => BANCO.filter(q=>daProva(bl, q)).length;
 
 function pintarSimuladoInicio(){
+  /* concurso pré-edital cadastrado vazio (sem blocos, sem duração nem regra
+     de aprovação, regra 11): não há prova para imitar ainda */
+  if(!BLOCOS.length){
+    document.getElementById("simulado-sub").textContent = "Este concurso ainda não tem matérias cadastradas";
+    document.getElementById("simulado-composicao").innerHTML = "";
+    document.getElementById("simulado-aviso").innerHTML =
+      '<div class="alerta">O simulado fica disponível quando sair o edital e as matérias forem cadastradas.</div>';
+    return;
+  }
   const horas = CONCURSO.duracaoMin/60;
   document.getElementById("simulado-sub").textContent =
     totalProva()+" questões · "+(horas%1 ? CONCURSO.duracaoMin+" minutos" : horas+(horas===1?" hora":" horas"))+

@@ -405,6 +405,18 @@
         "nenhumBlocoZerado": true,
         "desempate": "Aprovado com pelo menos 50% dos 80 pontos, 1 ponto em cada disciplina de Conhecimentos Gerais e 2 pontos em Conhecimentos Específicos, ou seja, nenhum bloco zerado (item 14.6). A nota final soma prova objetiva, redação e curso de formação (item 25.1). Em caso de empate, vale primeiro a idade de 60 anos ou mais, depois a maior nota em Conhecimentos Específicos, em Direito Administrativo e Constitucional, em Português, em Raciocínio Lógico-Matemático e em Informática, depois a maior idade e o exercício da função de jurado (item 25.3)."
       }
+    },
+    {
+      "id": "prf",
+      "tipo": "concurso-publico",
+      "cargo": "Policial Rodoviário Federal",
+      "orgao": "Polícia Rodoviária Federal",
+      "banca": "Banca a definir",
+      "edital": "PRÉ-EDITAL: ainda não há edital publicado. Curso cadastrado vazio, sem matérias nem composição de prova, até sair o edital (regra 11). Data abaixo é PROVISÓRIA: estimativa do Francisco para a prova (meados de 2027), não vem de fonte oficial.",
+      "data": "2027-06-30",
+      "inicio": "2026-12-22",
+      "blocos": [],
+      "aprovacao": {}
     }
   ]
 }

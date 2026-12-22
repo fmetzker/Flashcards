@@ -17,6 +17,20 @@ que o código já diz não vem: some.
 
 ---
 
+## Curso da PRF cadastrado vazio (v358, 22/12)
+
+- Francisco (22/12): "Crie um curso da Policia Rodoviária Federal pré
+  edital. Mas pode deixar vazio por hora" e, para a data, "metade do ano que
+  vem". Entrou em `concursos.json` como `prf`, com `blocos` vazio,
+  `aprovacao` vazia, sem `duracaoMin` e data 30/06/2027 marcada como
+  estimativa dele (regra 11: nada de edital inventado).
+- Ninguém passa a segui-lo sozinho: o administrador marca em Ajustes, e a
+  conta comum só vê se ele liberar em Pessoas. Com a GCM junto, o foco e o
+  cronograma seguem na GCM (prova mais próxima).
+- Seguindo só a PRF, a tela do simulado mostrava "0 questões · NaN horas" e
+  "Aprovação undefined". Agora avisa que o simulado aparece quando sair o
+  edital.
+
 ## Questão não vista com revisões pendentes no topo (v357, 21/12)
 
 - Francisco (21/12, 04:43): "Eu não tinha nenhuma nova, mas apareceu uma". O
