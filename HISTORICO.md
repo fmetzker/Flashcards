@@ -17,6 +17,29 @@ que o código já diz não vem: some.
 
 ---
 
+## Português da PRF pré-edital (v360, 22/12)
+
+- Francisco (22/12): "crie a matéria de português para prf", sem "uma
+  quantidade absurda de cartões", e "Crie usando os pdfs 1 por 1". Os 11 PDFs
+  dele (Português para PRF, Estratégia) foram abertos um por vez. Os de
+  conectivos, pontuação, semântica e interpretação passam de 10 MB: o
+  download do Drive recusa, e o texto veio pela leitura do Drive, que para na
+  página 80 (desses quatro ficaram sem leitura as páginas 80 em diante, quase
+  só questões comentadas e, em conectivos, concessivas e consecutivas).
+  Saíram 91 cartões de Português e 7 de redação oficial, nos tópicos que já
+  existiam.
+- O curso `prf` ganhou o bloco `lp` (portugues + redacao). As 18 questões são as
+  da prova de 2021 (itens 9 a 26: 13 de texto e gramática, 5 de redação oficial),
+  não de edital novo; o programa é o do Edital nº 1/2021 (Cebraspe). Recorte:
+  tópicos inteiros onde o Cebraspe mais cobra e, no resto, os cartões que a GCM
+  já usa mais os novos. 563 cartões, 342 deles já no estudo da GCM.
+- Sem `duracaoMin` nem regra de aprovação, o simulado segue desligado
+  (pintarSimuladoInicio e o botão olham `duracaoMin`).
+- Seguindo GCM e PRF juntos, o cronograma de Português da GCM passa de 331 para
+  cerca de 545 cartões até 31/01, mesmo com foco na GCM (recorteDaFila une os recortes de
+  todos os concursos seguidos). Por isso a recomendação é seguir a PRF só depois
+  da prova da GCM.
+
 ## Curso da PRF cadastrado vazio (v358, 22/12)
 
 - Francisco (22/12): "Crie um curso da Policia Rodoviária Federal pré

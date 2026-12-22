@@ -412,10 +412,61 @@
       "cargo": "Policial Rodoviário Federal",
       "orgao": "Polícia Rodoviária Federal",
       "banca": "Banca a definir",
-      "edital": "PRÉ-EDITAL: ainda não há edital publicado. Curso cadastrado vazio, sem matérias nem composição de prova, até sair o edital (regra 11). Data abaixo é PROVISÓRIA: estimativa do Francisco para a prova (meados de 2027), não vem de fonte oficial.",
+      "edital": "PRÉ-EDITAL: ainda não há edital publicado nem banca definida. Por enquanto só Língua Portuguesa está cadastrada, com base no último concurso: Edital nº 1/2021 – PRF (Cebraspe, 18/01/2021), em que a prova objetiva teve 120 itens de julgar certo ou errado (+1 acerto, −1 erro), em três blocos; Português fica no Bloco I (55 itens, junto com RLM, Informática, Física, Ética, Geopolítica e língua estrangeira), e a prova discursiva é um texto dissertativo de até 30 linhas (20 pontos, NPD = NC − 4 × NE/TL). As 18 questões do bloco abaixo vêm do caderno de 2021 (itens 9 a 26: 13 de texto e gramática e 5 de redação oficial), não de edital novo. Sem duração nem regra de aprovação até sair o edital, o simulado fica desligado. Data abaixo é PROVISÓRIA: estimativa do Francisco para a prova (meados de 2027), não vem de fonte oficial.",
       "data": "2027-06-30",
       "inicio": "2026-12-22",
-      "blocos": [],
+      "blocos": [
+        {
+          "id": "lp",
+          "nome": "Língua Portuguesa",
+          "questoes": 18,
+          "materias": [
+            "portugues",
+            "redacao"
+          ],
+          "topicos": [
+            "Reescrita", "Coesão", "Colocação pronominal", "Pontuação", "Concordância", "Regência", "Crase", "Flexão verbal|Tempo e modo",
+            "Redação oficial", "#2663ebeb82", "#4220e9437e", "#4230f69ede", "#436810060e", "#4bfe17e7a3", "#6f73bfc0ac", "#8505354b20",
+            "#9e3691864b", "#a09354a669", "#a443c0f65b", "#bacf3a2092", "#bbecb9e390", "#c26bbce981", "#cf90493482", "#0c72014662",
+            "#544f1a67e3", "#743f054782", "#7de1f2ff1e", "#e2036ec0c2", "#ea8a4b4cb0", "#463da27c76", "#42862e830b", "#981834c2d0",
+            "#a3a878caa9", "#ca86bd667a", "#d31e11b685", "#38b30454d1", "#5d4484e4da", "#63ba4f957d", "#74022ec980", "#93f51cf15f",
+            "#efcefc23c9", "#3da16b55ff", "#febb90e339", "#2c9b7cd283", "#748882bc13", "#bd063e91ba", "#cf01600a53", "#46e3cc9041",
+            "#023d58a566", "#72253d8bf7", "#969f8905c4", "#46ac115296", "#e24d0de63f", "#e58960e274", "#e84b524856", "#e9d137c6be",
+            "#93b0d4366f", "#b9e884eebf", "#0d257d031b", "#5fedbbc95d", "#62736ed750", "#899825c110", "#bb75106a4c", "#e0c3f4e0c3",
+            "#14188b38d2", "#175580a688", "#2145a9716d", "#2e84d8cb7f", "#ccc12f7df3", "#d8aa8d5f05", "#4471f310c7", "#58fc37b4c7",
+            "#a018771e8f", "#ac925b219b", "#d992a44c84", "#f5f287040f", "#046b6f318d", "#0e38b0b8b3", "#20a3b1d515", "#6592761d05",
+            "#8edc675100", "#9a7463d713", "#cc4863c771", "#ce0c4ad6bb", "#20e2f11f34", "#66e2b8463d", "#7bd68b5221", "#90f3f853ec",
+            "#97e8584047", "#fa86e1e089", "#5fae8fb777", "#d5886b9e9a", "#e5b7525a76", "#ee18f4dfaf", "#942c5f5538", "#09e6dba070",
+            "#0d29e5c38c", "#44b7b09f97", "#ee66032eaa", "#a79778e0da", "#cc6805c8d6", "#d7d12b38bf", "#eaaba2b06e", "#251d1609e3",
+            "#28ca8bd375", "#6d39ef6433", "#a6a1da85cd", "#c44275c8cb", "#0a84bdc549", "#54fab64b03", "#b436e05e31", "#bad2334fde",
+            "#ddc38faa9e", "#5a652b2590", "#969a4e216e", "#bd66f0de57", "#d43adb6f15", "#152ebad2be", "#36968489af", "#3faa102cca",
+            "#b8575767a0", "#0bf4219550", "#0ed34bcb4a", "#110ad328a4", "#197bca5975", "#1b7d5ac5d4", "#23c9dcbcb9", "#4c41ed0f1f",
+            "#57a6742a2c", "#5cb3e7184c", "#730cde3fa6", "#88ced120f7", "#9aeb355ed1", "#c37ead8ace", "#c46f283c9e", "#d71bd4e409",
+            "#d9e8d917d9", "#081e30ed3d", "#0e5f7388a4", "#11b0b40d44", "#3759f4c91d", "#72ca3a04a4", "#8415d10ef6", "#8642ef063b",
+            "#91b402aa1b", "#9f55d9293a", "#ab7893e82c", "#b0e7d29732", "#b810dec0b5", "#6ddf8b1cad", "#9b192fcd03", "#7b7bcb2039",
+            "#a995ee07c3", "#ec4b5f37b3", "#d401210533", "#0a7cdf665a", "#43218db62f", "#819dc94e87", "#a13616f568", "#1e1cae5a1b",
+            "#e3abb33d6e", "#04073f3333", "#12ca37f9b4", "#caa480ba55", "#58ec10e473", "#68ac9095e8", "#8435e4301b", "#87a71f352b",
+            "#a96cd04e82", "#c0c16c2c4d", "#d0e77856fe", "#d12bf6d6de", "#dd9f71c31f", "#e6781fe34a", "#ee83b1ee23", "#6036c098cb",
+            "#f233104b72", "#2e7323d8d3", "#3c6d2b24b3", "#45c674875a", "#59e8326e1c", "#5ef60f4b0e", "#77b78e52d7", "#7a84ab948e",
+            "#8c31933017", "#8f507fc78a", "#98e971cd92", "#aef07ce7d1", "#c5cc5dfaa4", "#c696d06103", "#d3b5e0f752", "#d5bcb62fa0",
+            "#daa223a0eb", "#e09506b37d", "#f56cc7fce8", "#fc6898c339", "#15bc90535d", "#2932d6cb42", "#293429b531", "#29dc120731",
+            "#29e94447f8", "#3062a4cb8f", "#341082851e", "#7e50012037", "#8636035d77", "#a1c584d5eb", "#bef813e9b6", "#eb285b30f5",
+            "#f4f4645059", "#010c489a22", "#1ca4b5f2a9", "#63bdc437b8", "#69dcde1032", "#8ef4ff0520", "#c34a1f433c", "#c917018661",
+            "#fd1560a81c", "#13077486ba", "#4c336e3aae", "#bed61aaee4", "#6e4a66d512", "#d9be55ef88", "#dec7a0f45c", "#51bd7d327a",
+            "#251180baf8", "#a1be75be49", "#b1da18e572", "#4403cf9388", "#bc767a23c6", "#69ef1b5776", "#3205a50e43", "#70ba193a4d",
+            "#ea7d888d78", "#a66285ef13", "#4f326d2087", "#20d4a88efa", "#f25e104e44", "#862b796220", "#213293d583", "#dac4377611",
+            "#49fc77bea4", "#e89d0de083", "#12dc55a3b0", "#936e2e2e41", "#70eb79b1bb", "#f07010b835", "#7ea0311201", "#aa924bce1a",
+            "#6a25f4f955", "#99f21cd5ec", "#d870ec7454", "#8ccecc5e4d", "#3951cbfe0d", "#f7b6b08d9c", "#38a283919a", "#8c7f7ee89f",
+            "#1091a9bdad", "#84fe7be258", "#7cf77a196a", "#f4ca4ab77a", "#24a1c1cef9", "#bd32db2123", "#7171ae2945", "#364cac5952",
+            "#ac3290dc7a", "#70b9180ec6", "#bf595ca142", "#43295080b2", "#f1dffd4381", "#552e0c2128", "#1359ce663e", "#df3fa056ef",
+            "#a0f99909de", "#ae948d054e", "#e07c37e85a", "#5746333815", "#bd5a2b5ef1", "#7801f5e3bd", "#4d3f1d5f69", "#e6fccc64ea",
+            "#3c679a08ff", "#03709b7688", "#f8177f6c00", "#f751cfd85e", "#15e4d9cc76", "#a8ffdc59df", "#2d40c18790", "#61ee8c3381",
+            "#d6e8995a5e", "#3fccf0074e", "#85e6fbf9ce", "#e709626b3f", "#e02e100b6a", "#0d13c41010", "#b0ff99ad35", "#2269d5b631",
+            "#17644cf899", "#17e05a57eb", "#455a4fdf0b", "#43297eb2a2", "#d0439e69b5", "#66eea2b27d", "#26ca898604"
+          ],
+          "_topicos": "Recorte pré-edital, conteúdo de Língua Portuguesa do Edital nº 1/2021 – PRF (Cebraspe): compreensão e interpretação, tipos e gêneros, ortografia oficial, coesão (referenciação, conectores, tempos e modos verbais), morfossintaxe (classes de palavras, coordenação e subordinação, pontuação, concordância, regência, crase, colocação pronominal), reescrita (significação, substituição, reorganização, formalidade) e correspondência oficial pelo Manual de Redação da Presidência. Tópicos inteiros onde o Cebraspe mais cobra (reescrita, coesão, colocação, pontuação, concordância, regência, crase, tempos e modos e redação oficial); no resto, os cartões que a GCM já usa (menos figuras de linguagem, fora do programa) e os 91 escritos para a PRF em 22/12 (material Português para PRF, da Estratégia, e caderno de 2021). Ficam de fora fonética, formação de palavras, figuras de linguagem, intertextualidade, variação linguística e divisões da gramática: o programa de 2021 não os cita."
+        }
+      ],
       "aprovacao": {}
     }
   ]

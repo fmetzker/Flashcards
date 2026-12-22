@@ -2523,7 +2523,7 @@ function rodape(nome){
     b("Voltar ao início", sairDoEstudo, "verde");
   } else if(nome==="simulado-inicio"){
     b("Voltar", ()=>ir("inicio"), "fantasma");
-    if(BANCO_FOCO_PRONTO && BANCO.length>=20) b("Começar simulado", iniciarSimulado, "verde");
+    if(BANCO_FOCO_PRONTO && BANCO.length>=20 && BLOCOS.length && CONCURSO.duracaoMin) b("Começar simulado", iniciarSimulado, "verde");
   } else if(nome==="simulado"){
     box.classList.remove("ativa");
   } else if(nome==="login" || nome==="espera" || nome==="escolher-concurso"){
@@ -4204,10 +4204,13 @@ const daProva = (bl, q) => blocoDe(q)===bl.id && noEscopo(bl.topicosSimulado || 
 const disponivel = bl => BANCO.filter(q=>daProva(bl, q)).length;
 
 function pintarSimuladoInicio(){
-  /* concurso pré-edital cadastrado vazio (sem blocos, sem duração nem regra
-     de aprovação, regra 11): não há prova para imitar ainda */
-  if(!BLOCOS.length){
-    document.getElementById("simulado-sub").textContent = "Este concurso ainda não tem matérias cadastradas";
+  /* concurso pré-edital (regra 11): sem blocos, ou com matérias tiradas do
+     edital anterior mas sem duração nem regra de aprovação (a PRF). Não há
+     prova para imitar ainda */
+  if(!BLOCOS.length || !CONCURSO.duracaoMin){
+    document.getElementById("simulado-sub").textContent = BLOCOS.length
+      ? "Este concurso ainda não tem edital publicado"
+      : "Este concurso ainda não tem matérias cadastradas";
     document.getElementById("simulado-composicao").innerHTML = "";
     document.getElementById("simulado-aviso").innerHTML =
       '<div class="alerta">O simulado fica disponível quando sair o edital e as matérias forem cadastradas.</div>';
