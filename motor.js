@@ -1261,12 +1261,12 @@ function dominioGeral(){
 function notaRanking(ativa){
   const valeId = ativa || (id => !!porId[id]);
   let pontos = 0, atrasadas = 0;
-  const vence = {};
+  const vence = {}, idsAtrasadas = [];
   Object.keys(E.cartoes).forEach(id => {
     if(!valeId(id)) return;
     const c = E.cartoes[id];
     const caixa = Math.max(1, Math.min(CAIXA_MAX, c.caixa || 1));
-    if(atrasoDe(c) >= ATRASO_FORA_DO_RANKING){ if(caixa > 1) atrasadas++; return; }
+    if(atrasoDe(c) >= ATRASO_FORA_DO_RANKING){ if(caixa > 1){ atrasadas++; idsAtrasadas.push(id); } return; }
     if(caixa < 2) return;
     pontos += caixa - 1;
     if(c.prox){
@@ -1274,7 +1274,7 @@ function notaRanking(ativa){
       vence[dia] = (vence[dia] || 0) + caixa - 1;
     }
   });
-  return {pontos, atrasadas, vence};
+  return {pontos, atrasadas, vence, idsAtrasadas};
 }
 /* espaços repetidos viram um, pontas somem, corta no tamanho que o servidor aceita */
 function limparApelido(s){

@@ -6057,10 +6057,20 @@ async function pintarRanking(){
   const nota = notaRanking(ativa || undefined);
   meu.textContent = textoPontos(nota.pontos);
   const atr = document.getElementById("ranking-atrasadas");
-  atr.style.display = nota.atrasadas ? "" : "none";
-  atr.textContent = nota.atrasadas === 1
+  /* separa as que o app mostra para revisar (curso seguido, recorte do
+     edital) das que ficaram fora dele: essas não voltam pela fila */
+  const dentro = filtroInscricao();
+  const revisaveis = nota.idsAtrasadas.filter(id => dentro(porId[id])).length;
+  const fora = nota.atrasadas - revisaveis;
+  const frases = [];
+  if(revisaveis) frases.push(revisaveis === 1
     ? "1 questão com 7 dias ou mais de atraso não está contando. Revise para ela voltar a valer."
-    : nota.atrasadas+" questões com 7 dias ou mais de atraso não estão contando. Revise para elas voltarem a valer.";
+    : revisaveis+" questões com 7 dias ou mais de atraso não estão contando. Revise para elas voltarem a valer.");
+  if(fora) frases.push(fora === 1
+    ? "1 questão atrasada é de assunto fora do que você segue hoje, e o app não a mostra para revisar."
+    : fora+" questões atrasadas são de assuntos fora do que você segue hoje, e o app não as mostra para revisar.");
+  atr.style.display = frases.length ? "" : "none";
+  atr.textContent = frases.join(" ");
   await enviarNotaRanking();   // a lista já sai com a nota de agora
   receberRanking();
   let linhas;

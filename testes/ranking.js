@@ -44,9 +44,9 @@ module.exports = function (APP, t) {
     const q = APP.BANCO[0];
     const comAtraso = dias => ({ caixa: 8, acertos: 3, erros: 0, prox: APP.somarDias(APP.hoje(), -dias) });
     APP.E.cartoes = { [q.id]: comAtraso(6) };
-    t.igual(APP.notaRanking(), { pontos: 7, atrasadas: 0, vence: { [APP.somarDias(APP.hoje(), 1)]: 7 } }, '6 dias de atraso ainda conta, e vence amanhã');
+    t.igual(APP.notaRanking(), { pontos: 7, atrasadas: 0, vence: { [APP.somarDias(APP.hoje(), 1)]: 7 }, idsAtrasadas: [] }, '6 dias de atraso ainda conta, e vence amanhã');
     APP.E.cartoes = { [q.id]: comAtraso(APP.ATRASO_FORA_DO_RANKING) };
-    t.igual(APP.notaRanking(), { pontos: 0, atrasadas: 1, vence: {} }, '7 dias de atraso não conta');
+    t.igual(APP.notaRanking(), { pontos: 0, atrasadas: 1, vence: {}, idsAtrasadas: [q.id] }, '7 dias de atraso não conta');
     APP.E.cartoes = { [q.id]: { caixa: 1, acertos: 0, erros: 2, prox: APP.somarDias(APP.hoje(), -30) } };
     t.igual(APP.notaRanking().atrasadas, 0, 'caixa 1 atrasada não perde ponto nenhum, não entra no aviso');
   });
