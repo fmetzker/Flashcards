@@ -351,6 +351,12 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
    revisão é o que já entrou na repetição espaçada, mesmo sinal */
 .tag.azul{background:var(--azul-luz);color:var(--azul)}
 .tag.teimosa{background:var(--coral-luz);color:var(--coral)}
+/* Estatísticas, "Questões que você sempre erra": uma linha por questão */
+.teim{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--traco);font-size:14px}
+.teim .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teim .n{flex:none;font-family:var(--dado);font-size:13px;color:var(--tinta2)}
+.teim-mais summary{list-style:none;cursor:pointer;color:var(--tinta2);font-size:13px;padding:8px 0 2px}
+.teim-mais summary::-webkit-details-marker{display:none}
 .cabQ .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
 
 .crono{font-family:var(--dado);font-size:15px;font-weight:600}
@@ -651,7 +657,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
   <div class="card">
     <div class="rotulo">Questões que você sempre erra</div>
-    <div class="aviso" style="margin-top:0">Errou 4 vezes ou mais, em pelo menos 40% das respostas. Saem daqui sozinhas quando você passa a acertar.</div>
+    <div class="aviso" style="margin-top:0">Erradas 4 vezes ou mais, em 40% das respostas ou mais. Saem sozinhas com 3 acertos seguidos.</div>
     <div id="stats-teimosas"></div>
   </div>
 
@@ -4503,37 +4509,45 @@ function pintarStats(){
 }
 
 /* Lista das questões que a pessoa sempre erra (ehTeimosa, motor.js), as
-   mais erradas primeiro, com o botão de revisar só elas à parte. Mostra as
-   primeiras 15; o resto entra na revisão do mesmo jeito. */
+   mais erradas primeiro, com o botão de revisar só elas à parte. Compacta
+   (pedido do Francisco, 23/12: a lista deixava as Estatísticas grandes
+   demais): uma linha por questão, só o começo do enunciado e "erros de
+   respostas"; aparecem as 3 primeiras e o resto fica recolhido em
+   "Ver as outras N". */
+const TEIMOSAS_A_MOSTRA = 3;
+let teimosasAbertas = false;
 function pintarTeimosas(){
   const box = document.getElementById("stats-teimosas"); if(!box) return;
   box.innerHTML = "";
   const ids = listaTeimosas();
   if(!ids.length){
-    box.innerHTML = '<div class="vazio">Nenhuma por enquanto.</div>';
+    box.innerHTML = '<div class="aviso">Nenhuma por enquanto.</div>';
     return;
   }
-  ids.slice(0, 15).forEach(id=>{
+  const linha = id=>{
     const q = porId[id], c = E.cartoes[id];
-    const linha = document.createElement("div"); linha.className = "stat";
-    const esq = document.createElement("span");
-    const txt = document.createElement("div");
-    const enun = String(q.q || "").replace(/\s+/g, " ");
-    txt.textContent = enun.length > 90 ? enun.slice(0, 88)+"…" : enun;
-    const sob = document.createElement("div");
-    sob.style.cssText = "font-size:11.5px;color:var(--tinta2)";
-    sob.textContent = ((MATERIAS[q.m]||{}).nome || q.m)+" · "+(q.s || q.t);
-    esq.appendChild(txt); esq.appendChild(sob);
+    const l = document.createElement("div"); l.className = "teim";
+    const txt = document.createElement("span"); txt.className = "txt";
+    txt.textContent = String(q.q || "").replace(/\s+/g, " ");
+    txt.title = ((MATERIAS[q.m]||{}).nome || q.m)+" · "+(q.s || q.t);
     const n = document.createElement("span"); n.className = "n";
     n.textContent = c.erros+" de "+(c.acertos+c.erros);
     n.title = "erros de respostas";
-    linha.appendChild(esq); linha.appendChild(n);
-    box.appendChild(linha);
-  });
-  if(ids.length > 15){
-    const mais = document.createElement("div"); mais.className = "aviso";
-    mais.textContent = "e mais "+(ids.length-15)+". Todas entram na revisão abaixo.";
-    box.appendChild(mais);
+    l.appendChild(txt); l.appendChild(n);
+    return l;
+  };
+  ids.slice(0, TEIMOSAS_A_MOSTRA).forEach(id=>box.appendChild(linha(id)));
+  const resto = ids.length - TEIMOSAS_A_MOSTRA;
+  if(resto > 0){
+    const det = document.createElement("details"); det.className = "teim-mais";
+    const sm = document.createElement("summary");
+    const rotulo = ()=>{ sm.textContent = det.open ? "Esconder" : "Ver as outras "+resto; };
+    det.appendChild(sm);
+    ids.slice(TEIMOSAS_A_MOSTRA).forEach(id=>det.appendChild(linha(id)));
+    det.open = teimosasAbertas;
+    rotulo();
+    det.addEventListener("toggle", ()=>{ teimosasAbertas = det.open; rotulo(); });
+    box.appendChild(det);
   }
   const bt = document.createElement("button");
   bt.className = "pequeno"; bt.style.cssText = "width:100%;margin-top:10px";

@@ -17,6 +17,18 @@ que o código já diz não vem: some.
 
 ---
 
+## Questões que você sempre erra: lista compacta (v362, 23/12)
+
+- Francisco (23/12): "Arrume a forma como é listada as questões que sempre
+  erro. Deixou as estatísticas muito grande".
+- Antes eram até 15 questões, cada uma com até 90 caracteres do enunciado
+  (duas ou três linhas no iPhone) e mais uma linha de matéria e assunto.
+- Agora cada questão ocupa uma linha só (o enunciado é cortado pelo CSS, com
+  reticências), com "erros de respostas" à direita; aparecem as 3 mais
+  erradas e o resto fica recolhido em "Ver as outras N" (todas, sem o teto
+  de 15). Matéria e assunto saíram da tela. O texto de explicação ficou
+  mais curto.
+
 ## Pessoas: uma pessoa por tela, com Salvar (v361, 23/12)
 
 - Francisco (23/12): "Quando eu vou editar uma pessoa, continua aparecendo as
