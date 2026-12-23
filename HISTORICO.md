@@ -28,6 +28,13 @@ que o código já diz não vem: some.
 
 ## Ranking (v364, 23/12)
 
+- v366 (23/12, mesmo dia): a lista em porcentagem trocou para pontos.
+  Francisco: "O ranking está em porcentagem. Gostaria que convertesse em
+  pontos e desse o número. Pessoas cadastradas em cursos diferentes
+  deveriam poder concorrer no ranking por quantidade de pontos. Oculte o
+  curso que a pessoa estuda. É irrelevante". Cada questão vale caixa − 1,
+  sem dividir pelo tamanho do curso; perfis.ranking_pct e ranking_curso
+  saíram, entrou ranking_pontos.
 - Francisco (23/12): "Gostaria de criar um ranking no app. Me ajude a fazer
   de uma forma justa. Pensei em fazer pela quantidade de questões que
   estejam pelo menos em uma certa caixa". Propostas: dominadas em %,

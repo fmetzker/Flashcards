@@ -1,5 +1,5 @@
 /* Ranking (pedido do Francisco, 23/12; ele escolheu "o domínio das
-   estatísticas"). Cobra dominioGeral(), limparApelido() e cursoDoRanking(),
+   estatísticas"). Cobra dominioGeral(), notaRanking() e limparApelido(),
    no motor.js. Quem entra na lista (apelido, últimos 7 dias) é o servidor
    que decide: função ranking(), schema.sql 2.8. */
 module.exports = function (APP, t) {
@@ -83,14 +83,21 @@ module.exports = function (APP, t) {
     t.igual(APP.APELIDO_MAX, 20, 'o mesmo limite do check em perfis.ranking_apelido');
   });
 
-  t.teste('o curso mostrado é o cargo dos concursos seguidos', async () => {
+  t.teste('pontos: cada questão vale caixa − 1, somados sem dividir pelo tamanho do curso', async () => {
     await APP.montar();
-    const [a, b] = APP.CONCURSOS;
-    await APP.montar({ concursos: [a.id] });
-    t.igual(APP.cursoDoRanking(), a.cargo);
-    await APP.montar({ concursos: [a.id, b.id] });
-    t.igual(APP.cursoDoRanking(), a.cargo + ' + ' + b.cargo);
-    await APP.montar({ concursos: [] });
-    t.igual(APP.cursoDoRanking(), '', 'sem nada seguido, sem curso');
+    await APP.montar({ concursos: [APP.CONCURSOS[0].id] });
+    const dentro = APP.filtroInscricao();
+    const [a, b, c] = APP.BANCO.filter(q => dentro(q));
+    const em = dias => APP.somarDias(APP.hoje(), dias);
+    APP.E.cartoes = {};
+    t.igual(APP.notaRanking().pontos, 0, 'nada visto, 0 pontos');
+    APP.E.cartoes = {
+      [a.id]: { caixa: 8, acertos: 5, erros: 0, prox: em(10) },
+      [b.id]: { caixa: 3, acertos: 2, erros: 0, prox: em(1) },
+      [c.id]: { caixa: 1, acertos: 0, erros: 1, prox: em(0) },
+    };
+    t.igual(APP.notaRanking().pontos, 7 + 2 + 0, 'caixa 8 = 7, caixa 3 = 2, caixa 1 = 0');
+    APP.E.cartoes[a.id].prox = em(-APP.ATRASO_FORA_DO_RANKING);
+    t.igual(APP.notaRanking().pontos, 2, 'a de 7 dias de atraso deixa de valer');
   });
 };

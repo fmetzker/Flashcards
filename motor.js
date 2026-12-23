@@ -1228,8 +1228,12 @@ function dominioDe(questoes){
    questões não vale mais pontos. Quem entra na lista é decidido no servidor
    (função ranking(), schema.sql 2.8): todas as contas aprovadas aparecem, e
    entra na classificação quem respondeu alguma questão nos últimos 7 dias.
-   A nota do ranking é notaRanking(): o mesmo domínio, mas a questão com
-   revisão atrasada ATRASO_FORA_DO_RANKING dias ou mais vale 0 (pedido do
+   Os pontos do ranking saem de notaRanking(): cada questão do curso vale
+   caixa − 1 pontos (0 a 7, o mesmo degrau do domínio), e pessoas de cursos
+   diferentes concorrem pela soma (pedido do Francisco, 23/12: "Gostaria que
+   convertesse em pontos e desse o número. Pessoas cadastradas em cursos
+   diferentes deveriam poder concorrer no ranking por quantidade de pontos").
+   A questão com revisão atrasada ATRASO_FORA_DO_RANKING dias ou mais vale 0 (pedido do
    Francisco, 23/12: "As questões com atraso igual ou superior a 7 dias não
    contam no ranking"). Ela continua no total, senão atrasar subiria a nota.
    Vale também para revisão de assunto ainda bloqueado (palavras dele: "perde
@@ -1246,17 +1250,11 @@ function notaRanking(){
   const atrasada = q => atrasoDe(E.cartoes[q.id]) >= ATRASO_FORA_DO_RANKING;
   const valem = dominioDe(doCurso.filter(q => !atrasada(q)));
   const n = doCurso.length;
-  return {n, pct: n ? valem.soma / n * 100 : 0, atrasadas: n - valem.n};
+  return {n, pct: n ? valem.soma / n * 100 : 0, pontos: Math.round(valem.soma * (CAIXA_MAX - 1)), atrasadas: n - valem.n};
 }
 /* espaços repetidos viram um, pontas somem, corta no tamanho que o servidor aceita */
 function limparApelido(s){
   return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, APELIDO_MAX);
-}
-/* o que aparece embaixo do apelido: os cargos dos concursos seguidos */
-function cursoDoRanking(){
-  const nomes = INSCRITOS.map(c => c.cargo).filter(Boolean);
-  if(!nomes.length) return materiasInscritas().length ? "Matérias avulsas" : "";
-  return nomes.join(" + ").slice(0, 120);
 }
 
 /* Quando este cartão volta, se a resposta for `resultado` — a previsão que a

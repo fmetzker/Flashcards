@@ -663,7 +663,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <div class="stat"><span>Acurácia geral</span><span class="n" id="n-acuracia">–</span></div>
     <div class="stat"><span>Acurácia hoje</span><span class="n" id="n-acuracia-dia">–</span></div>
     <div class="stat"><span>No caderno de erros</span><span class="n" id="n-erros">0</span></div>
-    <div class="stat"><span>Nota no ranking</span><span class="n" id="n-dominio">–</span></div>
+    <div class="stat"><span>Pontos no ranking</span><span class="n" id="n-dominio">–</span></div>
   </div>
 
   <div class="card">
@@ -683,14 +683,14 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 </div>
 
 <!-- ============ RANKING (23/12) ============
-     pintarRanking(). A nota é a linha "Nota no ranking" das Estatísticas
-     (notaRanking, motor.js); quem aparece decide o servidor
+     pintarRanking(). Os pontos são a linha "Pontos no ranking" das
+     Estatísticas (notaRanking, motor.js); quem aparece decide o servidor
      (rpc ranking, schema.sql 2.8). -->
 <div class="tela" id="tela-ranking">
   <h1>Ranking</h1>
-  <div class="sub">Domínio do curso que cada um segue, a mesma conta das Estatísticas</div>
+  <div class="sub">Cada questão vale de 0 a 7 pontos, conforme a caixa em que está</div>
   <div class="card" style="margin-top:16px">
-    <div class="stat"><span>Sua nota</span><span class="n" id="ranking-meu">–</span></div>
+    <div class="stat"><span>Seus pontos</span><span class="n" id="ranking-meu">–</span></div>
     <div class="aviso" id="ranking-atrasadas" style="display:none"></div>
     <div class="aviso" id="ranking-situacao" style="display:none"></div>
     <button class="pequeno fantasma" id="ranking-ir-ajustes" style="display:none;margin-top:10px;width:100%" onclick="ir('ajustes')">Escolher apelido em Ajustes</button>
@@ -702,7 +702,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="card" id="ranking-parados-card" style="display:none;margin-top:8px">
     <div id="ranking-parados"></div>
   </div>
-  <div class="aviso" style="margin-top:4px">Entra na classificação quem respondeu alguma questão nos últimos 7 dias, porque a nota de quem parou não é atualizada. Questão com revisão atrasada 7 dias ou mais não conta. Errar ou chutar uma questão a faz voltar para a caixa 1, e a nota cai junto.</div>
+  <div class="aviso" style="margin-top:4px">Entra na classificação quem respondeu alguma questão nos últimos 7 dias, porque os pontos de quem parou não são atualizados. Questão com revisão atrasada 7 dias ou mais vale 0. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
 </div>
 
 <!-- ============ AJUSTES ============
@@ -4413,7 +4413,7 @@ function pintarStats(){
      respondido fora continua guardado, só não entra na conta. */
   const inscrita = filtroInscricao();
   const nr = notaRanking();
-  document.getElementById("n-dominio").textContent = nr.n ? textoPctRanking(nr.pct) : "–";
+  document.getElementById("n-dominio").textContent = nr.n ? textoPontos(nr.pontos) : "–";
   let ac=0, tot=0, erros=0, vistas=0;
   Object.keys(E.cartoes).forEach(id=>{
     const q2=porId[id]; if(!inscrita(q2)) return;
@@ -5962,17 +5962,18 @@ function alternarMateriaAvulsa(id, checkbox){
 /* =======================================================================
    RANKING (pedido do Francisco, 23/12; ele escolheu "o domínio das
    estatísticas" e depois: "Todos aparecem, coloca apelido na criação da
-   conta"). A nota é notaRanking() (motor.js): o domínio do curso inteiro,
-   sem as revisões atrasadas 7 dias ou mais; é a linha "Nota no ranking" das
+   conta"; depois: "converte em pontos", "Oculte o curso"). Os pontos são
+   notaRanking().pontos (motor.js): caixa − 1 por questão do curso, sem as
+   revisões atrasadas 7 dias ou mais; é a linha "Pontos no ranking" das
    Estatísticas. Todo aparelho com conta manda a sua (enviarNotaRanking:
    boot, fim de sessão, abrir a tela) para perfis.ranking_* (schema.sql 2.8),
    e a função ranking() devolve todas as contas aprovadas, só com apelido,
-   curso, nota e dias sem estudar: nome e e-mail nunca saem dali. Entra na
+   pontos e dias sem estudar: nome, e-mail e curso nunca saem dali. Entra na
    classificação quem respondeu nos últimos 7 dias; quem parou aparece
-   embaixo, sem nota, porque a dele não é mais atualizada. Sem as colunas
+   embaixo, sem pontos, porque os dele não são mais atualizados. Sem as colunas
    (migração não aplicada) tudo aqui falha calado e o resto do app segue. */
 let RANKING_APELIDO = null;   // apelido lido do servidor; null = ainda não leu
-const textoPctRanking = p => (p > 0 && p < 1) ? "<1%" : Math.round(p)+"%";
+const textoPontos = n => Number(n || 0).toLocaleString("pt-BR");
 
 async function receberRanking(){
   if(window.DADOS || !supaConfigurado() || !SESSAO || !CONTA_ID) return null;
@@ -5993,8 +5994,7 @@ async function enviarNotaRanking(){
     await chamarRest("perfis?id=eq."+CONTA_ID, {
       method: "PATCH", headers: {"Prefer": "return=minimal"},
       body: JSON.stringify({
-        ranking_pct: Math.round(d.pct*100)/100,
-        ranking_curso: cursoDoRanking(),
+        ranking_pontos: d.pontos,
         ranking_em: new Date().toISOString()
       })
     });
@@ -6007,7 +6007,6 @@ function linhaRanking(l, posicao, direita){
   const quem = document.createElement("span"); quem.className = "rk-quem";
   const nome = document.createElement("b"); nome.textContent = (l.apelido || "Sem apelido") + (l.eu ? " (você)" : "");
   quem.appendChild(nome);
-  if(l.curso){ const curso = document.createElement("small"); curso.textContent = l.curso; quem.appendChild(curso); }
   const n = document.createElement("span"); n.className = "n"; n.textContent = direita;
   d.appendChild(pos); d.appendChild(quem); d.appendChild(n);
   return d;
@@ -6035,7 +6034,7 @@ async function pintarRanking(){
     return;
   }
   const nota = notaRanking();
-  meu.textContent = textoPctRanking(nota.pct);
+  meu.textContent = textoPontos(nota.pontos);
   const atr = document.getElementById("ranking-atrasadas");
   atr.style.display = nota.atrasadas ? "" : "none";
   atr.textContent = nota.atrasadas === 1
@@ -6068,12 +6067,12 @@ async function pintarRanking(){
   }
   c.innerHTML = "";
   if(!ativos.length) c.innerHTML = '<div class="vazio">Ninguém estudou nos últimos 7 dias.</div>';
-  ativos.forEach(l => c.appendChild(linhaRanking(l, l.posicao+"º", textoPctRanking(Number(l.pct)))));
+  ativos.forEach(l => c.appendChild(linhaRanking(l, l.posicao+"º", textoPontos(l.pontos))));
   parados.innerHTML = "";
   /* sem posição: parou há 7 dias ou mais, nunca estudou, ou estudou mas o
-     app dele ainda não mandou nota (versão antiga, sem internet) */
+     app dele ainda não mandou os pontos (versão antiga, sem internet) */
   const situacao = l => l.dias_sem_estudar == null ? "não começou"
-    : l.dias_sem_estudar < 7 ? "sem nota ainda"
+    : l.dias_sem_estudar < 7 ? "sem pontos ainda"
     : "há "+l.dias_sem_estudar+" dias";
   outros.forEach(l => parados.appendChild(linhaRanking(l, "–", situacao(l))));
   paradosRot.style.display = outros.length ? "" : "none";
@@ -6099,7 +6098,7 @@ async function pintarRankingAjuste(){
     '<input type="text" id="ranking-apelido" maxlength="'+APELIDO_MAX+'" autocomplete="off" placeholder="Apelido (até '+APELIDO_MAX+' letras)" style="'+estilo+'">'+
     '<button class="pequeno fantasma" id="ranking-salvar" style="margin-top:9px;width:100%">Salvar apelido</button>'+
     '<div class="aviso" id="ranking-erro"></div>'+
-    '<div class="aviso">Todos que usam o app aparecem no ranking com o apelido, o curso e a nota. Seu nome e seu e-mail não aparecem.</div>';
+    '<div class="aviso">Todos que usam o app aparecem no ranking com o apelido e os pontos. Seu nome, seu e-mail e o que você estuda não aparecem.</div>';
   document.getElementById("ranking-estado").textContent = RANKING_APELIDO
     ? "Você aparece no ranking como “"+RANKING_APELIDO+"”."
     : "Você aparece no ranking como “Sem apelido”. Escolha um apelido.";

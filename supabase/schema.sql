@@ -476,36 +476,37 @@ alter table public.perfis add column if not exists cronograma jsonb;
 -- de uma forma justa"; ele escolheu o domínio das Estatísticas, e depois:
 -- "As questões com atraso igual ou superior a 7 dias não contam no ranking" e
 -- "Todos aparecem, coloca apelido na criação da conta. Para quem já criou,
--- copia do nome".
--- A nota é calculada no aparelho (notaRanking, motor.js: média de
--- (caixa-1)/7 sobre todas as questões do recorte que a pessoa segue, vistas
--- ou não, com a revisão atrasada 7 dias ou mais valendo 0), porque o recorte
--- e o que cada um segue vivem no aparelho (seção 2). O aparelho grava pela
+-- copia do nome"; e: "Gostaria que convertesse em pontos e desse o número.
+-- Pessoas cadastradas em cursos diferentes deveriam poder concorrer no ranking
+-- por quantidade de pontos. Oculte o curso que a pessoa estuda".
+-- Os pontos são calculados no aparelho (notaRanking, motor.js: soma de
+-- caixa-1, de 0 a 7, sobre as questões do recorte que a pessoa segue, com a
+-- revisão atrasada 7 dias ou mais valendo 0), porque o recorte e o que cada
+-- um segue vivem no aparelho (seção 2). O aparelho grava pela
 -- policy de update do dono (seção 2); o gatilho proteger_status_perfil não
 -- olha estas colunas.
 --
 -- Quem lê é a função ranking(), e não uma policy de select: ela devolve só
--- apelido, curso, nota e dias sem estudar, nunca nome, e-mail ou id de outra
--- conta. Aparecem todas as contas aprovadas. Ganha posição quem tem nota e
+-- apelido, pontos e dias sem estudar, nunca nome, e-mail, curso ou id de
+-- outra conta. Aparecem todas as contas aprovadas. Ganha posição quem tem pontos e
 -- respondeu alguma questão nos últimos 7 dias (eventos_resposta, relógio do
--- aparelho em `ts`); quem parou vem depois, sem posição nem nota, porque a
--- nota dele parou de ser atualizada. plpgsql de propósito: o corpo só é
+-- aparelho em `ts`); quem parou vem depois, sem posição nem pontos, porque os
+-- dele pararam de ser atualizados. plpgsql de propósito: o corpo só é
 -- conferido ao rodar, e eventos_resposta nasce na seção 3, abaixo.
 -- ----------------------------------------------------------------------------
 alter table public.perfis add column if not exists ranking_apelido text;
-alter table public.perfis add column if not exists ranking_pct     numeric(5,2);
-alter table public.perfis add column if not exists ranking_curso   text;
 alter table public.perfis add column if not exists ranking_em      timestamptz;
 
 alter table public.perfis drop constraint if exists perfis_ranking_apelido_tamanho;
 alter table public.perfis add constraint perfis_ranking_apelido_tamanho
   check (ranking_apelido is null or char_length(ranking_apelido) <= 20);   -- APELIDO_MAX no motor.js
-alter table public.perfis drop constraint if exists perfis_ranking_pct_faixa;
-alter table public.perfis add constraint perfis_ranking_pct_faixa
-  check (ranking_pct is null or ranking_pct between 0 and 100);
-alter table public.perfis drop constraint if exists perfis_ranking_curso_tamanho;
-alter table public.perfis add constraint perfis_ranking_curso_tamanho
-  check (ranking_curso is null or char_length(ranking_curso) <= 120);
+alter table public.perfis add column if not exists ranking_pontos  integer;
+alter table public.perfis drop constraint if exists perfis_ranking_pontos_faixa;
+alter table public.perfis add constraint perfis_ranking_pontos_faixa
+  check (ranking_pontos is null or ranking_pontos >= 0);
+-- a primeira versão (v364) guardava porcentagem e curso
+alter table public.perfis drop column if exists ranking_pct;
+alter table public.perfis drop column if exists ranking_curso;
 
 -- Apelido a partir de um nome: até 20 letras, cortando no fim de uma palavra.
 create or replace function public.apelido_do_nome(nome text)
@@ -552,8 +553,9 @@ begin
 end;
 $$;
 
-create or replace function public.ranking()
-returns table (posicao integer, apelido text, curso text, pct numeric, eu boolean, dias_sem_estudar integer)
+drop function if exists public.ranking();
+create function public.ranking()
+returns table (posicao integer, apelido text, pontos integer, eu boolean, dias_sem_estudar integer)
 language plpgsql
 stable
 security definer
@@ -565,23 +567,22 @@ begin
   end if;
   return query
     with base as (
-      select p.id, nullif(btrim(p.ranking_apelido), '') as apelido, p.ranking_curso, p.ranking_pct,
+      select p.id, nullif(btrim(p.ranking_apelido), '') as apelido, p.ranking_pontos,
              (select max(e.ts) from public.eventos_resposta e where e.usuario_id = p.id) as ultimo
       from public.perfis p
       where p.status = 'aprovado'
     ), marcada as (
-      select b.*, (b.ranking_pct is not null and b.ultimo > now() - interval '7 days') as ativa
+      select b.*, (b.ranking_pontos is not null and b.ultimo > now() - interval '7 days') as ativa
       from base b
     )
-    select case when m.ativa then (rank() over (partition by m.ativa order by m.ranking_pct desc))::integer end,
+    select case when m.ativa then (rank() over (partition by m.ativa order by m.ranking_pontos desc))::integer end,
            m.apelido,
-           m.ranking_curso,
-           case when m.ativa then m.ranking_pct end,
+           case when m.ativa then m.ranking_pontos end,
            m.id = auth.uid(),
            case when m.ultimo is null then null
                 else ((now() at time zone 'America/Sao_Paulo')::date - (m.ultimo at time zone 'America/Sao_Paulo')::date)::integer end
     from marcada m
-    order by m.ativa desc, case when m.ativa then m.ranking_pct end desc nulls last, m.ultimo desc nulls last, m.apelido;
+    order by m.ativa desc, case when m.ativa then m.ranking_pontos end desc nulls last, m.ultimo desc nulls last, m.apelido;
 end;
 $$;
 

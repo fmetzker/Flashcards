@@ -539,23 +539,24 @@ mudança não salva pede confirmação.
   "‹ Administração" para voltar. Tela nova de administração entra nessa
   lista, não como botão solto no início.
 
-## Ranking (desde a v364)
+## Ranking (desde a v364; em pontos desde a v366)
 
 Aba Ranking no menu de baixo, entre Estatísticas e Ajustes, e card Ranking
-em Ajustes (só o apelido). A nota é `notaRanking()` (motor.js): a mesma
-conta de `dominioDe()` sobre todas as questões do recorte que a pessoa
-segue, vistas ou não, com a revisão atrasada 7 dias ou mais
-(`ATRASO_FORA_DO_RANKING`) valendo 0 e continuando no total, assunto
-bloqueado inclusive. É a linha "Nota no ranking" das Estatísticas. Todo
-aparelho com conta manda a sua (`enviarNotaRanking`: boot, fim de sessão,
-abrir a tela). A função `ranking()` (schema.sql 2.8) devolve todas as contas
-aprovadas; posição só para quem tem nota e respondeu nos últimos 7 dias, o
-resto vem sem posição nem nota (a nota de quem parou não é atualizada). O
-apelido nasce no cadastro (`user_metadata.apelido`, gatilho `criar_perfil`);
-contas antigas copiaram do nome, menos as que têm o começo do e-mail como
-nome, que ficam "Sem apelido". A função devolve só apelido, curso, nota e
-dias sem estudar: **nunca abrir select de perfis para outras contas** para
-montar o ranking, porque perfis tem nome e e-mail.
+em Ajustes (só o apelido). Os pontos são `notaRanking().pontos` (motor.js):
+cada questão do recorte que a pessoa segue vale caixa − 1 (0 a 7), somadas
+sem dividir pelo tamanho do curso (pessoas de cursos diferentes concorrem
+pela soma), e a revisão atrasada 7 dias ou mais (`ATRASO_FORA_DO_RANKING`)
+vale 0, assunto bloqueado inclusive. É a linha "Pontos no ranking" das
+Estatísticas. Todo aparelho com conta manda os seus (`enviarNotaRanking`:
+boot, fim de sessão, abrir a tela) em perfis.ranking_pontos. A função
+`ranking()` (schema.sql 2.8) devolve todas as contas aprovadas; posição só
+para quem tem pontos e respondeu nos últimos 7 dias, o resto vem sem posição
+nem pontos (os de quem parou não são atualizados). O apelido nasce no
+cadastro (`user_metadata.apelido`, gatilho `criar_perfil`); contas antigas
+copiaram do nome, menos as que têm o começo do e-mail como nome, que ficam
+"Sem apelido". A função devolve só apelido, pontos e dias sem estudar (o
+curso foi tirado a pedido): **nunca abrir select de perfis para outras
+contas** para montar o ranking, porque perfis tem nome e e-mail.
 
 ## Painel de desempenho
 

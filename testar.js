@@ -54,7 +54,7 @@ const GLOBAIS_CONST = [
 const FUNCOES = [
   'hoje', 'diaUTC', 'somarDias', 'proximaData', 'diasAteMaisProxima',
   'caixaDepois', 'previsaoRevisao', 'caixaPeloTempo', 'atrasoDe', 'ehTeimosa', 'listaTeimosas', 'dominioDe',
-  'dominioGeral', 'notaRanking', 'ATRASO_FORA_DO_RANKING', 'limparApelido', 'cursoDoRanking', 'APELIDO_MAX',
+  'dominioGeral', 'notaRanking', 'ATRASO_FORA_DO_RANKING', 'limparApelido', 'APELIDO_MAX',
   'prioridade', 'ordenarRevisoes', 'fila', 'apportion', 'cmpId',
   'indexarRequisitos', 'topicoAberto', 'subtopicoAberto', 'recorteDaFila', 'requisitosDaFila',
   'requisitosPendentes', 'requisitosPendentesSub', 'baseDominada',
