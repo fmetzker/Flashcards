@@ -1228,7 +1228,7 @@ function dominioDe(questoes){
    questões não vale mais pontos. Quem entra na lista é decidido no servidor
    (função ranking(), schema.sql 2.8): todas as contas aprovadas aparecem, e
    entra na classificação quem respondeu alguma questão nos últimos 7 dias.
-   Os pontos do ranking saem de notaRanking(): cada questão do curso vale
+   Os pontos do ranking saem de notaRanking(): cada questão com progresso vale
    caixa − 1 pontos (0 a 7, o mesmo degrau do domínio), e pessoas de cursos
    diferentes concorrem pela soma (pedido do Francisco, 23/12: "Gostaria que
    convertesse em pontos e desse o número. Pessoas cadastradas em cursos
@@ -1244,13 +1244,37 @@ function dominioGeral(){
   const dentro = filtroInscricao();
   return dominioDe(BANCO.filter(q => dentro(q)));
 }
-function notaRanking(){
-  const dentro = filtroInscricao();
-  const doCurso = BANCO.filter(q => dentro(q));
-  const atrasada = q => atrasoDe(E.cartoes[q.id]) >= ATRASO_FORA_DO_RANKING;
-  const valem = dominioDe(doCurso.filter(q => !atrasada(q)));
-  const n = doCurso.length;
-  return {n, pct: n ? valem.soma / n * 100 : 0, pontos: Math.round(valem.soma * (CAIXA_MAX - 1)), atrasadas: n - valem.n};
+/* Pontos ligados às QUESTÕES, não ao curso (pedido do Francisco, 23/12:
+   "Mesmo que o curso saia da lista, se a questão continua ativa, os pontos
+   se mantêm, respeitando a questão da revisão atrasada de 7 dias. Os pontos
+   devem ser vinculados as questões, não ao curso"): soma todo cartão com
+   progresso (E.cartoes, um por id, então questão de dois cursos conta uma
+   vez) cuja questão ainda existe no banco. `ativa(id)` diz isso; sem ela,
+   vale o banco carregado (porId), e a tela passa o índice completo quando
+   há progresso de matéria que não está carregada (idsAtivosRanking, no
+   index.html). `atrasadas` conta só as que perderam ponto (caixa 2+).
+   `vence` diz em que dia cada ponto deixa de valer se a pessoa não revisar
+   (vencimento da revisão + 7 dias): o servidor desconta sozinho, então quem
+   parou de abrir o app vai perdendo os pontos no dia certo (pedido dele,
+   23/12: "Só entra na classificação quem tem algum ponto, mesmo que inativo
+   por estar em atraso"). */
+function notaRanking(ativa){
+  const valeId = ativa || (id => !!porId[id]);
+  let pontos = 0, atrasadas = 0;
+  const vence = {};
+  Object.keys(E.cartoes).forEach(id => {
+    if(!valeId(id)) return;
+    const c = E.cartoes[id];
+    const caixa = Math.max(1, Math.min(CAIXA_MAX, c.caixa || 1));
+    if(atrasoDe(c) >= ATRASO_FORA_DO_RANKING){ if(caixa > 1) atrasadas++; return; }
+    if(caixa < 2) return;
+    pontos += caixa - 1;
+    if(c.prox){
+      const dia = somarDias(c.prox, ATRASO_FORA_DO_RANKING);
+      vence[dia] = (vence[dia] || 0) + caixa - 1;
+    }
+  });
+  return {pontos, atrasadas, vence};
 }
 /* espaços repetidos viram um, pontas somem, corta no tamanho que o servidor aceita */
 function limparApelido(s){

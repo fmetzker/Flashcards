@@ -478,20 +478,23 @@ alter table public.perfis add column if not exists cronograma jsonb;
 -- "Todos aparecem, coloca apelido na criação da conta. Para quem já criou,
 -- copia do nome"; e: "Gostaria que convertesse em pontos e desse o número.
 -- Pessoas cadastradas em cursos diferentes deveriam poder concorrer no ranking
--- por quantidade de pontos. Oculte o curso que a pessoa estuda".
+-- por quantidade de pontos. Oculte o curso que a pessoa estuda"; "Os pontos
+-- devem ser vinculados as questões, não ao curso"; "Só entra na
+-- classificação quem tem algum ponto, mesmo que inativo por estar em atraso".
 -- Os pontos são calculados no aparelho (notaRanking, motor.js: soma de
--- caixa-1, de 0 a 7, sobre as questões do recorte que a pessoa segue, com a
--- revisão atrasada 7 dias ou mais valendo 0), porque o recorte e o que cada
--- um segue vivem no aparelho (seção 2). O aparelho grava pela
+-- caixa-1, de 0 a 7, sobre toda questão com progresso que ainda existe no
+-- banco, com a revisão atrasada 7 dias ou mais valendo 0), porque o progresso
+-- de cada cartão vive no aparelho (seção 2). O aparelho manda junto
+-- ranking_vence ({"AAAA-MM-DD": pontos}: em que dia cada ponto deixa de
+-- valer, vencimento + 7 dias), e pontos_hoje() desconta o que já venceu:
+-- quem parou de abrir o app perde os pontos no dia certo. O aparelho grava pela
 -- policy de update do dono (seção 2); o gatilho proteger_status_perfil não
 -- olha estas colunas.
 --
 -- Quem lê é a função ranking(), e não uma policy de select: ela devolve só
 -- apelido, pontos e dias sem estudar, nunca nome, e-mail, curso ou id de
--- outra conta. Aparecem todas as contas aprovadas. Ganha posição quem tem pontos e
--- respondeu alguma questão nos últimos 7 dias (eventos_resposta, relógio do
--- aparelho em `ts`); quem parou vem depois, sem posição nem pontos, porque os
--- dele pararam de ser atualizados. plpgsql de propósito: o corpo só é
+-- outra conta. Aparecem todas as contas aprovadas; ganha posição quem tem
+-- algum ponto hoje. plpgsql de propósito: o corpo só é
 -- conferido ao rodar, e eventos_resposta nasce na seção 3, abaixo.
 -- ----------------------------------------------------------------------------
 alter table public.perfis add column if not exists ranking_apelido text;
@@ -501,9 +504,13 @@ alter table public.perfis drop constraint if exists perfis_ranking_apelido_taman
 alter table public.perfis add constraint perfis_ranking_apelido_tamanho
   check (ranking_apelido is null or char_length(ranking_apelido) <= 20);   -- APELIDO_MAX no motor.js
 alter table public.perfis add column if not exists ranking_pontos  integer;
+alter table public.perfis add column if not exists ranking_vence   jsonb;
 alter table public.perfis drop constraint if exists perfis_ranking_pontos_faixa;
 alter table public.perfis add constraint perfis_ranking_pontos_faixa
   check (ranking_pontos is null or ranking_pontos >= 0);
+alter table public.perfis drop constraint if exists perfis_ranking_vence_objeto;
+alter table public.perfis add constraint perfis_ranking_vence_objeto
+  check (ranking_vence is null or jsonb_typeof(ranking_vence) = 'object');
 -- a primeira versão (v364) guardava porcentagem e curso
 alter table public.perfis drop column if exists ranking_pct;
 alter table public.perfis drop column if exists ranking_curso;
@@ -553,6 +560,23 @@ begin
 end;
 $$;
 
+-- pontos que ainda valem hoje (horário de Brasília): os mandados pelo aparelho
+-- menos os que já venceram. Chave que não é data é ignorada.
+create or replace function public.pontos_hoje(pontos integer, vence jsonb)
+returns integer
+language sql
+stable
+set search_path = public
+as $$
+  select case when pontos is null then null else greatest(0, pontos - coalesce((
+    select sum(case when v.value ~ '^[0-9]+$' then v.value::integer else 0 end)
+    from jsonb_each_text(coalesce(vence, '{}'::jsonb)) v
+    where v.key ~ '^\d{4}-\d{2}-\d{2}$'
+      and v.key::date <= (now() at time zone 'America/Sao_Paulo')::date), 0))::integer end;
+$$;
+-- só a função ranking() usa (ela roda como dona); ninguém chama pela API
+revoke all on function public.pontos_hoje(integer, jsonb) from public, anon, authenticated;
+
 drop function if exists public.ranking();
 create function public.ranking()
 returns table (posicao integer, apelido text, pontos integer, eu boolean, dias_sem_estudar integer)
@@ -567,22 +591,23 @@ begin
   end if;
   return query
     with base as (
-      select p.id, nullif(btrim(p.ranking_apelido), '') as apelido, p.ranking_pontos,
+      select p.id, nullif(btrim(p.ranking_apelido), '') as apelido,
+             public.pontos_hoje(p.ranking_pontos, p.ranking_vence) as pts,
              (select max(e.ts) from public.eventos_resposta e where e.usuario_id = p.id) as ultimo
       from public.perfis p
       where p.status = 'aprovado'
     ), marcada as (
-      select b.*, (b.ranking_pontos is not null and b.ultimo > now() - interval '7 days') as ativa
+      select b.*, coalesce(b.pts, 0) > 0 as classificada
       from base b
     )
-    select case when m.ativa then (rank() over (partition by m.ativa order by m.ranking_pontos desc))::integer end,
+    select case when m.classificada then (rank() over (partition by m.classificada order by m.pts desc))::integer end,
            m.apelido,
-           case when m.ativa then m.ranking_pontos end,
+           m.pts,
            m.id = auth.uid(),
            case when m.ultimo is null then null
                 else ((now() at time zone 'America/Sao_Paulo')::date - (m.ultimo at time zone 'America/Sao_Paulo')::date)::integer end
     from marcada m
-    order by m.ativa desc, case when m.ativa then m.ranking_pontos end desc nulls last, m.ultimo desc nulls last, m.apelido;
+    order by m.classificada desc, m.pts desc nulls last, m.ultimo desc nulls last, m.apelido;
 end;
 $$;
 

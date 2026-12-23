@@ -38,42 +38,34 @@ module.exports = function (APP, t) {
     t.ok(achou, 'algum concurso do teste precisa ter recorte que deixa questão de fora');
   });
 
-  t.teste('revisão atrasada 7 dias ou mais vale 0 na nota, mas segue no total', async () => {
+  t.teste('revisão atrasada 7 dias ou mais vale 0; 6 dias ainda vale', async () => {
     await APP.montar();
     await APP.montar({ concursos: [APP.CONCURSOS[0].id] });
-    const dentro = APP.filtroInscricao();
-    const doCurso = APP.BANCO.filter(q => dentro(q));
+    const q = APP.BANCO[0];
     const comAtraso = dias => ({ caixa: 8, acertos: 3, erros: 0, prox: APP.somarDias(APP.hoje(), -dias) });
-    const q = doCurso[0];
     APP.E.cartoes = { [q.id]: comAtraso(6) };
-    t.igual(APP.notaRanking().pct, 100 / doCurso.length, '6 dias de atraso ainda conta');
-    t.igual(APP.notaRanking().atrasadas, 0);
+    t.igual(APP.notaRanking(), { pontos: 7, atrasadas: 0, vence: { [APP.somarDias(APP.hoje(), 1)]: 7 } }, '6 dias de atraso ainda conta, e vence amanhã');
     APP.E.cartoes = { [q.id]: comAtraso(APP.ATRASO_FORA_DO_RANKING) };
-    const n = APP.notaRanking();
-    t.igual(n.pct, 0, '7 dias de atraso não conta');
-    t.igual(n.n, doCurso.length, 'a questão continua no total');
-    t.igual(n.atrasadas, 1);
-    t.igual(APP.dominioGeral().pct, 100 / doCurso.length, 'o domínio das Estatísticas não muda');
+    t.igual(APP.notaRanking(), { pontos: 0, atrasadas: 1, vence: {} }, '7 dias de atraso não conta');
+    APP.E.cartoes = { [q.id]: { caixa: 1, acertos: 0, erros: 2, prox: APP.somarDias(APP.hoje(), -30) } };
+    t.igual(APP.notaRanking().atrasadas, 0, 'caixa 1 atrasada não perde ponto nenhum, não entra no aviso');
   });
 
-  t.teste('revisão de assunto ainda bloqueado também perde ponto com 7 dias de atraso', async () => {
+  t.teste('pontos ficam com a questão, não com o curso: curso deixado de seguir ainda vale', async () => {
     await APP.montar();
-    let achou = false;
-    for (const k of APP.CONCURSOS) {
-      await APP.montar({ concursos: [k.id] });
-      const dentro = APP.filtroInscricao();
-      for (const q of APP.BANCO.filter(x => dentro(x))) {
-        APP.E.cartoes = { [q.id]: { caixa: 8, acertos: 3, erros: 0, prox: APP.somarDias(APP.hoje(), -10) } };
-        APP.limparCacheGrau(); APP.atualizarEscada();
-        if (!APP.revisaoEmEspera(q)) continue;
-        achou = true;
-        t.igual(APP.notaRanking().pct, 0, 'em espera e 10 dias atrasada: vale 0');
-        t.igual(APP.notaRanking().atrasadas, 1);
-        break;
-      }
-      if (achou) break;
-    }
-    t.ok(achou, 'algum concurso do teste precisa ter revisão em espera');
+    await APP.montar({ concursos: [APP.CONCURSOS[0].id] });
+    const daqui = APP.BANCO[0];
+    const deOutroCurso = 'aaaaaaaaaa', apagada = 'bbbbbbbbbb';
+    const futuro = APP.somarDias(APP.hoje(), 20);
+    APP.E.cartoes = {
+      [daqui.id]: { caixa: 5, acertos: 4, erros: 0, prox: futuro },
+      [deOutroCurso]: { caixa: 8, acertos: 6, erros: 0, prox: futuro },
+      [apagada]: { caixa: 8, acertos: 6, erros: 0, prox: futuro },
+    };
+    /* o índice completo do banco diz que a de outro curso existe e a apagada não */
+    const ativa = id => !!APP.porId[id] || id === deOutroCurso;
+    t.igual(APP.notaRanking(ativa).pontos, 4 + 7, 'conta a do curso deixado; não conta a apagada');
+    t.igual(APP.notaRanking().pontos, 4, 'sem índice, só o que está carregado');
   });
 
   t.teste('apelido: sem espaços sobrando e no tamanho que o servidor aceita', () => {
@@ -97,6 +89,8 @@ module.exports = function (APP, t) {
       [c.id]: { caixa: 1, acertos: 0, erros: 1, prox: em(0) },
     };
     t.igual(APP.notaRanking().pontos, 7 + 2 + 0, 'caixa 8 = 7, caixa 3 = 2, caixa 1 = 0');
+    /* em que dia cada ponto vence (revisão + 7 dias), para o servidor descontar de quem parou */
+    t.igual(APP.notaRanking().vence, { [em(17)]: 7, [em(8)]: 2 }, 'vence: revisão + 7 dias');
     APP.E.cartoes[a.id].prox = em(-APP.ATRASO_FORA_DO_RANKING);
     t.igual(APP.notaRanking().pontos, 2, 'a de 7 dias de atraso deixa de valer');
   });

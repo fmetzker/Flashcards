@@ -542,20 +542,23 @@ mudança não salva pede confirmação.
 ## Ranking (desde a v364; em pontos desde a v366)
 
 Aba Ranking no menu de baixo, entre Estatísticas e Ajustes, e card Ranking
-em Ajustes (só o apelido). Os pontos são `notaRanking().pontos` (motor.js):
-cada questão do recorte que a pessoa segue vale caixa − 1 (0 a 7), somadas
-sem dividir pelo tamanho do curso (pessoas de cursos diferentes concorrem
-pela soma), e a revisão atrasada 7 dias ou mais (`ATRASO_FORA_DO_RANKING`)
-vale 0, assunto bloqueado inclusive. É a linha "Pontos no ranking" das
-Estatísticas. Todo aparelho com conta manda os seus (`enviarNotaRanking`:
-boot, fim de sessão, abrir a tela) em perfis.ranking_pontos. A função
-`ranking()` (schema.sql 2.8) devolve todas as contas aprovadas; posição só
-para quem tem pontos e respondeu nos últimos 7 dias, o resto vem sem posição
-nem pontos (os de quem parou não são atualizados). O apelido nasce no
-cadastro (`user_metadata.apelido`, gatilho `criar_perfil`); contas antigas
-copiaram do nome, menos as que têm o começo do e-mail como nome, que ficam
-"Sem apelido". A função devolve só apelido, pontos e dias sem estudar (o
-curso foi tirado a pedido): **nunca abrir select de perfis para outras
+em Ajustes (só o apelido). Os pontos são `notaRanking(ativa).pontos`
+(motor.js): toda questão com progresso (E.cartoes) que ainda existe no banco
+vale caixa − 1 (0 a 7), siga a pessoa o curso dela ou não ("Os pontos devem
+ser vinculados as questões, não ao curso"), e a revisão atrasada 7 dias ou
+mais (`ATRASO_FORA_DO_RANKING`) vale 0. `idsAtivosRanking()` (index.html)
+carrega o índice de todo o banco só quando há progresso de matéria não
+carregada. É a linha "Pontos no ranking" das Estatísticas. Todo aparelho
+com conta manda `ranking_pontos` e `ranking_vence` ({dia: pontos}, o dia em
+que cada ponto vence se não houver revisão: vencimento + 7) em
+`enviarNotaRanking` (boot, fim de sessão, abrir a tela); a função
+`pontos_hoje()` (schema.sql 2.8) desconta o que já venceu, então quem parou
+de abrir o app perde os pontos no dia certo. `ranking()` devolve todas as
+contas aprovadas, com posição só para quem tem algum ponto hoje. O apelido
+nasce no cadastro (`user_metadata.apelido`, gatilho `criar_perfil`); contas
+antigas copiaram do nome, menos as que têm o começo do e-mail como nome, que
+ficam "Sem apelido". A função devolve só apelido, pontos e dias sem estudar
+(o curso foi tirado a pedido): **nunca abrir select de perfis para outras
 contas** para montar o ranking, porque perfis tem nome e e-mail.
 
 ## Painel de desempenho

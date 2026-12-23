@@ -35,6 +35,13 @@ que o código já diz não vem: some.
   curso que a pessoa estuda. É irrelevante". Cada questão vale caixa − 1,
   sem dividir pelo tamanho do curso; perfis.ranking_pct e ranking_curso
   saíram, entrou ranking_pontos.
+- Ainda na v366, antes de publicar: "Mesmo que o curso saia da lista, se a
+  questão continua ativa, os pontos se mantêm, respeitando a questão da
+  revisão atrasada de 7 dias. Os pontos devem ser vinculados as questões,
+  não ao curso" e "Só entra na classificação quem tem algum ponto, mesmo que
+  inativo por estar em atraso". O filtro de "estudou nos últimos 7 dias"
+  saiu; para a nota de quem parou não congelar, o aparelho manda também o
+  dia em que cada ponto vence (ranking_vence) e o servidor desconta.
 - Francisco (23/12): "Gostaria de criar um ranking no app. Me ajude a fazer
   de uma forma justa. Pensei em fazer pela quantidade de questões que
   estejam pelo menos em uma certa caixa". Propostas: dominadas em %,

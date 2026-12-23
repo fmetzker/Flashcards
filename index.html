@@ -702,7 +702,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="card" id="ranking-parados-card" style="display:none;margin-top:8px">
     <div id="ranking-parados"></div>
   </div>
-  <div class="aviso" style="margin-top:4px">Entra na classificação quem respondeu alguma questão nos últimos 7 dias, porque os pontos de quem parou não são atualizados. Questão com revisão atrasada 7 dias ou mais vale 0. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
+  <div class="aviso" style="margin-top:4px">Entra na classificação quem tem algum ponto. Questão com revisão atrasada 7 dias ou mais vale 0, mesmo para quem não abre o app. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
 </div>
 
 <!-- ============ AJUSTES ============
@@ -4412,8 +4412,10 @@ function pintarStats(){
      (filtroInscricao, motor.js; pedido do Francisco, 17/12). O que foi
      respondido fora continua guardado, só não entra na conta. */
   const inscrita = filtroInscricao();
-  const nr = notaRanking();
-  document.getElementById("n-dominio").textContent = nr.n ? textoPontos(nr.pontos) : "–";
+  /* pontos do ranking: todas as questões com progresso, não só as daqui */
+  idsAtivosRanking().then(ativa=>{
+    document.getElementById("n-dominio").textContent = textoPontos(notaRanking(ativa || undefined).pontos);
+  });
   let ac=0, tot=0, erros=0, vistas=0;
   Object.keys(E.cartoes).forEach(id=>{
     const q2=porId[id]; if(!inscrita(q2)) return;
@@ -5962,18 +5964,33 @@ function alternarMateriaAvulsa(id, checkbox){
 /* =======================================================================
    RANKING (pedido do Francisco, 23/12; ele escolheu "o domínio das
    estatísticas" e depois: "Todos aparecem, coloca apelido na criação da
-   conta"; depois: "converte em pontos", "Oculte o curso"). Os pontos são
-   notaRanking().pontos (motor.js): caixa − 1 por questão do curso, sem as
-   revisões atrasadas 7 dias ou mais; é a linha "Pontos no ranking" das
-   Estatísticas. Todo aparelho com conta manda a sua (enviarNotaRanking:
+   conta"; depois: "converte em pontos", "Oculte o curso", "Os pontos devem
+   ser vinculados as questões, não ao curso"). Os pontos são
+   notaRanking().pontos (motor.js): caixa − 1 por questão com progresso que
+   ainda existe no banco, siga a pessoa o curso dela ou não, sem as revisões
+   atrasadas 7 dias ou mais; é a linha "Pontos no ranking" das Estatísticas. Todo aparelho com conta manda a sua (enviarNotaRanking:
    boot, fim de sessão, abrir a tela) para perfis.ranking_* (schema.sql 2.8),
    e a função ranking() devolve todas as contas aprovadas, só com apelido,
    pontos e dias sem estudar: nome, e-mail e curso nunca saem dali. Entra na
-   classificação quem respondeu nos últimos 7 dias; quem parou aparece
-   embaixo, sem pontos, porque os dele não são mais atualizados. Sem as colunas
+   classificação quem tem algum ponto; o servidor desconta, no dia certo, os
+   pontos de quem parou de abrir o app (ranking_vence). Sem as colunas
    (migração não aplicada) tudo aqui falha calado e o resto do app segue. */
 let RANKING_APELIDO = null;   // apelido lido do servidor; null = ainda não leu
 const textoPontos = n => Number(n || 0).toLocaleString("pt-BR");
+
+/* Quais questões ainda existem no banco. Quase sempre o banco carregado
+   basta; se há progresso de matéria que não está carregada (curso que a
+   pessoa deixou de seguir), busca o índice de todas as matérias uma vez
+   (indiceBancoCompleto, o mesmo do Painel). Sem rede para isso, conta pelo
+   que está carregado e manda depois. */
+async function idsAtivosRanking(){
+  const ids = Object.keys(E.cartoes);
+  if(ids.every(id => porId[id])) return id => !!porId[id];
+  try{
+    const indice = await indiceBancoCompleto();
+    return id => !!porId[id] || (id in indice);
+  }catch(e){ return null; }
+}
 
 async function receberRanking(){
   if(window.DADOS || !supaConfigurado() || !SESSAO || !CONTA_ID) return null;
@@ -5989,12 +6006,15 @@ async function receberRanking(){
 
 async function enviarNotaRanking(){
   if(window.DADOS || !supaConfigurado() || !BANCO_PRONTO || !SESSAO || !CONTA_ID) return;
-  const d = notaRanking();
+  const ativa = await idsAtivosRanking();
+  if(!ativa) return;   // não deu para conferir o banco: não manda pontos a menos
+  const d = notaRanking(ativa);
   try{
     await chamarRest("perfis?id=eq."+CONTA_ID, {
       method: "PATCH", headers: {"Prefer": "return=minimal"},
       body: JSON.stringify({
         ranking_pontos: d.pontos,
+        ranking_vence: d.vence,
         ranking_em: new Date().toISOString()
       })
     });
@@ -6033,7 +6053,8 @@ async function pintarRanking(){
     AGUARDANDO_BANCO_PRONTO.push(()=>{ if(TELA === "ranking") pintarRanking(); });
     return;
   }
-  const nota = notaRanking();
+  const ativa = await idsAtivosRanking();
+  const nota = notaRanking(ativa || undefined);
   meu.textContent = textoPontos(nota.pontos);
   const atr = document.getElementById("ranking-atrasadas");
   atr.style.display = nota.atrasadas ? "" : "none";
@@ -6062,18 +6083,18 @@ async function pintarRanking(){
     sit.textContent = "Você aparece como “Sem apelido”. Escolha um em Ajustes.";
     sit.style.display = ""; irAjustes.style.display = "";
   } else if(eu && eu.posicao == null){
-    sit.textContent = "Você volta para a classificação quando responder uma questão: entra quem estudou nos últimos 7 dias.";
+    sit.textContent = "Você entra na classificação quando tiver algum ponto.";
     sit.style.display = "";
   }
   c.innerHTML = "";
-  if(!ativos.length) c.innerHTML = '<div class="vazio">Ninguém estudou nos últimos 7 dias.</div>';
+  if(!ativos.length) c.innerHTML = '<div class="vazio">Ninguém tem pontos ainda.</div>';
   ativos.forEach(l => c.appendChild(linhaRanking(l, l.posicao+"º", textoPontos(l.pontos))));
   parados.innerHTML = "";
-  /* sem posição: parou há 7 dias ou mais, nunca estudou, ou estudou mas o
-     app dele ainda não mandou os pontos (versão antiga, sem internet) */
+  /* sem posição: nunca estudou, o app dele ainda não mandou pontos (versão
+     antiga, sem internet) ou os pontos zeraram por atraso */
   const situacao = l => l.dias_sem_estudar == null ? "não começou"
-    : l.dias_sem_estudar < 7 ? "sem pontos ainda"
-    : "há "+l.dias_sem_estudar+" dias";
+    : l.pontos == null ? "sem pontos ainda"
+    : "0 pontos";
   outros.forEach(l => parados.appendChild(linhaRanking(l, "–", situacao(l))));
   paradosRot.style.display = outros.length ? "" : "none";
   paradosCard.style.display = outros.length ? "" : "none";
