@@ -52,6 +52,10 @@ que o código já diz não vem: some.
   inativo por estar em atraso". O filtro de "estudou nos últimos 7 dias"
   saiu; para a nota de quem parou não congelar, o aparelho manda também o
   dia em que cada ponto vence (ranking_vence) e o servidor desconta.
+- v368: "É para aparecer quantos dias a pessoa está sem estudar, só quero
+  que não apareça quem não tem nenhum ponto". A seção "Fora da
+  classificação" saiu; cada linha mostra os dias sem estudar, e ranking()
+  deixou de devolver quem tem zero pontos.
 - Francisco (23/12): "Gostaria de criar um ranking no app. Me ajude a fazer
   de uma forma justa. Pensei em fazer pela quantidade de questões que
   estejam pelo menos em uma certa caixa". Propostas: dominadas em %,

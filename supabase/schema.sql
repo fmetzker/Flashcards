@@ -493,8 +493,9 @@ alter table public.perfis add column if not exists cronograma jsonb;
 --
 -- Quem lê é a função ranking(), e não uma policy de select: ela devolve só
 -- apelido, pontos e dias sem estudar, nunca nome, e-mail, curso ou id de
--- outra conta. Aparecem todas as contas aprovadas; ganha posição quem tem
--- algum ponto hoje. plpgsql de propósito: o corpo só é
+-- outra conta. Aparece só quem tem algum ponto hoje ("só quero que não
+-- apareça quem não tem nenhum ponto"); a própria linha volta sempre, para o
+-- app saber o apelido e a situação de quem chama. plpgsql de propósito: o corpo só é
 -- conferido ao rodar, e eventos_resposta nasce na seção 3, abaixo.
 -- ----------------------------------------------------------------------------
 alter table public.perfis add column if not exists ranking_apelido text;
@@ -607,6 +608,7 @@ begin
            case when m.ultimo is null then null
                 else ((now() at time zone 'America/Sao_Paulo')::date - (m.ultimo at time zone 'America/Sao_Paulo')::date)::integer end
     from marcada m
+    where m.classificada or m.id = auth.uid()   -- quem não tem ponto não aparece (só a própria linha volta)
     order by m.classificada desc, m.pts desc nulls last, m.ultimo desc nulls last, m.apelido;
 end;
 $$;

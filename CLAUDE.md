@@ -553,8 +553,9 @@ com conta manda `ranking_pontos` e `ranking_vence` ({dia: pontos}, o dia em
 que cada ponto vence se não houver revisão: vencimento + 7) em
 `enviarNotaRanking` (boot, fim de sessão, abrir a tela); a função
 `pontos_hoje()` (schema.sql 2.8) desconta o que já venceu, então quem parou
-de abrir o app perde os pontos no dia certo. `ranking()` devolve todas as
-contas aprovadas, com posição só para quem tem algum ponto hoje. O apelido
+de abrir o app perde os pontos no dia certo. `ranking()` devolve só quem
+tem algum ponto hoje (mais a própria linha de quem chama), e a lista mostra
+há quantos dias cada um está sem estudar (desde a v368). O apelido
 nasce no cadastro (`user_metadata.apelido`, gatilho `criar_perfil`); contas
 antigas copiaram do nome, menos as que têm o começo do e-mail como nome, que
 ficam "Sem apelido". A função devolve só apelido, pontos e dias sem estudar

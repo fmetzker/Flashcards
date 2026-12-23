@@ -704,11 +704,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="card">
     <div id="ranking-corpo"></div>
   </div>
-  <div class="rotulo" id="ranking-parados-rotulo" style="margin-top:20px;display:none">Fora da classificação</div>
-  <div class="card" id="ranking-parados-card" style="display:none;margin-top:8px">
-    <div id="ranking-parados"></div>
-  </div>
-  <div class="aviso" style="margin-top:4px">Entra na classificação quem tem algum ponto. Questão com revisão atrasada 7 dias ou mais vale 0, mesmo para quem não abre o app. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
+  <div class="aviso" style="margin-top:4px">Só aparece quem tem algum ponto. Questão com revisão atrasada 7 dias ou mais vale 0, mesmo para quem não abre o app. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
 </div>
 
 <!-- ============ AJUSTES ============
@@ -6022,6 +6018,15 @@ function linhaRanking(l, posicao, direita){
   const quem = document.createElement("span"); quem.className = "rk-quem";
   const nome = document.createElement("b"); nome.textContent = (l.apelido || "Sem apelido") + (l.eu ? " (você)" : "");
   quem.appendChild(nome);
+  /* há quantos dias está sem estudar (pedido do Francisco, 23/12: "É para
+     aparecer quantos dias a pessoa está sem estudar") */
+  if(l.dias_sem_estudar != null){
+    const dias = document.createElement("small");
+    dias.textContent = l.dias_sem_estudar === 0 ? "estudou hoje"
+      : l.dias_sem_estudar === 1 ? "1 dia sem estudar"
+      : l.dias_sem_estudar+" dias sem estudar";
+    quem.appendChild(dias);
+  }
   const n = document.createElement("span"); n.className = "n"; n.textContent = direita;
   d.appendChild(pos); d.appendChild(quem); d.appendChild(n);
   return d;
@@ -6032,11 +6037,7 @@ async function pintarRanking(){
   const sit = document.getElementById("ranking-situacao");
   const irAjustes = document.getElementById("ranking-ir-ajustes");
   const c = document.getElementById("ranking-corpo");
-  const paradosRot = document.getElementById("ranking-parados-rotulo");
-  const paradosCard = document.getElementById("ranking-parados-card");
-  const parados = document.getElementById("ranking-parados");
   sit.style.display = "none"; irAjustes.style.display = "none";
-  paradosRot.style.display = "none"; paradosCard.style.display = "none";
   if(window.DADOS || !supaConfigurado() || !SESSAO){
     meu.textContent = "–";
     c.innerHTML = '<div class="vazio">O ranking precisa de conta e internet.</div>';
@@ -6082,27 +6083,19 @@ async function pintarRanking(){
   }
   if(TELA !== "ranking") return;
   const ativos = linhas.filter(l => l.posicao != null);
-  const outros = linhas.filter(l => l.posicao == null);
   const eu = linhas.find(l => l.eu);
   if(eu && !eu.apelido){
     sit.textContent = "Você aparece como “Sem apelido”. Escolha um em Ajustes.";
     sit.style.display = ""; irAjustes.style.display = "";
   } else if(eu && eu.posicao == null){
-    sit.textContent = "Você entra na classificação quando tiver algum ponto.";
+    sit.textContent = "Você aparece na lista quando tiver algum ponto.";
     sit.style.display = "";
   }
   c.innerHTML = "";
   if(!ativos.length) c.innerHTML = '<div class="vazio">Ninguém tem pontos ainda.</div>';
   ativos.forEach(l => c.appendChild(linhaRanking(l, l.posicao+"º", textoPontos(l.pontos))));
-  parados.innerHTML = "";
-  /* sem posição: nunca estudou, o app dele ainda não mandou pontos (versão
-     antiga, sem internet) ou os pontos zeraram por atraso */
-  const situacao = l => l.dias_sem_estudar == null ? "não começou"
-    : l.pontos == null ? "sem pontos ainda"
-    : "0 pontos";
-  outros.forEach(l => parados.appendChild(linhaRanking(l, "–", situacao(l))));
-  paradosRot.style.display = outros.length ? "" : "none";
-  paradosCard.style.display = outros.length ? "" : "none";
+  /* quem não tem ponto não aparece (pedido do Francisco, 23/12: "só quero
+     que não apareça quem não tem nenhum ponto") */
 }
 
 async function pintarRankingAjuste(){
@@ -6124,7 +6117,7 @@ async function pintarRankingAjuste(){
     '<input type="text" id="ranking-apelido" maxlength="'+APELIDO_MAX+'" autocomplete="off" placeholder="Apelido (até '+APELIDO_MAX+' letras)" style="'+estilo+'">'+
     '<button class="pequeno fantasma" id="ranking-salvar" style="margin-top:9px;width:100%">Salvar apelido</button>'+
     '<div class="aviso" id="ranking-erro"></div>'+
-    '<div class="aviso">Todos que usam o app aparecem no ranking com o apelido e os pontos. Seu nome, seu e-mail e o que você estuda não aparecem.</div>';
+    '<div class="aviso">Quem tem algum ponto aparece no ranking com o apelido, os pontos e há quantos dias está sem estudar. Seu nome, seu e-mail e o que você estuda não aparecem.</div>';
   document.getElementById("ranking-estado").textContent = RANKING_APELIDO
     ? "Você aparece no ranking como “"+RANKING_APELIDO+"”."
     : "Você aparece no ranking como “Sem apelido”. Escolha um apelido.";
