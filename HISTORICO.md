@@ -17,6 +17,15 @@ que o código já diz não vem: some.
 
 ---
 
+## Botão "Abrir a versão atual" esticado (v365, 23/12)
+
+- Francisco (23/12, print do iPhone): "Arruma esse botão". Na tela
+  "Atualizando o app…" o botão virou uma pílula ocupando quase a tela toda.
+- Causa: a regra geral `button{flex:1}` vale também ali. `#atualizando` é
+  flex em coluna, então `flex:1` fazia o botão crescer na altura para
+  preencher o espaço que sobrava. O `width:auto` da v341 só cuidava da
+  largura. Correção: `flex:none` (e `align-self:center`) no botão.
+
 ## Ranking (v364, 23/12)
 
 - Francisco (23/12): "Gostaria de criar um ranking no app. Me ajude a fazer
