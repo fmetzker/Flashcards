@@ -32,12 +32,19 @@ que o código já diz não vem: some.
   GCM). Por isso a nota é porcentagem do próprio curso.
 - A nota é calculada no aparelho (notaRanking, motor.js), porque o recorte e
   o que cada um segue só existem lá; o servidor guarda apelido, curso e nota
-  (perfis.ranking_*) e a função ranking() decide quem aparece. Aparecer é
-  opcional, com apelido; nome e e-mail nunca saem. Revisão em espera
-  (trecho ainda fechado) não perde ponto por atraso: a pessoa não consegue
-  fazer essa revisão.
+  (perfis.ranking_*) e a função ranking() monta a lista.
+- A primeira versão (não publicada) tinha aparecer opcional, botão no
+  Início e revisão de assunto bloqueado sem perder ponto. Francisco mudou
+  antes de publicar: "Todos aparecem, coloca apelido na criação da conta.
+  Para quem já criou, copia do nome. Tem que aparecer no menu inferior.
+  Entre estatísticas e ajustes. A revisão de um assunto ainda bloqueado
+  perde ponto sim se vencer a revisão por mais de 7 dias".
+- Quem parou de estudar continua na lista, mas sem posição nem nota: a nota
+  é mandada pelo aparelho e congelaria no valor do último uso.
+- Contas cujo nome é o começo do e-mail (cadastros antigos) não copiaram o
+  nome como apelido, para o e-mail não aparecer no ranking.
 - Ensaio do SQL no banco de verdade, desfeito no fim: anon não executa,
-  nota 150 é recusada, conta sem resposta nos últimos 7 dias fica fora.
+  nota 150 é recusada, conta parada há 24 dias vem sem posição.
 
 ---
 

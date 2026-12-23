@@ -474,22 +474,24 @@ alter table public.perfis add column if not exists cronograma jsonb;
 --
 -- Pedido do Francisco: "Gostaria de criar um ranking no app. Me ajude a fazer
 -- de uma forma justa"; ele escolheu o domínio das Estatísticas, e depois:
--- "As questões com atraso igual ou superior a 7 dias não contam no ranking".
+-- "As questões com atraso igual ou superior a 7 dias não contam no ranking" e
+-- "Todos aparecem, coloca apelido na criação da conta. Para quem já criou,
+-- copia do nome".
 -- A nota é calculada no aparelho (notaRanking, motor.js: média de
 -- (caixa-1)/7 sobre todas as questões do recorte que a pessoa segue, vistas
 -- ou não, com a revisão atrasada 7 dias ou mais valendo 0), porque o recorte
--- e o que cada um segue vivem no aparelho (seção 2). O aparelho só
--- manda a nota quando a pessoa escolheu aparecer, pela policy de update do
--- dono (seção 2); o gatilho proteger_status_perfil não olha estas colunas.
+-- e o que cada um segue vivem no aparelho (seção 2). O aparelho grava pela
+-- policy de update do dono (seção 2); o gatilho proteger_status_perfil não
+-- olha estas colunas.
 --
 -- Quem lê é a função ranking(), e não uma policy de select: ela devolve só
--- apelido, curso e porcentagem, nunca nome, e-mail ou id de outra conta.
--- Entra na lista quem: está aprovado, escolheu aparecer, tem apelido, já
--- mandou nota e respondeu alguma questão nos últimos 7 dias (eventos_resposta,
--- relógio do aparelho em `ts`). plpgsql de propósito: o corpo só é conferido
--- ao rodar, e eventos_resposta nasce na seção 3, abaixo.
+-- apelido, curso, nota e dias sem estudar, nunca nome, e-mail ou id de outra
+-- conta. Aparecem todas as contas aprovadas. Ganha posição quem tem nota e
+-- respondeu alguma questão nos últimos 7 dias (eventos_resposta, relógio do
+-- aparelho em `ts`); quem parou vem depois, sem posição nem nota, porque a
+-- nota dele parou de ser atualizada. plpgsql de propósito: o corpo só é
+-- conferido ao rodar, e eventos_resposta nasce na seção 3, abaixo.
 -- ----------------------------------------------------------------------------
-alter table public.perfis add column if not exists ranking_ativo   boolean not null default false;
 alter table public.perfis add column if not exists ranking_apelido text;
 alter table public.perfis add column if not exists ranking_pct     numeric(5,2);
 alter table public.perfis add column if not exists ranking_curso   text;
@@ -505,8 +507,53 @@ alter table public.perfis drop constraint if exists perfis_ranking_curso_tamanho
 alter table public.perfis add constraint perfis_ranking_curso_tamanho
   check (ranking_curso is null or char_length(ranking_curso) <= 120);
 
+-- Apelido a partir de um nome: até 20 letras, cortando no fim de uma palavra.
+create or replace function public.apelido_do_nome(nome text)
+returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select nullif(case
+    when char_length(btrim(regexp_replace(coalesce(nome, ''), '\s+', ' ', 'g'))) <= 20
+      then btrim(regexp_replace(coalesce(nome, ''), '\s+', ' ', 'g'))
+    else coalesce(nullif(btrim(regexp_replace(left(btrim(regexp_replace(nome, '\s+', ' ', 'g')), 21), '\s+\S*$', '')), ''),
+                  left(btrim(nome), 20))
+  end, '');
+$$;
+
+-- Contas que já existiam: o apelido sai do nome. Quem tem como nome o começo
+-- do próprio e-mail (contas antigas, ou cadastro sem nome) fica sem apelido,
+-- para o e-mail não aparecer no ranking; o app pede um apelido a essas.
+update public.perfis
+   set ranking_apelido = public.apelido_do_nome(nome)
+ where ranking_apelido is null
+   and btrim(coalesce(nome, '')) <> ''
+   and (email is null or btrim(nome) <> split_part(email, '@', 1));
+
+-- Conta nova: o cadastro manda o apelido em user_metadata, junto do nome.
+create or replace function public.criar_perfil()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.perfis (id, nome, email, ranking_apelido)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data->>'nome', ''), split_part(new.email, '@', 1)),
+    new.email,
+    coalesce(public.apelido_do_nome(new.raw_user_meta_data->>'apelido'),
+             public.apelido_do_nome(new.raw_user_meta_data->>'nome'))
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
 create or replace function public.ranking()
-returns table (posicao integer, apelido text, curso text, pct numeric, eu boolean)
+returns table (posicao integer, apelido text, curso text, pct numeric, eu boolean, dias_sem_estudar integer)
 language plpgsql
 stable
 security definer
@@ -517,19 +564,24 @@ begin
     return;
   end if;
   return query
-    select (rank() over (order by p.ranking_pct desc))::integer,
-           btrim(p.ranking_apelido),
-           p.ranking_curso,
-           p.ranking_pct,
-           p.id = auth.uid()
-    from public.perfis p
-    where p.status = 'aprovado'
-      and p.ranking_ativo
-      and nullif(btrim(p.ranking_apelido), '') is not null
-      and p.ranking_pct is not null
-      and exists (select 1 from public.eventos_resposta e
-                  where e.usuario_id = p.id and e.ts > now() - interval '7 days')
-    order by p.ranking_pct desc, btrim(p.ranking_apelido);
+    with base as (
+      select p.id, nullif(btrim(p.ranking_apelido), '') as apelido, p.ranking_curso, p.ranking_pct,
+             (select max(e.ts) from public.eventos_resposta e where e.usuario_id = p.id) as ultimo
+      from public.perfis p
+      where p.status = 'aprovado'
+    ), marcada as (
+      select b.*, (b.ranking_pct is not null and b.ultimo > now() - interval '7 days') as ativa
+      from base b
+    )
+    select case when m.ativa then (rank() over (partition by m.ativa order by m.ranking_pct desc))::integer end,
+           m.apelido,
+           m.ranking_curso,
+           case when m.ativa then m.ranking_pct end,
+           m.id = auth.uid(),
+           case when m.ultimo is null then null
+                else ((now() at time zone 'America/Sao_Paulo')::date - (m.ultimo at time zone 'America/Sao_Paulo')::date)::integer end
+    from marcada m
+    order by m.ativa desc, case when m.ativa then m.ranking_pct end desc nulls last, m.ultimo desc nulls last, m.apelido;
 end;
 $$;
 

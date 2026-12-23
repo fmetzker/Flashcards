@@ -44,9 +44,7 @@ module.exports = function (APP, t) {
     const dentro = APP.filtroInscricao();
     const doCurso = APP.BANCO.filter(q => dentro(q));
     const comAtraso = dias => ({ caixa: 8, acertos: 3, erros: 0, prox: APP.somarDias(APP.hoje(), -dias) });
-    /* um cartão que não está em espera (trecho já aberto), senão a regra não vale para ele */
-    const q = doCurso.find(x => { APP.E.cartoes = { [x.id]: comAtraso(7) }; APP.atualizarEscada(); return !APP.revisaoEmEspera(x); });
-    t.ok(q, 'precisa de um cartão fora de espera');
+    const q = doCurso[0];
     APP.E.cartoes = { [q.id]: comAtraso(6) };
     t.igual(APP.notaRanking().pct, 100 / doCurso.length, '6 dias de atraso ainda conta');
     t.igual(APP.notaRanking().atrasadas, 0);
@@ -56,6 +54,26 @@ module.exports = function (APP, t) {
     t.igual(n.n, doCurso.length, 'a questão continua no total');
     t.igual(n.atrasadas, 1);
     t.igual(APP.dominioGeral().pct, 100 / doCurso.length, 'o domínio das Estatísticas não muda');
+  });
+
+  t.teste('revisão de assunto ainda bloqueado também perde ponto com 7 dias de atraso', async () => {
+    await APP.montar();
+    let achou = false;
+    for (const k of APP.CONCURSOS) {
+      await APP.montar({ concursos: [k.id] });
+      const dentro = APP.filtroInscricao();
+      for (const q of APP.BANCO.filter(x => dentro(x))) {
+        APP.E.cartoes = { [q.id]: { caixa: 8, acertos: 3, erros: 0, prox: APP.somarDias(APP.hoje(), -10) } };
+        APP.limparCacheGrau(); APP.atualizarEscada();
+        if (!APP.revisaoEmEspera(q)) continue;
+        achou = true;
+        t.igual(APP.notaRanking().pct, 0, 'em espera e 10 dias atrasada: vale 0');
+        t.igual(APP.notaRanking().atrasadas, 1);
+        break;
+      }
+      if (achou) break;
+    }
+    t.ok(achou, 'algum concurso do teste precisa ter revisão em espera');
   });
 
   t.teste('apelido: sem espaços sobrando e no tamanho que o servidor aceita', () => {

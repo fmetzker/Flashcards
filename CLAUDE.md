@@ -541,17 +541,21 @@ mudança não salva pede confirmação.
 
 ## Ranking (desde a v364)
 
-Tela Ranking (botão no Início) e card Ranking em Ajustes. A nota é
-`notaRanking()` (motor.js): a mesma conta de `dominioDe()` sobre todas as
-questões do recorte que a pessoa segue, vistas ou não, com a revisão
-atrasada 7 dias ou mais (`ATRASO_FORA_DO_RANKING`) valendo 0 e continuando
-no total; revisão em espera não perde ponto. É a linha "Nota no ranking" das
-Estatísticas. O aparelho só manda a nota (`enviarNotaRanking`: boot, fim de
-sessão, abrir a tela) quando a pessoa escolheu aparecer. Quem entra na lista
-é a função `ranking()` (schema.sql 2.8): aprovada, ativa, com apelido, com
-nota e com resposta nos últimos 7 dias. Ela devolve só apelido, curso,
-porcentagem e posição: **nunca abrir select de perfis para outras contas**
-para montar o ranking, porque perfis tem nome e e-mail.
+Aba Ranking no menu de baixo, entre Estatísticas e Ajustes, e card Ranking
+em Ajustes (só o apelido). A nota é `notaRanking()` (motor.js): a mesma
+conta de `dominioDe()` sobre todas as questões do recorte que a pessoa
+segue, vistas ou não, com a revisão atrasada 7 dias ou mais
+(`ATRASO_FORA_DO_RANKING`) valendo 0 e continuando no total, assunto
+bloqueado inclusive. É a linha "Nota no ranking" das Estatísticas. Todo
+aparelho com conta manda a sua (`enviarNotaRanking`: boot, fim de sessão,
+abrir a tela). A função `ranking()` (schema.sql 2.8) devolve todas as contas
+aprovadas; posição só para quem tem nota e respondeu nos últimos 7 dias, o
+resto vem sem posição nem nota (a nota de quem parou não é atualizada). O
+apelido nasce no cadastro (`user_metadata.apelido`, gatilho `criar_perfil`);
+contas antigas copiaram do nome, menos as que têm o começo do e-mail como
+nome, que ficam "Sem apelido". A função devolve só apelido, curso, nota e
+dias sem estudar: **nunca abrir select de perfis para outras contas** para
+montar o ranking, porque perfis tem nome e e-mail.
 
 ## Painel de desempenho
 

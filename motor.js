@@ -1226,14 +1226,14 @@ function dominioDe(questoes){
    TODAS as questões que ela segue no recorte do edital (filtroInscricao),
    vistas ou não. É porcentagem do próprio curso, então curso com mais
    questões não vale mais pontos. Quem entra na lista é decidido no servidor
-   (função ranking(), schema.sql 2.8): só quem escolheu aparecer, com
-   apelido, e respondeu alguma questão nos últimos 7 dias.
+   (função ranking(), schema.sql 2.8): todas as contas aprovadas aparecem, e
+   entra na classificação quem respondeu alguma questão nos últimos 7 dias.
    A nota do ranking é notaRanking(): o mesmo domínio, mas a questão com
    revisão atrasada ATRASO_FORA_DO_RANKING dias ou mais vale 0 (pedido do
    Francisco, 23/12: "As questões com atraso igual ou superior a 7 dias não
    contam no ranking"). Ela continua no total, senão atrasar subiria a nota.
-   Revisão em espera (revisaoEmEspera: trecho ainda fechado) não perde
-   ponto: a pessoa não tem como fazer essa revisão. */
+   Vale também para revisão de assunto ainda bloqueado (palavras dele: "perde
+   ponto sim se vencer a revisão por mais de 7 dias"). */
 const APELIDO_MAX = 20;
 const ATRASO_FORA_DO_RANKING = 7;
 function dominioGeral(){
@@ -1241,11 +1241,9 @@ function dominioGeral(){
   return dominioDe(BANCO.filter(q => dentro(q)));
 }
 function notaRanking(){
-  limparCacheGrau();
-  atualizarEscada();   // revisaoEmEspera lê a escada; o mesmo preparo de emEspera()
   const dentro = filtroInscricao();
   const doCurso = BANCO.filter(q => dentro(q));
-  const atrasada = q => atrasoDe(E.cartoes[q.id]) >= ATRASO_FORA_DO_RANKING && !revisaoEmEspera(q);
+  const atrasada = q => atrasoDe(E.cartoes[q.id]) >= ATRASO_FORA_DO_RANKING;
   const valem = dominioDe(doCurso.filter(q => !atrasada(q)));
   const n = doCurso.length;
   return {n, pct: n ? valem.soma / n * 100 : 0, atrasadas: n - valem.n};

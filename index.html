@@ -546,7 +546,6 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
   <div class="menu">
     <button id="menu-simulado" onclick="ir('simulado-inicio')">Simulado</button>
-    <button id="menu-ranking" style="display:none" onclick="ir('ranking')">Ranking</button>
     <button id="menu-propor" style="display:none" onclick="ir('propor')">Propor questão</button>
     <!-- revisor e aprovador: tudo o que é de administração fica numa tela só
          (pedido do Francisco, 19/12: "Junte as opções de administrador") -->
@@ -699,7 +698,11 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="card">
     <div id="ranking-corpo"></div>
   </div>
-  <div class="aviso" style="margin-top:4px">Só aparece quem escolheu aparecer e respondeu alguma questão nos últimos 7 dias. Questão com revisão atrasada 7 dias ou mais não conta. Errar ou chutar uma questão a faz voltar para a caixa 1, e a nota cai junto.</div>
+  <div class="rotulo" id="ranking-parados-rotulo" style="margin-top:20px;display:none">Fora da classificação</div>
+  <div class="card" id="ranking-parados-card" style="display:none;margin-top:8px">
+    <div id="ranking-parados"></div>
+  </div>
+  <div class="aviso" style="margin-top:4px">Entra na classificação quem respondeu alguma questão nos últimos 7 dias, porque a nota de quem parou não é atualizada. Questão com revisão atrasada 7 dias ou mais não conta. Errar ou chutar uma questão a faz voltar para a caixa 1, e a nota cai junto.</div>
 </div>
 
 <!-- ============ AJUSTES ============
@@ -728,7 +731,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <div id="conta-corpo"></div>
   </div>
 
-  <!-- aparecer no ranking é escolha da pessoa, com apelido (pintarRankingAjuste) -->
+  <!-- apelido que aparece no ranking (pintarRankingAjuste) -->
   <div class="card" id="ranking-card" style="display:none">
     <div class="rotulo">Ranking</div>
     <div id="ranking-ajuste"></div>
@@ -928,6 +931,8 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <button data-tela="inicio"   onclick="ir('inicio')"><span class="ico">◎</span>Hoje</button>
     <button data-tela="materias" onclick="ir('materias')"><span class="ico">☰</span>Matérias</button>
     <button data-tela="stats"    onclick="ir('stats')"><span class="ico">▲</span>Estatísticas</button>
+    <!-- ranking (23/12): entre Estatísticas e Ajustes, pedido do Francisco; some no offline.html, que não tem conta -->
+    <button data-tela="ranking"  id="nav-ranking" onclick="ir('ranking')"><span class="ico">★</span>Ranking</button>
     <button data-tela="ajustes"  onclick="ir('ajustes')"><span class="ico">⚙</span>Ajustes</button>
   </div>
 </div>
@@ -1819,10 +1824,11 @@ async function entrar(email, senha){
 /* devolve "logado" se a conta já entra em uso na hora, ou "confirme" se o
    projeto exigir confirmação por e-mail antes do primeiro login — depende de
    uma configuração do painel do Supabase que não dá para saber daqui */
-async function criarConta(email, senha, nome){
-  /* o nome vai em user_metadata; o gatilho criar_perfil (schema.sql) copia
-     para perfis.nome — é o nome que aparece na tela Pessoas */
-  const dado = await chamarAuth("signup", {email, password:senha, data:{nome}});
+async function criarConta(email, senha, nome, apelido){
+  /* nome e apelido vão em user_metadata; o gatilho criar_perfil (schema.sql)
+     copia para perfis.nome (o que aparece na tela Pessoas) e para
+     perfis.ranking_apelido (o que aparece no ranking, seção 2.8) */
+  const dado = await chamarAuth("signup", {email, password:senha, data:{nome, apelido}});
   if(dado.access_token){ salvarSessaoDe(dado); return "logado"; }
   return "confirme";
 }
@@ -2493,7 +2499,8 @@ function ir(nome){
 const SEM_NAV = ["estudo","resumo","fim","simulado","login","espera","escolher-concurso","editor"];
 /* qual aba fica acesa em cada tela — as que não estão aqui não acendem
    nenhuma (Simulado, Propor, Revisar... são destinos de dentro do Hoje) */
-const ABA_DA_TELA = {inicio:"inicio", materias:"materias", stats:"stats", ajustes:"ajustes"};
+if(window.DADOS){ const bt = document.getElementById("nav-ranking"); if(bt) bt.style.display = "none"; }
+const ABA_DA_TELA = {inicio:"inicio", materias:"materias", stats:"stats", ranking:"ranking", ajustes:"ajustes"};
 
 function rodape(nome){
   const box = document.getElementById("acoes"), alvo = document.getElementById("acoes-interno");
@@ -2641,8 +2648,6 @@ function pintarInicio(){
   // simulado imita uma prova de verdade — sem concurso/processo seletivo
   // nenhum seguido não existe prova nenhuma pra imitar (só matéria avulsa)
   document.getElementById("menu-simulado").style.display = CONCURSO ? "" : "none";
-  // ranking compara contas: sem conta (offline.html, deslogado) não existe
-  document.getElementById("menu-ranking").style.display = (supaConfigurado() && SESSAO && !window.DADOS) ? "" : "none";
 
   pintarFocoConcurso();
   const contagem = document.getElementById("cabecalho-contagem");
@@ -3827,7 +3832,7 @@ function mostrarFim(){
     const cr = cronogramaHoje();
     if(cr.cota) linha("Novas questões do cronograma hoje", Math.min(cr.feitos, cr.cota)+"/"+cr.cota);
   }
-  enviarNotaRanking();   // a porcentagem mudou com a sessão; só vai se a pessoa aparece no ranking
+  enviarNotaRanking();   // a nota do ranking mudou com a sessão
   ir("fim");
 }
 
@@ -4623,6 +4628,7 @@ function pintarLogin(){
     '<input type="email" id="login-email" placeholder="e-mail" autocomplete="username" style="'+estilo+'">'+
     '<input type="password" id="login-senha" placeholder="senha" autocomplete="current-password" style="'+estilo+'">'+
     '<input type="text" id="login-nome" placeholder="seu nome (só para criar conta)" autocomplete="name" maxlength="60" style="'+estilo+'">'+
+    '<input type="text" id="login-apelido" placeholder="apelido no ranking (só para criar conta)" autocomplete="off" maxlength="'+APELIDO_MAX+'" style="'+estilo+'">'+
     '<div style="display:flex;gap:9px;margin-top:9px">'+
       '<button class="pequeno" id="login-entrar">Entrar</button>'+
       '<button class="pequeno fantasma" id="login-criar">Criar conta</button>'+
@@ -4664,7 +4670,9 @@ function pintarLogin(){
   btCriar.onclick = aoClicar(btCriar, async (email, senha)=>{
     const nome = document.getElementById("login-nome").value.trim().replace(/\s+/g, " ");
     if(!nome) throw new Error("Escreva seu nome para criar a conta.");
-    await criarConta(email, senha, nome);
+    const apelido = limparApelido(document.getElementById("login-apelido").value);
+    if(!apelido) throw new Error("Escolha um apelido para o ranking.");
+    await criarConta(email, senha, nome, apelido);
     erro.style.color = "var(--verde)";
     erro.textContent = "Conta criada — enviada para aprovação.";
     setTimeout(()=>location.reload(), 1400);
@@ -5953,31 +5961,33 @@ function alternarMateriaAvulsa(id, checkbox){
 
 /* =======================================================================
    RANKING (pedido do Francisco, 23/12; ele escolheu "o domínio das
-   estatísticas"). A nota é notaRanking() (motor.js): o domínio do curso
-   inteiro, sem as revisões atrasadas 7 dias ou mais; é a linha "Nota no
-   ranking" das Estatísticas. O servidor guarda só o que a lista
-   mostra (perfis.ranking_*, schema.sql 2.8) e a função ranking() devolve
-   apelido, curso e porcentagem de quem escolheu aparecer e respondeu nos
-   últimos 7 dias: nome e e-mail nunca saem dali. Nada é enviado de quem não
-   escolheu aparecer. Sem as colunas (migração não aplicada) tudo aqui falha
-   calado e o resto do app segue igual. */
-let RANKING_PERFIL = null;   // {ativo, apelido} lido do servidor; null = ainda não leu
+   estatísticas" e depois: "Todos aparecem, coloca apelido na criação da
+   conta"). A nota é notaRanking() (motor.js): o domínio do curso inteiro,
+   sem as revisões atrasadas 7 dias ou mais; é a linha "Nota no ranking" das
+   Estatísticas. Todo aparelho com conta manda a sua (enviarNotaRanking:
+   boot, fim de sessão, abrir a tela) para perfis.ranking_* (schema.sql 2.8),
+   e a função ranking() devolve todas as contas aprovadas, só com apelido,
+   curso, nota e dias sem estudar: nome e e-mail nunca saem dali. Entra na
+   classificação quem respondeu nos últimos 7 dias; quem parou aparece
+   embaixo, sem nota, porque a dele não é mais atualizada. Sem as colunas
+   (migração não aplicada) tudo aqui falha calado e o resto do app segue. */
+let RANKING_APELIDO = null;   // apelido lido do servidor; null = ainda não leu
 const textoPctRanking = p => (p > 0 && p < 1) ? "<1%" : Math.round(p)+"%";
 
 async function receberRanking(){
   if(window.DADOS || !supaConfigurado() || !SESSAO || !CONTA_ID) return null;
   try{
-    const r = await chamarRest("perfis?select=ranking_ativo,ranking_apelido&id=eq."+encodeURIComponent(CONTA_ID));
+    const r = await chamarRest("perfis?select=ranking_apelido&id=eq."+encodeURIComponent(CONTA_ID));
     if(!r.ok) return null;
     const l = await r.json();
     if(!l || !l[0]) return null;
-    RANKING_PERFIL = {ativo: !!l[0].ranking_ativo, apelido: l[0].ranking_apelido || ""};
+    RANKING_APELIDO = l[0].ranking_apelido || "";
   }catch(e){ /* sem rede: fica o que já tinha */ }
-  return RANKING_PERFIL;
+  return RANKING_APELIDO;
 }
 
 async function enviarNotaRanking(){
-  if(!RANKING_PERFIL || !RANKING_PERFIL.ativo || !BANCO_PRONTO || !SESSAO || !CONTA_ID) return;
+  if(window.DADOS || !supaConfigurado() || !BANCO_PRONTO || !SESSAO || !CONTA_ID) return;
   const d = notaRanking();
   try{
     await chamarRest("perfis?id=eq."+CONTA_ID, {
@@ -5991,12 +6001,33 @@ async function enviarNotaRanking(){
   }catch(e){ /* offline: vai no próximo boot ou no fim da próxima sessão */ }
 }
 
+function linhaRanking(l, posicao, direita){
+  const d = document.createElement("div"); d.className = "rk-linha" + (l.eu ? " rk-eu" : "");
+  const pos = document.createElement("span"); pos.className = "rk-pos"; pos.textContent = posicao;
+  const quem = document.createElement("span"); quem.className = "rk-quem";
+  const nome = document.createElement("b"); nome.textContent = (l.apelido || "Sem apelido") + (l.eu ? " (você)" : "");
+  quem.appendChild(nome);
+  if(l.curso){ const curso = document.createElement("small"); curso.textContent = l.curso; quem.appendChild(curso); }
+  const n = document.createElement("span"); n.className = "n"; n.textContent = direita;
+  d.appendChild(pos); d.appendChild(quem); d.appendChild(n);
+  return d;
+}
+
 async function pintarRanking(){
   const meu = document.getElementById("ranking-meu");
   const sit = document.getElementById("ranking-situacao");
   const irAjustes = document.getElementById("ranking-ir-ajustes");
   const c = document.getElementById("ranking-corpo");
+  const paradosRot = document.getElementById("ranking-parados-rotulo");
+  const paradosCard = document.getElementById("ranking-parados-card");
+  const parados = document.getElementById("ranking-parados");
   sit.style.display = "none"; irAjustes.style.display = "none";
+  paradosRot.style.display = "none"; paradosCard.style.display = "none";
+  if(window.DADOS || !supaConfigurado() || !SESSAO){
+    meu.textContent = "–";
+    c.innerHTML = '<div class="vazio">O ranking precisa de conta e internet.</div>';
+    return;
+  }
   c.innerHTML = '<div class="vazio">Carregando…</div>';
   if(!BANCO_PRONTO){
     meu.textContent = "calculando…";
@@ -6010,13 +6041,13 @@ async function pintarRanking(){
   atr.textContent = nota.atrasadas === 1
     ? "1 questão com 7 dias ou mais de atraso não está contando. Revise para ela voltar a valer."
     : nota.atrasadas+" questões com 7 dias ou mais de atraso não estão contando. Revise para elas voltarem a valer.";
-  await receberRanking();
   await enviarNotaRanking();   // a lista já sai com a nota de agora
+  receberRanking();
   let linhas;
   try{
     const r = await chamarRest("rpc/ranking", {method:"POST", body:"{}"});
     if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-    linhas = await r.json();
+    linhas = await r.json() || [];
   }catch(e){
     c.innerHTML = "";
     const erro = document.createElement("div"); erro.className = "aviso";
@@ -6025,91 +6056,71 @@ async function pintarRanking(){
     return;
   }
   if(TELA !== "ranking") return;
-  const estou = (linhas || []).some(l => l.eu);
-  if(!RANKING_PERFIL || !RANKING_PERFIL.ativo){
-    sit.textContent = "Você não aparece no ranking. Para aparecer, escolha um apelido em Ajustes.";
+  const ativos = linhas.filter(l => l.posicao != null);
+  const outros = linhas.filter(l => l.posicao == null);
+  const eu = linhas.find(l => l.eu);
+  if(eu && !eu.apelido){
+    sit.textContent = "Você aparece como “Sem apelido”. Escolha um em Ajustes.";
     sit.style.display = ""; irAjustes.style.display = "";
-  } else if(!estou){
-    sit.textContent = "Você volta para a lista quando responder uma questão: só aparece quem estudou nos últimos 7 dias.";
+  } else if(eu && eu.posicao == null){
+    sit.textContent = "Você volta para a classificação quando responder uma questão: entra quem estudou nos últimos 7 dias.";
     sit.style.display = "";
   }
   c.innerHTML = "";
-  if(!linhas || !linhas.length){
-    c.innerHTML = '<div class="vazio">Ninguém no ranking ainda.</div>';
-    return;
-  }
-  linhas.forEach(l=>{
-    const d = document.createElement("div"); d.className = "rk-linha" + (l.eu ? " rk-eu" : "");
-    const pos = document.createElement("span"); pos.className = "rk-pos"; pos.textContent = l.posicao+"º";
-    const quem = document.createElement("span"); quem.className = "rk-quem";
-    const nome = document.createElement("b"); nome.textContent = l.apelido + (l.eu ? " (você)" : "");
-    const curso = document.createElement("small"); curso.textContent = l.curso || "";
-    quem.appendChild(nome); if(l.curso) quem.appendChild(curso);
-    const n = document.createElement("span"); n.className = "n"; n.textContent = textoPctRanking(Number(l.pct));
-    d.appendChild(pos); d.appendChild(quem); d.appendChild(n);
-    c.appendChild(d);
-  });
+  if(!ativos.length) c.innerHTML = '<div class="vazio">Ninguém estudou nos últimos 7 dias.</div>';
+  ativos.forEach(l => c.appendChild(linhaRanking(l, l.posicao+"º", textoPctRanking(Number(l.pct)))));
+  parados.innerHTML = "";
+  /* sem posição: parou há 7 dias ou mais, nunca estudou, ou estudou mas o
+     app dele ainda não mandou nota (versão antiga, sem internet) */
+  const situacao = l => l.dias_sem_estudar == null ? "não começou"
+    : l.dias_sem_estudar < 7 ? "sem nota ainda"
+    : "há "+l.dias_sem_estudar+" dias";
+  outros.forEach(l => parados.appendChild(linhaRanking(l, "–", situacao(l))));
+  paradosRot.style.display = outros.length ? "" : "none";
+  paradosCard.style.display = outros.length ? "" : "none";
 }
 
 async function pintarRankingAjuste(){
   const card = document.getElementById("ranking-card"), c = document.getElementById("ranking-ajuste");
   if(window.DADOS || !supaConfigurado() || !SESSAO){ card.style.display = "none"; return; }
   card.style.display = "";
-  if(!RANKING_PERFIL){
+  if(RANKING_APELIDO === null){
     c.innerHTML = '<div class="aviso">Carregando…</div>';
     await receberRanking();
-    if(!RANKING_PERFIL){
+    if(RANKING_APELIDO === null){
       c.innerHTML = '<div class="aviso">Não foi possível carregar agora. Tente de novo com internet.</div>';
       return;
     }
   }
-  const p = RANKING_PERFIL;
   const estilo = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
                  "border:1px solid var(--traco);border-radius:10px;background:var(--campo);margin-top:8px";
   c.innerHTML =
     '<div class="aviso" id="ranking-estado" style="margin-top:6px"></div>'+
     '<input type="text" id="ranking-apelido" maxlength="'+APELIDO_MAX+'" autocomplete="off" placeholder="Apelido (até '+APELIDO_MAX+' letras)" style="'+estilo+'">'+
-    '<div style="display:flex;gap:9px;margin-top:9px">'+
-      '<button class="pequeno fantasma" id="ranking-salvar"></button>'+
-      '<button class="pequeno fantasma" id="ranking-sair">Sair do ranking</button>'+
-    '</div>'+
+    '<button class="pequeno fantasma" id="ranking-salvar" style="margin-top:9px;width:100%">Salvar apelido</button>'+
     '<div class="aviso" id="ranking-erro"></div>'+
-    '<div class="aviso">No ranking aparecem só o apelido, o curso e a porcentagem de domínio. Seu nome e seu e-mail não aparecem.</div>';
-  document.getElementById("ranking-estado").textContent = p.ativo
-    ? "Você aparece no ranking como “"+p.apelido+"”."
-    : "Você não aparece no ranking.";
+    '<div class="aviso">Todos que usam o app aparecem no ranking com o apelido, o curso e a nota. Seu nome e seu e-mail não aparecem.</div>';
+  document.getElementById("ranking-estado").textContent = RANKING_APELIDO
+    ? "Você aparece no ranking como “"+RANKING_APELIDO+"”."
+    : "Você aparece no ranking como “Sem apelido”. Escolha um apelido.";
   const campo = document.getElementById("ranking-apelido");
-  campo.value = p.apelido;
-  const btSalvar = document.getElementById("ranking-salvar"), btSair = document.getElementById("ranking-sair");
-  const erro = document.getElementById("ranking-erro");
-  btSalvar.textContent = p.ativo ? "Salvar apelido" : "Aparecer no ranking";
-  btSair.style.display = p.ativo ? "" : "none";
-  const gravar = async (corpo, botao)=>{
+  campo.value = RANKING_APELIDO;
+  const bt = document.getElementById("ranking-salvar"), erro = document.getElementById("ranking-erro");
+  bt.onclick = async ()=>{
     erro.textContent = "";
-    botao.disabled = true;
-    try{
-      const r = await chamarRest("perfis?id=eq."+CONTA_ID, {
-        method: "PATCH", headers: {"Prefer": "return=minimal"}, body: JSON.stringify(corpo)
-      });
-      if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-      return true;
-    }catch(e){
-      erro.textContent = "Não foi possível salvar: "+e.message;
-      return false;
-    }finally{ botao.disabled = false; }
-  };
-  btSalvar.onclick = async ()=>{
     const apelido = limparApelido(campo.value);
     if(!apelido){ erro.textContent = "Escolha um apelido."; return; }
-    if(!(await gravar({ranking_apelido: apelido, ranking_ativo: true}, btSalvar))) return;
-    RANKING_PERFIL = {ativo: true, apelido};
-    await enviarNotaRanking();
-    pintarRankingAjuste();
-  };
-  btSair.onclick = async ()=>{
-    if(!(await gravar({ranking_ativo: false}, btSair))) return;
-    RANKING_PERFIL = {ativo: false, apelido: p.apelido};
-    pintarRankingAjuste();
+    bt.disabled = true;
+    try{
+      const r = await chamarRest("perfis?id=eq."+CONTA_ID, {
+        method: "PATCH", headers: {"Prefer": "return=minimal"}, body: JSON.stringify({ranking_apelido: apelido})
+      });
+      if(!r.ok) throw new Error("o servidor respondeu "+r.status);
+      RANKING_APELIDO = apelido;
+      pintarRankingAjuste();
+    }catch(e){
+      erro.textContent = "Não foi possível salvar: "+e.message;
+    }finally{ bt.disabled = false; }
   };
 }
 
@@ -6534,9 +6545,8 @@ carregarConfig()
       carregarBancoEmFases();     // não é await: continua em segundo plano
       sincronizar();               // puxa em segundo plano; materias_ativas vai junto (ver comentário nela)
       receberCronograma();         // escolhas do cronograma de outro aparelho (schema.sql 2.7)
-      receberRanking().then(()=>{  // se aparece no ranking, manda a nota de hoje (schema.sql 2.8)
-        if(BANCO_PRONTO) enviarNotaRanking(); else AGUARDANDO_BANCO_PRONTO.push(enviarNotaRanking);
-      });
+      // nota do ranking de hoje (schema.sql 2.8)
+      if(BANCO_PRONTO) enviarNotaRanking(); else AGUARDANDO_BANCO_PRONTO.push(enviarNotaRanking);
     }
   })
   .catch(err=>{
