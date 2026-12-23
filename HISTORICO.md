@@ -37,6 +37,11 @@ que o código já diz não vem: some.
 - Recorte da PRF: 594 cartões (570 de Português e 24 de redação oficial), 342
   deles já no estudo da GCM. Seguindo GCM e PRF juntos, o Português da GCM vai
   a cerca de 576 cartões até 31/01.
+- Conferido com o Edital nº 1/2021 (último publicado; sem autorização nem
+  banca nova até 9/12/2026): os 7 itens de Língua Portuguesa estão no
+  recorte. Faltavam os termos da oração (item 5.2/5.3): Francisco, 23/12,
+  "Incluir e publicar" → `Sintaxe` entrou inteira no bloco `lp` da PRF
+  (+55). Recorte: 649 cartões (625 de Português e 24 de redação oficial).
 
 ## Português da PRF pré-edital (v360, 22/12)
 
