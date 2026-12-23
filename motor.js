@@ -1218,6 +1218,49 @@ function dominioDe(questoes){
   return d;
 }
 
+/* RANKING (pedido do Francisco, 23/12: "Gostaria de criar um ranking no app.
+   Me ajude a fazer de uma forma justa"; ele escolheu o domínio das
+   Estatísticas: "Pode apertar sabia, mas com o tempo é certo que vai acabar
+   errando e regredindo para a caixa 1").
+   A nota de cada pessoa é dominioGeral(): a mesma conta de dominioDe(), sobre
+   TODAS as questões que ela segue no recorte do edital (filtroInscricao),
+   vistas ou não. É porcentagem do próprio curso, então curso com mais
+   questões não vale mais pontos. Quem entra na lista é decidido no servidor
+   (função ranking(), schema.sql 2.8): só quem escolheu aparecer, com
+   apelido, e respondeu alguma questão nos últimos 7 dias.
+   A nota do ranking é notaRanking(): o mesmo domínio, mas a questão com
+   revisão atrasada ATRASO_FORA_DO_RANKING dias ou mais vale 0 (pedido do
+   Francisco, 23/12: "As questões com atraso igual ou superior a 7 dias não
+   contam no ranking"). Ela continua no total, senão atrasar subiria a nota.
+   Revisão em espera (revisaoEmEspera: trecho ainda fechado) não perde
+   ponto: a pessoa não tem como fazer essa revisão. */
+const APELIDO_MAX = 20;
+const ATRASO_FORA_DO_RANKING = 7;
+function dominioGeral(){
+  const dentro = filtroInscricao();
+  return dominioDe(BANCO.filter(q => dentro(q)));
+}
+function notaRanking(){
+  limparCacheGrau();
+  atualizarEscada();   // revisaoEmEspera lê a escada; o mesmo preparo de emEspera()
+  const dentro = filtroInscricao();
+  const doCurso = BANCO.filter(q => dentro(q));
+  const atrasada = q => atrasoDe(E.cartoes[q.id]) >= ATRASO_FORA_DO_RANKING && !revisaoEmEspera(q);
+  const valem = dominioDe(doCurso.filter(q => !atrasada(q)));
+  const n = doCurso.length;
+  return {n, pct: n ? valem.soma / n * 100 : 0, atrasadas: n - valem.n};
+}
+/* espaços repetidos viram um, pontas somem, corta no tamanho que o servidor aceita */
+function limparApelido(s){
+  return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, APELIDO_MAX);
+}
+/* o que aparece embaixo do apelido: os cargos dos concursos seguidos */
+function cursoDoRanking(){
+  const nomes = INSCRITOS.map(c => c.cargo).filter(Boolean);
+  if(!nomes.length) return materiasInscritas().length ? "Matérias avulsas" : "";
+  return nomes.join(" + ").slice(0, 120);
+}
+
 /* Quando este cartão volta, se a resposta for `resultado` — a previsão que a
    tela mostra em cada botão. Cartão nunca respondido parte da caixa 1, o
    mesmo default de registrar(). `dias` é a distância até a data (0 = hoje),

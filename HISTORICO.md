@@ -17,6 +17,30 @@ que o código já diz não vem: some.
 
 ---
 
+## Ranking (v364, 23/12)
+
+- Francisco (23/12): "Gostaria de criar um ranking no app. Me ajude a fazer
+  de uma forma justa. Pensei em fazer pela quantidade de questões que
+  estejam pelo menos em uma certa caixa". Propostas: dominadas em %,
+  domínio das Estatísticas, ou semanal. Ele escolheu: "Gosto do domínio das
+  estatísticas. Pode apertar sabia, mas com o tempo é certo que vai acabar
+  errando e regredindo para a caixa 1". Depois: "As questões com atraso
+  igual ou superior a 7 dias não contam no ranking".
+- Contagem pura de dominadas foi descartada com os dados de 23/12: a conta
+  de Enfermeiro VR, parada desde 29/11, teria 379 contra 166 do Francisco
+  só porque o curso dela é maior (2301 questões no recorte contra 1381 da
+  GCM). Por isso a nota é porcentagem do próprio curso.
+- A nota é calculada no aparelho (notaRanking, motor.js), porque o recorte e
+  o que cada um segue só existem lá; o servidor guarda apelido, curso e nota
+  (perfis.ranking_*) e a função ranking() decide quem aparece. Aparecer é
+  opcional, com apelido; nome e e-mail nunca saem. Revisão em espera
+  (trecho ainda fechado) não perde ponto por atraso: a pessoa não consegue
+  fazer essa revisão.
+- Ensaio do SQL no banco de verdade, desfeito no fim: anon não executa,
+  nota 150 é recusada, conta sem resposta nos últimos 7 dias fica fora.
+
+---
+
 ## PRF com as matérias que o app já tem (v363, 23/12)
 
 - Francisco (23/12): "Pode colocar as matérias que já tenho no curso da prf.

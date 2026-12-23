@@ -1,0 +1,78 @@
+/* Ranking (pedido do Francisco, 23/12; ele escolheu "o domínio das
+   estatísticas"). Cobra dominioGeral(), limparApelido() e cursoDoRanking(),
+   no motor.js. Quem entra na lista (apelido, últimos 7 dias) é o servidor
+   que decide: função ranking(), schema.sql 2.8. */
+module.exports = function (APP, t) {
+  t.grupo('ranking');
+
+  const cartao = caixa => ({ caixa, acertos: 1, erros: 0, prox: APP.hoje() });
+
+  t.teste('a nota é o domínio do curso inteiro: um cartão na caixa 8 vale 1/n', async () => {
+    await APP.montar();
+    const k = APP.CONCURSOS[0];
+    await APP.montar({ concursos: [k.id] });
+    const dentro = APP.filtroInscricao();
+    const doCurso = APP.BANCO.filter(q => dentro(q));
+    t.ok(doCurso.length > 1, 'o concurso do teste precisa ter questões');
+    t.igual(APP.dominioGeral().pct, 0, 'sem nada visto, 0%');
+    APP.E.cartoes = { [doCurso[0].id]: cartao(8) };
+    t.igual(APP.dominioGeral().n, doCurso.length, 'conta todas as do curso, vistas ou não');
+    t.igual(APP.dominioGeral().pct, 100 / doCurso.length);
+    APP.E.cartoes = { [doCurso[0].id]: cartao(1) };
+    t.igual(APP.dominioGeral().pct, 0, 'errou e voltou para a caixa 1: a nota cai junto');
+  });
+
+  t.teste('questão fora do recorte do edital não entra na nota', async () => {
+    await APP.montar();
+    let achou = false;
+    for (const k of APP.CONCURSOS) {
+      await APP.montar({ concursos: [k.id] });
+      const dentro = APP.filtroInscricao();
+      const fora = APP.BANCO.find(q => !dentro(q));
+      if (!fora) continue;
+      achou = true;
+      APP.E.cartoes = { [fora.id]: cartao(8) };
+      t.igual(APP.dominioGeral().pct, 0, 'caixa 8 fora do recorte de ' + k.id + ' não soma');
+      break;
+    }
+    t.ok(achou, 'algum concurso do teste precisa ter recorte que deixa questão de fora');
+  });
+
+  t.teste('revisão atrasada 7 dias ou mais vale 0 na nota, mas segue no total', async () => {
+    await APP.montar();
+    await APP.montar({ concursos: [APP.CONCURSOS[0].id] });
+    const dentro = APP.filtroInscricao();
+    const doCurso = APP.BANCO.filter(q => dentro(q));
+    const comAtraso = dias => ({ caixa: 8, acertos: 3, erros: 0, prox: APP.somarDias(APP.hoje(), -dias) });
+    /* um cartão que não está em espera (trecho já aberto), senão a regra não vale para ele */
+    const q = doCurso.find(x => { APP.E.cartoes = { [x.id]: comAtraso(7) }; APP.atualizarEscada(); return !APP.revisaoEmEspera(x); });
+    t.ok(q, 'precisa de um cartão fora de espera');
+    APP.E.cartoes = { [q.id]: comAtraso(6) };
+    t.igual(APP.notaRanking().pct, 100 / doCurso.length, '6 dias de atraso ainda conta');
+    t.igual(APP.notaRanking().atrasadas, 0);
+    APP.E.cartoes = { [q.id]: comAtraso(APP.ATRASO_FORA_DO_RANKING) };
+    const n = APP.notaRanking();
+    t.igual(n.pct, 0, '7 dias de atraso não conta');
+    t.igual(n.n, doCurso.length, 'a questão continua no total');
+    t.igual(n.atrasadas, 1);
+    t.igual(APP.dominioGeral().pct, 100 / doCurso.length, 'o domínio das Estatísticas não muda');
+  });
+
+  t.teste('apelido: sem espaços sobrando e no tamanho que o servidor aceita', () => {
+    t.igual(APP.limparApelido('  Chico   da  Guarda '), 'Chico da Guarda');
+    t.igual(APP.limparApelido(null), '');
+    t.igual(APP.limparApelido('x'.repeat(50)).length, APP.APELIDO_MAX);
+    t.igual(APP.APELIDO_MAX, 20, 'o mesmo limite do check em perfis.ranking_apelido');
+  });
+
+  t.teste('o curso mostrado é o cargo dos concursos seguidos', async () => {
+    await APP.montar();
+    const [a, b] = APP.CONCURSOS;
+    await APP.montar({ concursos: [a.id] });
+    t.igual(APP.cursoDoRanking(), a.cargo);
+    await APP.montar({ concursos: [a.id, b.id] });
+    t.igual(APP.cursoDoRanking(), a.cargo + ' + ' + b.cargo);
+    await APP.montar({ concursos: [] });
+    t.igual(APP.cursoDoRanking(), '', 'sem nada seguido, sem curso');
+  });
+};

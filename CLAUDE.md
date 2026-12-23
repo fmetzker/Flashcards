@@ -539,6 +539,20 @@ mudança não salva pede confirmação.
   "‹ Administração" para voltar. Tela nova de administração entra nessa
   lista, não como botão solto no início.
 
+## Ranking (desde a v364)
+
+Tela Ranking (botão no Início) e card Ranking em Ajustes. A nota é
+`notaRanking()` (motor.js): a mesma conta de `dominioDe()` sobre todas as
+questões do recorte que a pessoa segue, vistas ou não, com a revisão
+atrasada 7 dias ou mais (`ATRASO_FORA_DO_RANKING`) valendo 0 e continuando
+no total; revisão em espera não perde ponto. É a linha "Nota no ranking" das
+Estatísticas. O aparelho só manda a nota (`enviarNotaRanking`: boot, fim de
+sessão, abrir a tela) quando a pessoa escolheu aparecer. Quem entra na lista
+é a função `ranking()` (schema.sql 2.8): aprovada, ativa, com apelido, com
+nota e com resposta nos últimos 7 dias. Ela devolve só apelido, curso,
+porcentagem e posição: **nunca abrir select de perfis para outras contas**
+para montar o ranking, porque perfis tem nome e e-mail.
+
 ## Painel de desempenho
 
 Tela só para `aprovador` (`SOU_APROVADOR`, mesmo gate da tela Pessoas),

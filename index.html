@@ -456,6 +456,16 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 }
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ranking (23/12): uma linha por pessoa; "rk-" para não colidir com classe genérica (regra 8) */
+.rk-linha{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--traco)}
+.rk-linha:first-child{border-top:0}
+.rk-pos{flex:none;width:2.4em;font-weight:700;color:var(--tinta2)}
+.rk-quem{flex:1;min-width:0}
+.rk-quem b,.rk-quem small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-quem b{font-weight:600}
+.rk-quem small{font-size:12.5px;color:var(--tinta2)}
+.rk-linha .n{flex:none;font-weight:700}
+.rk-eu b{color:var(--verde-forte,var(--verde))}
 </style>
 </head>
 <body>
@@ -536,6 +546,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
   <div class="menu">
     <button id="menu-simulado" onclick="ir('simulado-inicio')">Simulado</button>
+    <button id="menu-ranking" style="display:none" onclick="ir('ranking')">Ranking</button>
     <button id="menu-propor" style="display:none" onclick="ir('propor')">Propor questão</button>
     <!-- revisor e aprovador: tudo o que é de administração fica numa tela só
          (pedido do Francisco, 19/12: "Junte as opções de administrador") -->
@@ -653,6 +664,7 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <div class="stat"><span>Acurácia geral</span><span class="n" id="n-acuracia">–</span></div>
     <div class="stat"><span>Acurácia hoje</span><span class="n" id="n-acuracia-dia">–</span></div>
     <div class="stat"><span>No caderno de erros</span><span class="n" id="n-erros">0</span></div>
+    <div class="stat"><span>Nota no ranking</span><span class="n" id="n-dominio">–</span></div>
   </div>
 
   <div class="card">
@@ -669,6 +681,25 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="rotulo" style="margin-top:24px">Domínio por matéria</div>
   <div class="aviso" style="margin-top:4px">Conta a matéria inteira do edital, vista ou não, da mais para a menos dominada. Na barra: verde é dominado (caixa 5 ou mais), amarelo é em andamento e cinza é o que você ainda não viu. Toque na matéria para ver os assuntos.</div>
   <div id="stats-corpo" style="margin-top:10px"></div>
+</div>
+
+<!-- ============ RANKING (23/12) ============
+     pintarRanking(). A nota é a linha "Nota no ranking" das Estatísticas
+     (notaRanking, motor.js); quem aparece decide o servidor
+     (rpc ranking, schema.sql 2.8). -->
+<div class="tela" id="tela-ranking">
+  <h1>Ranking</h1>
+  <div class="sub">Domínio do curso que cada um segue, a mesma conta das Estatísticas</div>
+  <div class="card" style="margin-top:16px">
+    <div class="stat"><span>Sua nota</span><span class="n" id="ranking-meu">–</span></div>
+    <div class="aviso" id="ranking-atrasadas" style="display:none"></div>
+    <div class="aviso" id="ranking-situacao" style="display:none"></div>
+    <button class="pequeno fantasma" id="ranking-ir-ajustes" style="display:none;margin-top:10px;width:100%" onclick="ir('ajustes')">Escolher apelido em Ajustes</button>
+  </div>
+  <div class="card">
+    <div id="ranking-corpo"></div>
+  </div>
+  <div class="aviso" style="margin-top:4px">Só aparece quem escolheu aparecer e respondeu alguma questão nos últimos 7 dias. Questão com revisão atrasada 7 dias ou mais não conta. Errar ou chutar uma questão a faz voltar para a caixa 1, e a nota cai junto.</div>
 </div>
 
 <!-- ============ AJUSTES ============
@@ -695,6 +726,12 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="card">
     <div class="rotulo">Conta</div>
     <div id="conta-corpo"></div>
+  </div>
+
+  <!-- aparecer no ranking é escolha da pessoa, com apelido (pintarRankingAjuste) -->
+  <div class="card" id="ranking-card" style="display:none">
+    <div class="rotulo">Ranking</div>
+    <div id="ranking-ajuste"></div>
   </div>
 
   <div class="card">
@@ -2441,6 +2478,7 @@ function ir(nome){
   if(nome==="cronograma") pintarCronograma();
   if(nome==="materias") pintarMaterias();
   if(nome==="stats") pintarStats();
+  if(nome==="ranking") pintarRanking();
   if(nome==="ajustes") pintarAjustes();
   if(nome==="simulado-inicio") pintarSimuladoInicio();
   if(nome==="propor") pintarPropor();
@@ -2603,6 +2641,8 @@ function pintarInicio(){
   // simulado imita uma prova de verdade — sem concurso/processo seletivo
   // nenhum seguido não existe prova nenhuma pra imitar (só matéria avulsa)
   document.getElementById("menu-simulado").style.display = CONCURSO ? "" : "none";
+  // ranking compara contas: sem conta (offline.html, deslogado) não existe
+  document.getElementById("menu-ranking").style.display = (supaConfigurado() && SESSAO && !window.DADOS) ? "" : "none";
 
   pintarFocoConcurso();
   const contagem = document.getElementById("cabecalho-contagem");
@@ -3787,6 +3827,7 @@ function mostrarFim(){
     const cr = cronogramaHoje();
     if(cr.cota) linha("Novas questões do cronograma hoje", Math.min(cr.feitos, cr.cota)+"/"+cr.cota);
   }
+  enviarNotaRanking();   // a porcentagem mudou com a sessão; só vai se a pessoa aparece no ranking
   ir("fim");
 }
 
@@ -4366,6 +4407,8 @@ function pintarStats(){
      (filtroInscricao, motor.js; pedido do Francisco, 17/12). O que foi
      respondido fora continua guardado, só não entra na conta. */
   const inscrita = filtroInscricao();
+  const nr = notaRanking();
+  document.getElementById("n-dominio").textContent = nr.n ? textoPctRanking(nr.pct) : "–";
   let ac=0, tot=0, erros=0, vistas=0;
   Object.keys(E.cartoes).forEach(id=>{
     const q2=porId[id]; if(!inscrita(q2)) return;
@@ -5908,9 +5951,172 @@ function alternarMateriaAvulsa(id, checkbox){
   atualizarUniaoDeMaterias();
 }
 
+/* =======================================================================
+   RANKING (pedido do Francisco, 23/12; ele escolheu "o domínio das
+   estatísticas"). A nota é notaRanking() (motor.js): o domínio do curso
+   inteiro, sem as revisões atrasadas 7 dias ou mais; é a linha "Nota no
+   ranking" das Estatísticas. O servidor guarda só o que a lista
+   mostra (perfis.ranking_*, schema.sql 2.8) e a função ranking() devolve
+   apelido, curso e porcentagem de quem escolheu aparecer e respondeu nos
+   últimos 7 dias: nome e e-mail nunca saem dali. Nada é enviado de quem não
+   escolheu aparecer. Sem as colunas (migração não aplicada) tudo aqui falha
+   calado e o resto do app segue igual. */
+let RANKING_PERFIL = null;   // {ativo, apelido} lido do servidor; null = ainda não leu
+const textoPctRanking = p => (p > 0 && p < 1) ? "<1%" : Math.round(p)+"%";
+
+async function receberRanking(){
+  if(window.DADOS || !supaConfigurado() || !SESSAO || !CONTA_ID) return null;
+  try{
+    const r = await chamarRest("perfis?select=ranking_ativo,ranking_apelido&id=eq."+encodeURIComponent(CONTA_ID));
+    if(!r.ok) return null;
+    const l = await r.json();
+    if(!l || !l[0]) return null;
+    RANKING_PERFIL = {ativo: !!l[0].ranking_ativo, apelido: l[0].ranking_apelido || ""};
+  }catch(e){ /* sem rede: fica o que já tinha */ }
+  return RANKING_PERFIL;
+}
+
+async function enviarNotaRanking(){
+  if(!RANKING_PERFIL || !RANKING_PERFIL.ativo || !BANCO_PRONTO || !SESSAO || !CONTA_ID) return;
+  const d = notaRanking();
+  try{
+    await chamarRest("perfis?id=eq."+CONTA_ID, {
+      method: "PATCH", headers: {"Prefer": "return=minimal"},
+      body: JSON.stringify({
+        ranking_pct: Math.round(d.pct*100)/100,
+        ranking_curso: cursoDoRanking(),
+        ranking_em: new Date().toISOString()
+      })
+    });
+  }catch(e){ /* offline: vai no próximo boot ou no fim da próxima sessão */ }
+}
+
+async function pintarRanking(){
+  const meu = document.getElementById("ranking-meu");
+  const sit = document.getElementById("ranking-situacao");
+  const irAjustes = document.getElementById("ranking-ir-ajustes");
+  const c = document.getElementById("ranking-corpo");
+  sit.style.display = "none"; irAjustes.style.display = "none";
+  c.innerHTML = '<div class="vazio">Carregando…</div>';
+  if(!BANCO_PRONTO){
+    meu.textContent = "calculando…";
+    AGUARDANDO_BANCO_PRONTO.push(()=>{ if(TELA === "ranking") pintarRanking(); });
+    return;
+  }
+  const nota = notaRanking();
+  meu.textContent = textoPctRanking(nota.pct);
+  const atr = document.getElementById("ranking-atrasadas");
+  atr.style.display = nota.atrasadas ? "" : "none";
+  atr.textContent = nota.atrasadas === 1
+    ? "1 questão com 7 dias ou mais de atraso não está contando. Revise para ela voltar a valer."
+    : nota.atrasadas+" questões com 7 dias ou mais de atraso não estão contando. Revise para elas voltarem a valer.";
+  await receberRanking();
+  await enviarNotaRanking();   // a lista já sai com a nota de agora
+  let linhas;
+  try{
+    const r = await chamarRest("rpc/ranking", {method:"POST", body:"{}"});
+    if(!r.ok) throw new Error("o servidor respondeu "+r.status);
+    linhas = await r.json();
+  }catch(e){
+    c.innerHTML = "";
+    const erro = document.createElement("div"); erro.className = "aviso";
+    erro.textContent = "Não foi possível carregar o ranking: "+e.message;
+    c.appendChild(erro);
+    return;
+  }
+  if(TELA !== "ranking") return;
+  const estou = (linhas || []).some(l => l.eu);
+  if(!RANKING_PERFIL || !RANKING_PERFIL.ativo){
+    sit.textContent = "Você não aparece no ranking. Para aparecer, escolha um apelido em Ajustes.";
+    sit.style.display = ""; irAjustes.style.display = "";
+  } else if(!estou){
+    sit.textContent = "Você volta para a lista quando responder uma questão: só aparece quem estudou nos últimos 7 dias.";
+    sit.style.display = "";
+  }
+  c.innerHTML = "";
+  if(!linhas || !linhas.length){
+    c.innerHTML = '<div class="vazio">Ninguém no ranking ainda.</div>';
+    return;
+  }
+  linhas.forEach(l=>{
+    const d = document.createElement("div"); d.className = "rk-linha" + (l.eu ? " rk-eu" : "");
+    const pos = document.createElement("span"); pos.className = "rk-pos"; pos.textContent = l.posicao+"º";
+    const quem = document.createElement("span"); quem.className = "rk-quem";
+    const nome = document.createElement("b"); nome.textContent = l.apelido + (l.eu ? " (você)" : "");
+    const curso = document.createElement("small"); curso.textContent = l.curso || "";
+    quem.appendChild(nome); if(l.curso) quem.appendChild(curso);
+    const n = document.createElement("span"); n.className = "n"; n.textContent = textoPctRanking(Number(l.pct));
+    d.appendChild(pos); d.appendChild(quem); d.appendChild(n);
+    c.appendChild(d);
+  });
+}
+
+async function pintarRankingAjuste(){
+  const card = document.getElementById("ranking-card"), c = document.getElementById("ranking-ajuste");
+  if(window.DADOS || !supaConfigurado() || !SESSAO){ card.style.display = "none"; return; }
+  card.style.display = "";
+  if(!RANKING_PERFIL){
+    c.innerHTML = '<div class="aviso">Carregando…</div>';
+    await receberRanking();
+    if(!RANKING_PERFIL){
+      c.innerHTML = '<div class="aviso">Não foi possível carregar agora. Tente de novo com internet.</div>';
+      return;
+    }
+  }
+  const p = RANKING_PERFIL;
+  const estilo = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
+                 "border:1px solid var(--traco);border-radius:10px;background:var(--campo);margin-top:8px";
+  c.innerHTML =
+    '<div class="aviso" id="ranking-estado" style="margin-top:6px"></div>'+
+    '<input type="text" id="ranking-apelido" maxlength="'+APELIDO_MAX+'" autocomplete="off" placeholder="Apelido (até '+APELIDO_MAX+' letras)" style="'+estilo+'">'+
+    '<div style="display:flex;gap:9px;margin-top:9px">'+
+      '<button class="pequeno fantasma" id="ranking-salvar"></button>'+
+      '<button class="pequeno fantasma" id="ranking-sair">Sair do ranking</button>'+
+    '</div>'+
+    '<div class="aviso" id="ranking-erro"></div>'+
+    '<div class="aviso">No ranking aparecem só o apelido, o curso e a porcentagem de domínio. Seu nome e seu e-mail não aparecem.</div>';
+  document.getElementById("ranking-estado").textContent = p.ativo
+    ? "Você aparece no ranking como “"+p.apelido+"”."
+    : "Você não aparece no ranking.";
+  const campo = document.getElementById("ranking-apelido");
+  campo.value = p.apelido;
+  const btSalvar = document.getElementById("ranking-salvar"), btSair = document.getElementById("ranking-sair");
+  const erro = document.getElementById("ranking-erro");
+  btSalvar.textContent = p.ativo ? "Salvar apelido" : "Aparecer no ranking";
+  btSair.style.display = p.ativo ? "" : "none";
+  const gravar = async (corpo, botao)=>{
+    erro.textContent = "";
+    botao.disabled = true;
+    try{
+      const r = await chamarRest("perfis?id=eq."+CONTA_ID, {
+        method: "PATCH", headers: {"Prefer": "return=minimal"}, body: JSON.stringify(corpo)
+      });
+      if(!r.ok) throw new Error("o servidor respondeu "+r.status);
+      return true;
+    }catch(e){
+      erro.textContent = "Não foi possível salvar: "+e.message;
+      return false;
+    }finally{ botao.disabled = false; }
+  };
+  btSalvar.onclick = async ()=>{
+    const apelido = limparApelido(campo.value);
+    if(!apelido){ erro.textContent = "Escolha um apelido."; return; }
+    if(!(await gravar({ranking_apelido: apelido, ranking_ativo: true}, btSalvar))) return;
+    RANKING_PERFIL = {ativo: true, apelido};
+    await enviarNotaRanking();
+    pintarRankingAjuste();
+  };
+  btSair.onclick = async ()=>{
+    if(!(await gravar({ranking_ativo: false}, btSair))) return;
+    RANKING_PERFIL = {ativo: false, apelido: p.apelido};
+    pintarRankingAjuste();
+  };
+}
+
 function pintarAjustes(){
   pintarConcursos();
   pintarConta();
+  pintarRankingAjuste();
   const selZerar = document.getElementById("zerar-materia-sel");
   selZerar.innerHTML = "";
   materiasInscritas().forEach(m=>{
@@ -6328,6 +6534,9 @@ carregarConfig()
       carregarBancoEmFases();     // não é await: continua em segundo plano
       sincronizar();               // puxa em segundo plano; materias_ativas vai junto (ver comentário nela)
       receberCronograma();         // escolhas do cronograma de outro aparelho (schema.sql 2.7)
+      receberRanking().then(()=>{  // se aparece no ranking, manda a nota de hoje (schema.sql 2.8)
+        if(BANCO_PRONTO) enviarNotaRanking(); else AGUARDANDO_BANCO_PRONTO.push(enviarNotaRanking);
+      });
     }
   })
   .catch(err=>{

@@ -470,6 +470,74 @@ alter table public.perfis add column if not exists cronograma jsonb;
 
 
 -- ----------------------------------------------------------------------------
+-- 2.8 Ranking (23/12/2026)
+--
+-- Pedido do Francisco: "Gostaria de criar um ranking no app. Me ajude a fazer
+-- de uma forma justa"; ele escolheu o domínio das Estatísticas, e depois:
+-- "As questões com atraso igual ou superior a 7 dias não contam no ranking".
+-- A nota é calculada no aparelho (notaRanking, motor.js: média de
+-- (caixa-1)/7 sobre todas as questões do recorte que a pessoa segue, vistas
+-- ou não, com a revisão atrasada 7 dias ou mais valendo 0), porque o recorte
+-- e o que cada um segue vivem no aparelho (seção 2). O aparelho só
+-- manda a nota quando a pessoa escolheu aparecer, pela policy de update do
+-- dono (seção 2); o gatilho proteger_status_perfil não olha estas colunas.
+--
+-- Quem lê é a função ranking(), e não uma policy de select: ela devolve só
+-- apelido, curso e porcentagem, nunca nome, e-mail ou id de outra conta.
+-- Entra na lista quem: está aprovado, escolheu aparecer, tem apelido, já
+-- mandou nota e respondeu alguma questão nos últimos 7 dias (eventos_resposta,
+-- relógio do aparelho em `ts`). plpgsql de propósito: o corpo só é conferido
+-- ao rodar, e eventos_resposta nasce na seção 3, abaixo.
+-- ----------------------------------------------------------------------------
+alter table public.perfis add column if not exists ranking_ativo   boolean not null default false;
+alter table public.perfis add column if not exists ranking_apelido text;
+alter table public.perfis add column if not exists ranking_pct     numeric(5,2);
+alter table public.perfis add column if not exists ranking_curso   text;
+alter table public.perfis add column if not exists ranking_em      timestamptz;
+
+alter table public.perfis drop constraint if exists perfis_ranking_apelido_tamanho;
+alter table public.perfis add constraint perfis_ranking_apelido_tamanho
+  check (ranking_apelido is null or char_length(ranking_apelido) <= 20);   -- APELIDO_MAX no motor.js
+alter table public.perfis drop constraint if exists perfis_ranking_pct_faixa;
+alter table public.perfis add constraint perfis_ranking_pct_faixa
+  check (ranking_pct is null or ranking_pct between 0 and 100);
+alter table public.perfis drop constraint if exists perfis_ranking_curso_tamanho;
+alter table public.perfis add constraint perfis_ranking_curso_tamanho
+  check (ranking_curso is null or char_length(ranking_curso) <= 120);
+
+create or replace function public.ranking()
+returns table (posicao integer, apelido text, curso text, pct numeric, eu boolean)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not public.conta_aprovada() then
+    return;
+  end if;
+  return query
+    select (rank() over (order by p.ranking_pct desc))::integer,
+           btrim(p.ranking_apelido),
+           p.ranking_curso,
+           p.ranking_pct,
+           p.id = auth.uid()
+    from public.perfis p
+    where p.status = 'aprovado'
+      and p.ranking_ativo
+      and nullif(btrim(p.ranking_apelido), '') is not null
+      and p.ranking_pct is not null
+      and exists (select 1 from public.eventos_resposta e
+                  where e.usuario_id = p.id and e.ts > now() - interval '7 days')
+    order by p.ranking_pct desc, btrim(p.ranking_apelido);
+end;
+$$;
+
+revoke all on function public.ranking() from public, anon;
+grant execute on function public.ranking() to authenticated;
+
+
+-- ----------------------------------------------------------------------------
 -- 3. Eventos de resposta — o log append-only
 --
 -- Cada resposta vira um evento. Duas decisões que valem explicação:
