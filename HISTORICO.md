@@ -17,6 +17,27 @@ que o código já diz não vem: some.
 
 ---
 
+## Português da PRF: resto dos 4 PDFs grandes (só banco, 23/12)
+
+- Francisco (22/12): "Tente até conseguir esses pdfs grandes. Para fazer tudo
+  e publicar junto" e, depois de ver só até a página 80, "Não pedi para fazer
+  com os pdfs que faltavam?". O conector do Drive não passa disso (download
+  recusa acima de 10 MB; leitura para na página 80); ele mandou os 4 PDFs no
+  chat em 23/12 e foram lidos inteiros, da página 78 em diante.
+- Saíram 31 cartões de Português (conectivos 8, pontuação 8, semântica e
+  coesão 8, interpretação 7), só com pontos que as questões comentadas cobram
+  e que nenhum cartão cobria (adversativa x concessiva, logo temporal, como
+  causal, porquanto, enquanto = na condição de, não obstante, quando
+  condicional, desde que temporal; vírgula antes de e, adverbial posposta,
+  aspas, deslocamento, ponto antes de subordinada, ou seja, dois-pontos
+  explicativos, vírgula de elipse; possessivo, elipse, este/aquele, lá,
+  ordinais, hiperônimo em cadeia, cujo/onde, falsos antônimos; causa
+  invertida, conceito vizinho, grau x totalidade, generalização, restritiva,
+  hipótese x informação, reescrita que cria causa).
+- Recorte da PRF: 594 cartões (570 de Português e 24 de redação oficial), 342
+  deles já no estudo da GCM. Seguindo GCM e PRF juntos, o Português da GCM vai
+  a cerca de 576 cartões até 31/01.
+
 ## Português da PRF pré-edital (v360, 22/12)
 
 - Francisco (22/12): "crie a matéria de português para prf", sem "uma
