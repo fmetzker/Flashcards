@@ -512,7 +512,10 @@ aprovador liberar:
 O nome vai em `user_metadata` no signup e `criar_perfil` copia para
 `perfis.nome`. O aprovador libera concursos inteiros e matérias avulsas por
 pessoa na tela **Pessoas** (menu; antes "Aprovar contas"), que também aprova,
-recusa e muda o nome. Cada caixa grava na tabela `acessos` (schema.sql 2.5).
+recusa e muda o nome. "Editar" abre a tela só daquela pessoa (v361): o nome
+vira campo só em "Mudar nome", e nome e caixas gravam juntos em "Salvar
+alterações" (barra de baixo) na tabela `acessos` (schema.sql 2.5); sair com
+mudança não salva pede confirmação.
 
 - No app, o corte passa só por `concursosLiberados()`/`materiasLiberadas()`
   e `receberAcesso()` (motor.js), com a lista guardada em `E.acessos`.

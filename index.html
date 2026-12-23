@@ -846,8 +846,8 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
 <!-- ============ PESSOAS (aprovar contas e liberar cursos) ============ -->
 <div class="tela" id="tela-aprovar">
-  <button class="voltar-adm" onclick="ir('admin')">‹ Administração</button>
-  <h1>Pessoas</h1>
+  <button class="voltar-adm" id="aprovar-voltar" onclick="voltarDePessoas()">‹ Administração</button>
+  <h1 id="aprovar-titulo">Pessoas</h1>
   <div class="sub" id="aprovar-sub">–</div>
   <div id="aprovar-corpo" style="margin-top:16px"></div>
 </div>
@@ -2416,6 +2416,11 @@ async function migrarReescritas(){
    ======================================================================= */
 let TELA = "carregando";   // tela visível agora — a atualização olha isto (emFoco)
 function ir(nome){
+  /* saindo da tela de uma pessoa com mudança não salva (ver pintarPessoa) */
+  if(TELA === "aprovar" && nome !== "aprovar"){
+    if(!podeSairDaPessoa()) return;
+    PESSOA_ABERTA = null; PESSOA_EDICAO = null;
+  }
   TELA = nome;
   document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));
   document.getElementById("tela-"+nome).classList.add("ativa");
@@ -4990,14 +4995,44 @@ function pintarEspera(){
    inteiros e matérias avulsas para cada pessoa, em vez de todo mundo ver
    tudo; e pode mudar o nome das pessoas e tirar o que liberou.
 
-   Uma tela só para tudo isso: quem espera aprovação vem primeiro, depois as
-   contas aprovadas, e as recusadas recolhidas no fim. Tocar em "Editar"
-   abre o nome e a lista do que liberar; cada caixa grava na hora (tabela
-   `acessos`, schema.sql 2.5). Quem assina aprovação é o servidor (gatilho
+   A lista mostra quem espera aprovação primeiro, depois as contas
+   aprovadas, e as recusadas recolhidas no fim. "Editar" abre a tela só
+   daquela pessoa (ver pintarPessoa); o que mudar lá grava junto em
+   "Salvar alterações" (tabela `acessos`, schema.sql 2.5). Quem assina aprovação é o servidor (gatilho
    proteger_status_perfil) — nunca o cliente. Tirar um curso não apaga
    progresso: some da tela da pessoa e volta com tudo se liberar de novo.
    ======================================================================= */
-let PESSOA_ABERTA = null;   // id da conta com o editor aberto
+let PESSOA_ABERTA = null;   // id da conta aberta na tela de uma pessoa (null = lista)
+/* Tela de uma pessoa (pedido do Francisco, 23/12: "Quando eu vou editar uma
+   pessoa, continua aparecendo as outras, não tem opção de salvar, aparece
+   editar nome sem eu pedir"). Tocar em "Editar" abre só aquela pessoa; o
+   nome aparece como texto e só vira campo em "Mudar nome"; as caixas mudam
+   um rascunho, e nada vai para o servidor até "Salvar alterações" na barra
+   de baixo. Sair com mudança não salva pede confirmação. */
+let PESSOA_EDICAO = null;   // {id, nome, concursos:Set, materias:Set, orig:{...}}
+
+function pessoaMudou(){
+  const r = PESSOA_EDICAO;
+  if(!r) return false;
+  const igual = (a, b)=> a.size === b.size && [...a].every(x=>b.has(x));
+  return r.nome !== r.orig.nome || !igual(r.concursos, r.orig.concursos) || !igual(r.materias, r.orig.materias);
+}
+function podeSairDaPessoa(){
+  return !pessoaMudou() || confirm("Sair sem salvar as mudanças desta pessoa?");
+}
+/* "‹" no topo da tela Pessoas: da pessoa volta para a lista; da lista,
+   para Administração */
+function voltarDePessoas(){
+  if(PESSOA_ABERTA === null){ ir("admin"); return; }
+  if(!podeSairDaPessoa()) return;
+  abrirPessoa(null);
+}
+function abrirPessoa(id){
+  PESSOA_ABERTA = id;
+  PESSOA_EDICAO = null;
+  window.scrollTo(0,0);
+  pintarAprovar();
+}
 
 /* tela Administração: uma linha por destino, só os que o papel permite */
 function pintarAdmin(){
@@ -5016,7 +5051,7 @@ function pintarAdmin(){
     b.textContent = titulo;
     const sm = document.createElement("small"); sm.textContent = detalhe;
     b.appendChild(sm);
-    b.onclick = ()=>ir(tela);
+    b.onclick = ()=>{ if(tela === "aprovar"){ PESSOA_ABERTA = null; PESSOA_EDICAO = null; } ir(tela); };
     c.appendChild(b);
   });
   if(!c.children.length){
@@ -5039,7 +5074,8 @@ async function excluirConta(p){
       const d = await r.json().catch(()=>({}));
       throw new Error(d.message || ("o servidor respondeu "+r.status));
     }
-    if(PESSOA_ABERTA === p.id) PESSOA_ABERTA = null;
+    PESSOA_ABERTA = null; PESSOA_EDICAO = null;
+    mostrarToast("Conta excluída.");
     pintarAprovar();
   }catch(e){
     alert("Não foi possível excluir: "+e.message);
@@ -5055,6 +5091,10 @@ function resumoAcesso(ac){
 
 async function pintarAprovar(){
   const c = document.getElementById("aprovar-corpo");
+  const titulo = document.getElementById("aprovar-titulo");
+  const sub = document.getElementById("aprovar-sub");
+  const voltar = document.getElementById("aprovar-voltar");
+  barraPessoa(null);
   c.innerHTML = "";
   const carregando = document.createElement("div"); carregando.className = "vazio"; carregando.textContent = "Carregando…";
   c.appendChild(carregando);
@@ -5086,14 +5126,26 @@ async function pintarAprovar(){
     porConta[a.conta_id][a.tipo === "concurso" ? "concursos" : "materias"].push(a.alvo);
   });
 
+  c.innerHTML = "";
+  const aberta = PESSOA_ABERTA !== null && pessoas.find(p=>p.id === PESSOA_ABERTA);
+  if(aberta){
+    voltar.textContent = "‹ Pessoas";
+    titulo.textContent = aberta.nome || "(sem nome)";
+    sub.textContent = aberta.email || "(sem e-mail)";
+    pintarPessoa(c, aberta, porConta[aberta.id], acessos !== null);
+    return;
+  }
+  PESSOA_ABERTA = null; PESSOA_EDICAO = null;
+  voltar.textContent = "‹ Administração";
+  titulo.textContent = "Pessoas";
+
   const pend  = pessoas.filter(p=>p.status === "pendente");
   const aprov = pessoas.filter(p=>p.status === "aprovado");
   const recus = pessoas.filter(p=>p.status === "rejeitado");
-  document.getElementById("aprovar-sub").textContent =
+  sub.textContent =
     aprov.length + (aprov.length===1 ? " conta" : " contas") +
     (pend.length ? " · "+pend.length+" aguardando" : "");
 
-  c.innerHTML = "";
   if(acessos === null){
     const av = document.createElement("div"); av.className = "aviso";
     av.textContent = "A liberação por pessoa ainda não está ligada no servidor. Dá para aprovar e mudar nomes.";
@@ -5122,6 +5174,7 @@ async function pintarAprovar(){
   }
 }
 
+/* cartão da lista: só mostra; editar abre a tela daquela pessoa */
 function cartaoPessoa(p, ac, comAcessos){
   const souEu = p.id === CONTA_ID;
   const card = document.createElement("div"); card.className = "card"; card.style.marginBottom = "12px";
@@ -5137,7 +5190,7 @@ function cartaoPessoa(p, ac, comAcessos){
 
   const resumo = document.createElement("div");
   resumo.style.cssText = "font-size:13.5px;margin-top:8px;line-height:1.45";
-  resumo.textContent = souEu ? "Administrador: vê tudo." : (comAcessos ? resumoAcesso(ac) : "");
+  resumo.textContent = souEu ? "Administrador: vê tudo." : (comAcessos && p.status === "aprovado" ? resumoAcesso(ac) : "");
   if(resumo.textContent) card.appendChild(resumo);
 
   const acoes = document.createElement("div");
@@ -5149,94 +5202,161 @@ function cartaoPessoa(p, ac, comAcessos){
   };
   if(p.status !== "aprovado") botao("Aprovar", "verde", ()=>decidirConta(p, "aprovado"));
   if(p.status === "pendente") botao("Recusar", "fantasma", ()=>decidirConta(p, "rejeitado"));
-  if(p.status !== "rejeitado"){
-    const aberto = PESSOA_ABERTA === p.id;
-    botao(aberto ? "Fechar" : "Editar", "fantasma", ()=>{ PESSOA_ABERTA = aberto ? null : p.id; pintarAprovar(); });
-  }
+  if(p.status !== "rejeitado") botao("Editar", "fantasma", ()=>abrirPessoa(p.id));
   // recusada não tem editor: o Excluir fica direto no cartão
   if(p.status === "rejeitado" && !souEu) botao("Excluir conta", "fantasma perigo", ()=>excluirConta(p));
   card.appendChild(acoes);
-
-  if(PESSOA_ABERTA !== p.id || p.status === "rejeitado") return card;
-
-  /* editor: nome, depois o que liberar */
-  const ed = document.createElement("div");
-  ed.style.cssText = "margin-top:12px;border-top:1px solid var(--traco);padding-top:6px";
-  ed.appendChild(tituloSecao("Nome"));
-  const campo = document.createElement("input");
-  campo.type = "text"; campo.value = p.nome || ""; campo.maxLength = 60; campo.autocomplete = "off";
-  campo.style.cssText = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
-                        "border:1px solid var(--traco);border-radius:10px;background:var(--campo)";
-  ed.appendChild(campo);
-  const linhaNome = document.createElement("div");
-  linhaNome.style.cssText = "display:flex;gap:9px;align-items:center;margin-top:8px";
-  const btNome = document.createElement("button"); btNome.className = "pequeno"; btNome.textContent = "Salvar nome";
-  const okNome = document.createElement("span"); okNome.style.cssText = "font-size:13px;color:var(--tinta2)";
-  btNome.onclick = async ()=>{
-    const novo = campo.value.trim().replace(/\s+/g, " ");
-    if(!novo){ okNome.textContent = "Escreva um nome."; return; }
-    btNome.disabled = true; okNome.textContent = "";
-    try{
-      const r = await chamarRest("perfis?id=eq."+encodeURIComponent(p.id), {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({nome: novo})});
-      if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-      p.nome = novo; nome.textContent = novo; okNome.textContent = "Nome salvo.";
-    }catch(e){ okNome.textContent = "Não foi possível salvar: "+e.message; }
-    finally{ btNome.disabled = false; }
-  };
-  linhaNome.appendChild(btNome); linhaNome.appendChild(okNome);
-  ed.appendChild(linhaNome);
-
-  if(!souEu && comAcessos){
-    const muda = (tipo, alvo)=> cx=>alternarAcesso(p.id, tipo, alvo, cx, ac, resumo);
-    const publicos = CONCURSOS.filter(k=>k.tipo === "concurso-publico");
-    const seletivos = CONCURSOS.filter(k=>k.tipo !== "concurso-publico");
-    if(publicos.length){
-      ed.appendChild(tituloSecao("Concursos públicos"));
-      publicos.forEach(k=>ed.appendChild(linhaSelecao(nomeConcurso(k), detalheConcurso(k), ac.concursos.indexOf(k.id) >= 0, muda("concurso", k.id))));
-    }
-    if(seletivos.length){
-      ed.appendChild(tituloSecao("Processos seletivos"));
-      seletivos.forEach(k=>ed.appendChild(linhaSelecao(nomeConcurso(k), detalheConcurso(k), ac.concursos.indexOf(k.id) >= 0, muda("concurso", k.id))));
-    }
-    ed.appendChild(tituloSecao("Matérias avulsas"));
-    ORDEM_MATERIAS.forEach(m=>ed.appendChild(linhaSelecao((MATERIAS[m]||{}).nome || m, null, ac.materias.indexOf(m) >= 0, muda("materia", m))));
-    const nota = document.createElement("div");
-    nota.style.cssText = "font-size:12px;color:var(--tinta2);margin-top:4px";
-    nota.textContent = "Cada caixa grava na hora. Liberar um curso já o coloca no estudo da pessoa; tirar esconde sem apagar o progresso. Vale na próxima vez que ela abrir o app com internet.";
-    ed.appendChild(nota);
-  }
-  if(!souEu){
-    const btEx = document.createElement("button");
-    btEx.className = "pequeno fantasma perigo";
-    btEx.style.cssText = "width:100%;margin-top:16px";
-    btEx.textContent = "Excluir conta";
-    btEx.onclick = ()=>excluirConta(p);
-    ed.appendChild(btEx);
-  }
-  card.appendChild(ed);
   return card;
 }
 
-/* grava uma caixa do editor: marcada = insere em acessos, desmarcada = apaga */
-async function alternarAcesso(conta, tipo, alvo, cx, ac, resumo){
-  cx.disabled = true;
-  try{
-    const r = cx.checked
-      ? await chamarRest("acessos", {method:"POST",
-          headers:{"Prefer":"return=minimal,resolution=ignore-duplicates"},
-          body: JSON.stringify({conta_id: conta, tipo, alvo})})
-      : await chamarRest("acessos?conta_id=eq."+encodeURIComponent(conta)+"&tipo=eq."+tipo+"&alvo=eq."+encodeURIComponent(alvo),
-          {method:"DELETE", headers:{"Prefer":"return=minimal"}});
-    if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-    const lista = ac[tipo === "concurso" ? "concursos" : "materias"];
-    const i = lista.indexOf(alvo);
-    if(cx.checked && i < 0) lista.push(alvo);
-    if(!cx.checked && i >= 0) lista.splice(i, 1);
-    resumo.textContent = resumoAcesso(ac);
-  }catch(e){
-    cx.checked = !cx.checked;   // desfaz na tela o que não gravou
-    alert("Não foi possível salvar: "+e.message);
-  }finally{ cx.disabled = false; }
+/* tela de uma pessoa: nome, o que liberar, Salvar na barra de baixo */
+function pintarPessoa(c, p, ac, comAcessos){
+  const souEu = p.id === CONTA_ID;
+  if(!PESSOA_EDICAO || PESSOA_EDICAO.id !== p.id){
+    const orig = {nome: p.nome || "", concursos: new Set(ac.concursos), materias: new Set(ac.materias)};
+    PESSOA_EDICAO = {id: p.id, nome: orig.nome, concursos: new Set(orig.concursos), materias: new Set(orig.materias), orig};
+  }
+  const r = PESSOA_EDICAO;
+
+  if(p.status === "pendente"){
+    const av = document.createElement("div"); av.className = "card"; av.style.marginBottom = "12px";
+    const t = document.createElement("div"); t.style.cssText = "font-size:14.5px;margin-bottom:10px";
+    t.textContent = "Esta conta está esperando aprovação.";
+    av.appendChild(t);
+    const linha = document.createElement("div"); linha.style.cssText = "display:flex;gap:9px";
+    const ap = document.createElement("button"); ap.className = "pequeno verde"; ap.textContent = "Aprovar";
+    ap.onclick = ()=>decidirConta(p, "aprovado");
+    const re = document.createElement("button"); re.className = "pequeno fantasma"; re.textContent = "Recusar";
+    re.onclick = ()=>decidirConta(p, "rejeitado");
+    linha.appendChild(ap); linha.appendChild(re); av.appendChild(linha);
+    c.appendChild(av);
+  }
+
+  /* nome: texto normal; o campo só aparece em "Mudar nome" */
+  c.appendChild(tituloSecao("Nome"));
+  const caixaNome = document.createElement("div");
+  c.appendChild(caixaNome);
+  const titulo = document.getElementById("aprovar-titulo");
+  const mostrarNome = ()=>{
+    caixaNome.innerHTML = "";
+    const linha = document.createElement("div");
+    linha.style.cssText = "display:flex;gap:10px;align-items:center";
+    const txt = document.createElement("div");
+    txt.style.cssText = "flex:1;font-size:16px;word-break:break-word";
+    txt.textContent = r.nome || "(sem nome)";
+    const bt = document.createElement("button");
+    bt.className = "pequeno fantasma"; bt.style.flex = "none"; bt.textContent = "Mudar nome";
+    bt.onclick = editarNome;
+    linha.appendChild(txt); linha.appendChild(bt);
+    caixaNome.appendChild(linha);
+  };
+  const editarNome = ()=>{
+    caixaNome.innerHTML = "";
+    const campo = document.createElement("input");
+    campo.type = "text"; campo.value = r.nome; campo.maxLength = 60; campo.autocomplete = "off";
+    campo.style.cssText = "width:100%;font-family:var(--corpo);font-size:16px;padding:11px 12px;"+
+                          "border:1px solid var(--traco);border-radius:10px;background:var(--campo);color:var(--tinta)";
+    campo.oninput = ()=>{ r.nome = campo.value.trim().replace(/\s+/g, " "); barraPessoa(p); };
+    const linha = document.createElement("div");
+    linha.style.cssText = "display:flex;gap:9px;margin-top:8px";
+    const desf = document.createElement("button"); desf.className = "pequeno fantasma"; desf.textContent = "Manter o nome atual";
+    desf.onclick = ()=>{ r.nome = r.orig.nome; mostrarNome(); barraPessoa(p); };
+    linha.appendChild(desf);
+    caixaNome.appendChild(campo); caixaNome.appendChild(linha);
+    campo.focus();
+  };
+  mostrarNome();
+
+  if(souEu){
+    const v = document.createElement("div"); v.className = "aviso";
+    v.textContent = "Administrador: vê todos os cursos e matérias.";
+    c.appendChild(v);
+  } else if(p.status === "aprovado" && comAcessos){
+    const muda = (conj)=>(chave)=>cx=>{ cx.checked ? conj.add(chave) : conj.delete(chave); barraPessoa(p); };
+    const publicos = CONCURSOS.filter(k=>k.tipo === "concurso-publico");
+    const seletivos = CONCURSOS.filter(k=>k.tipo !== "concurso-publico");
+    if(publicos.length){
+      c.appendChild(tituloSecao("Concursos públicos"));
+      publicos.forEach(k=>c.appendChild(linhaSelecao(nomeConcurso(k), detalheConcurso(k), r.concursos.has(k.id), muda(r.concursos)(k.id))));
+    }
+    if(seletivos.length){
+      c.appendChild(tituloSecao("Processos seletivos"));
+      seletivos.forEach(k=>c.appendChild(linhaSelecao(nomeConcurso(k), detalheConcurso(k), r.concursos.has(k.id), muda(r.concursos)(k.id))));
+    }
+    c.appendChild(tituloSecao("Matérias avulsas"));
+    ORDEM_MATERIAS.forEach(m=>c.appendChild(linhaSelecao((MATERIAS[m]||{}).nome || m, null, r.materias.has(m), muda(r.materias)(m))));
+    const nota = document.createElement("div");
+    nota.style.cssText = "font-size:12px;color:var(--tinta2);margin-top:4px";
+    nota.textContent = "Nada muda até tocar em Salvar alterações. Liberar um curso já o coloca no estudo da pessoa; tirar esconde sem apagar o progresso. Vale na próxima vez que ela abrir o app com internet.";
+    c.appendChild(nota);
+  } else if(!comAcessos){
+    const v = document.createElement("div"); v.className = "aviso";
+    v.textContent = "A liberação por pessoa ainda não está ligada no servidor.";
+    c.appendChild(v);
+  }
+
+  if(!souEu){
+    const btEx = document.createElement("button");
+    btEx.className = "pequeno fantasma perigo";
+    btEx.style.cssText = "width:100%;margin-top:26px";
+    btEx.textContent = "Excluir conta";
+    btEx.onclick = ()=>excluirConta(p);
+    c.appendChild(btEx);
+  }
+  barraPessoa(p);
+}
+
+/* barra fixa de baixo na tela de uma pessoa: Salvar alterações (apagado
+   enquanto não há mudança). p = null limpa a barra. */
+function barraPessoa(p){
+  if(TELA !== "aprovar") return;
+  const alvo = document.getElementById("acoes-interno");
+  alvo.innerHTML = "";
+  if(!p || PESSOA_ABERTA !== p.id) return;
+  const mudou = pessoaMudou();
+  const b = document.createElement("button");
+  b.className = mudou ? "verde" : "fantasma";
+  b.textContent = mudou ? "Salvar alterações" : "Nada para salvar";
+  b.disabled = !mudou;
+  b.onclick = ()=>salvarPessoa(p, b);
+  alvo.appendChild(b);
+}
+
+async function salvarPessoa(p, bt){
+  const r = PESSOA_EDICAO;
+  if(!r || r.id !== p.id || !pessoaMudou()) return;
+  if(!r.nome){ alert("Escreva um nome antes de salvar."); return; }
+  bt.disabled = true; bt.textContent = "Salvando…";
+  const conta = encodeURIComponent(p.id);
+  const falhas = [];
+  const pedir = async (rotulo, url, op)=>{
+    try{
+      const x = await chamarRest(url, op);
+      if(!x.ok) throw new Error("o servidor respondeu "+x.status);
+    }catch(e){ falhas.push(rotulo+": "+e.message); }
+  };
+  if(r.nome !== r.orig.nome){
+    await pedir("nome", "perfis?id=eq."+conta,
+      {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({nome: r.nome})});
+  }
+  const novos = [], tirados = [];
+  [["concurso", r.concursos, r.orig.concursos], ["materia", r.materias, r.orig.materias]].forEach(([tipo, agora, antes])=>{
+    agora.forEach(a=>{ if(!antes.has(a)) novos.push({conta_id: p.id, tipo, alvo: a}); });
+    antes.forEach(a=>{ if(!agora.has(a)) tirados.push({tipo, alvo: a}); });
+  });
+  if(novos.length){
+    await pedir("liberar", "acessos", {method:"POST",
+      headers:{"Prefer":"return=minimal,resolution=ignore-duplicates"}, body: JSON.stringify(novos)});
+  }
+  for(const t of tirados){
+    await pedir("tirar "+t.alvo, "acessos?conta_id=eq."+conta+"&tipo=eq."+t.tipo+"&alvo=eq."+encodeURIComponent(t.alvo),
+      {method:"DELETE", headers:{"Prefer":"return=minimal"}});
+  }
+  /* relê do servidor: a tela mostra o que ficou gravado de verdade */
+  PESSOA_EDICAO = null;
+  await pintarAprovar();
+  if(falhas.length) alert("Parte não foi salva. Confira e tente de novo.\n\n"+falhas.join("\n"));
+  else mostrarToast("Alterações salvas.");
 }
 
 async function decidirConta(p, status){
@@ -5246,8 +5366,9 @@ async function decidirConta(p, status){
     // aprovado_por/aprovado_em vêm do gatilho no servidor, não daqui
     const r = await chamarRest("perfis?id=eq."+p.id, {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({status})});
     if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-    // aprovada: o editor já abre, para liberar os cursos em seguida
+    // aprovada: abre a tela dela, para liberar os cursos em seguida
     PESSOA_ABERTA = status === "aprovado" ? p.id : null;
+    PESSOA_EDICAO = null;
     pintarAprovar();
   }catch(e){
     alert("Não foi possível registrar a decisão: "+e.message);

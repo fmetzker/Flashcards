@@ -17,6 +17,17 @@ que o código já diz não vem: some.
 
 ---
 
+## Pessoas: uma pessoa por tela, com Salvar (v361, 23/12)
+
+- Francisco (23/12): "Quando eu vou editar uma pessoa, continua aparecendo as
+  outras, não tem opção de salvar, aparece editar nome sem eu pedir".
+- Antes, "Editar" abria o editor dentro do cartão, no meio da lista, com o
+  campo de nome já aberto, e cada caixa gravava sozinha ao tocar.
+- Agora "Editar" abre a tela só da pessoa (título = nome, "‹ Pessoas"
+  volta), nome como texto com "Mudar nome", caixas mudam um rascunho e
+  "Salvar alterações" grava tudo de uma vez (nome, liberar em lote, tirar um
+  a um). Sair com mudança pede confirmação, também pela barra de navegação.
+
 ## Português da PRF: resto dos 4 PDFs grandes (só banco, 23/12)
 
 - Francisco (22/12): "Tente até conseguir esses pdfs grandes. Para fazer tudo
