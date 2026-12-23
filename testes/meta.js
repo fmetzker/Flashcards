@@ -548,4 +548,16 @@ module.exports = function (APP, t) {
       t.igual(APP.travaExternaPendente('portugues'), null, 'sem a base carregada não há como medir, e a matéria ficaria presa para sempre');
     });
   });
+
+  t.teste('base fora do recorte das provas seguidas não trava a matéria', async () => {
+    /* a PRF cobra a Física de Newton e recorta a Matemática sem Integrais:
+       a trava da Física (que espera Integrais, pelo ASON) nunca cairia */
+    await APP.montar({ concursos: ['prf'] });
+    APP.limparCacheGrau();
+    t.ok(APP.recorteDaFila('matematica') !== null, 'o teste precisa da Matemática recortada');
+    t.igual(APP.travaExternaPendente('fisica'), null, 'Integrais fora do recorte prenderia a Física para sempre');
+    await APP.montar({ concursos: ['prf', 'ason'] });
+    APP.limparCacheGrau();
+    t.ok(APP.travaExternaPendente('fisica'), 'com o ASON, Integrais volta ao estudo e a trava vale');
+  });
 };

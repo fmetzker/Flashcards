@@ -412,7 +412,7 @@
       "cargo": "Policial Rodoviário Federal",
       "orgao": "Polícia Rodoviária Federal",
       "banca": "Banca a definir",
-      "edital": "PRÉ-EDITAL: ainda não há edital publicado nem banca definida. Por enquanto só Língua Portuguesa está cadastrada, com base no último concurso: Edital nº 1/2021 – PRF (Cebraspe, 18/01/2021), em que a prova objetiva teve 120 itens de julgar certo ou errado (+1 acerto, −1 erro), em três blocos; Português fica no Bloco I (55 itens, junto com RLM, Informática, Física, Ética, Geopolítica e língua estrangeira), e a prova discursiva é um texto dissertativo de até 30 linhas (20 pontos, NPD = NC − 4 × NE/TL). As 18 questões do bloco abaixo vêm do caderno de 2021 (itens 9 a 26: 13 de texto e gramática e 5 de redação oficial), não de edital novo. Sem duração nem regra de aprovação até sair o edital, o simulado fica desligado. Data abaixo é PROVISÓRIA: estimativa do Francisco para a prova (meados de 2027), não vem de fonte oficial.",
+      "edital": "PRÉ-EDITAL: ainda não há edital publicado nem banca definida. As matérias seguem o último concurso, recortadas pelo conteúdo programático dele (item 24), só com cartões que o app já tem: Edital nº 1/2021 – PRF (Cebraspe, 18/01/2021), em que a prova objetiva teve 120 itens de julgar certo ou errado (+1 acerto, −1 erro), em três blocos; Português fica no Bloco I (55 itens, junto com RLM, Informática, Física, Ética, Geopolítica e língua estrangeira), e a prova discursiva é um texto dissertativo de até 30 linhas (20 pontos, NPD = NC − 4 × NE/TL). A quantidade de questões de cada bloco abaixo vem do caderno de 2021, não de edital novo: língua estrangeira 8 (itens 1 a 8), Português 18 (9 a 26: 13 de texto e gramática e 5 de redação oficial), RLM 6, Informática 7, Física 5, Ética 6 e Geopolítica 5 (Bloco I, 55); Legislação de Trânsito 30 (Bloco II); Direito Administrativo 5 e carreira de PRF 2, Constitucional 7, Penal e Processual Penal 10, Legislação Especial 6 e Direitos Humanos 5 (Bloco III, 35). Ética e Cidadania e Geopolítica ainda não têm matéria no app. Sem duração nem regra de aprovação até sair o edital, o simulado fica desligado. Data abaixo é PROVISÓRIA: estimativa do Francisco para a prova (meados de 2027), não vem de fonte oficial.",
       "data": "2027-06-30",
       "inicio": "2026-12-22",
       "blocos": [
@@ -465,6 +465,98 @@
             "#1e022069c5", "#16cbcc8ae8", "#46e1987bb3"
           ],
           "_topicos": "Recorte pré-edital, conteúdo de Língua Portuguesa do Edital nº 1/2021 – PRF (Cebraspe): compreensão e interpretação, tipos e gêneros, ortografia oficial, coesão (referenciação, conectores, tempos e modos verbais), morfossintaxe (classes de palavras, coordenação e subordinação, pontuação, concordância, regência, crase, colocação pronominal), reescrita (significação, substituição, reorganização, formalidade) e correspondência oficial pelo Manual de Redação da Presidência. Tópicos inteiros onde o Cebraspe mais cobra (reescrita, coesão, colocação, pontuação, concordância, regência, crase, tempos e modos, sintaxe dos termos da oração e redação oficial); no resto, os cartões que a GCM já usa (menos figuras de linguagem, fora do programa) e os 122 escritos para a PRF em 22 e 23/12 (material Português para PRF, da Estratégia, e caderno de 2021). Ficam de fora fonética, formação de palavras, figuras de linguagem, intertextualidade, variação linguística e divisões da gramática: o programa de 2021 não os cita."
+        },
+        {
+          "id": "le",
+          "nome": "Língua Estrangeira (Inglês)",
+          "questoes": 8,
+          "materias": [
+            "ingles"
+          ],
+          "topicos": [
+            "Reading Comprehension", "Vocabulary in Context", "False Cognates", "Connectors", "Verb Tenses", "Verb Forms",
+            "Modal Verbs", "Passive Voice", "Comparatives and Superlatives", "Gerunds and Infinitives", "Conditionals and Reported Speech", "Phrasal Verbs and Prepositions",
+            "Word Classes", "Word Formation"
+          ],
+          "_topicos": "Edital nº 1/2021 – PRF, Língua Estrangeira: compreensão de texto escrito e itens gramaticais relevantes para a compreensão dos conteúdos semânticos. Entra o Inglês do banco inteiro, menos Maritime Vocabulary (vocabulário de bordo, fora do programa). Espanhol, a outra opção do edital, não tem cartões. As 8 questões são as do caderno de 2021 (itens 1 a 8, de língua estrangeira)."
+        },
+        {
+          "id": "rlm",
+          "nome": "Raciocínio Lógico-Matemático",
+          "questoes": 6,
+          "materias": [
+            "matematica"
+          ],
+          "topicos": [
+            "Álgebra|Equações do 1º grau", "Álgebra|Equações do 2º grau", "Álgebra|Sistemas de equações", "Funções", "Aritmética|Razão e proporção", "Aritmética|Regra de três",
+            "Aritmética|Porcentagem", "Aritmética|Sequências numéricas", "Aritmética|Progressões", "Lógica|Sequências lógicas", "Análise combinatória", "Probabilidade",
+            "Estatística", "Aritmética|Médias", "Lógica|Conjuntos", "Geometria|Polígonos e quadriláteros", "Geometria|Circunferência e círculo", "Geometria|Áreas compostas",
+            "Geometria|Geometria espacial", "Aritmética|Sistema de unidades de medida"
+          ],
+          "_topicos": "Edital nº 1/2021 – PRF, Raciocínio Lógico-Matemático: equações do 1º e 2º graus e sistemas lineares (Álgebra: 1º grau, 2º grau, sistemas); noção de função, afim, quadrática, exponencial e logarítmica (Funções); razão e proporção, regra de três e porcentagem; sequências, PA e PG (Sequências numéricas, Progressões, Sequências lógicas); contagem, probabilidade e estatística, com médias e desvios (Análise combinatória, Probabilidade, Estatística, Médias); teoria dos conjuntos (Lógica|Conjuntos); figuras planas e espaciais, planificações, escalas, áreas e volumes e estimativas (Polígonos e quadriláteros, Circunferência e círculo, Áreas compostas, Geometria espacial, Sistema de unidades de medida). O programa de 2021 não cobra lógica proposicional, então o resto de Lógica fica de fora, como o resto da Matemática. As 6 questões são as do caderno de 2021 (itens 27 a 32)."
+        },
+        {
+          "id": "inf",
+          "nome": "Informática",
+          "questoes": 7,
+          "materias": [
+            "informatica"
+          ],
+          "topicos": [
+            "Windows 10 e 11", "Internet, correio eletrônico e nuvem", "Segurança da informação", "#6e28b43451"
+          ],
+          "_topicos": "Edital nº 1/2021 – PRF, Informática: internet e intranet, navegação, correio, busca, redes sociais e ferramentas colaborativas, noções de sistema operacional (Windows), transformação digital, segurança (vírus, worms, phishing, antivírus, firewall, VPN) e computação na nuvem. Entram Windows, Internet/correio/nuvem, Segurança da informação e o cartão que diferencia sistema operacional de aplicativo. Ficam fora editor de texto e planilha, hardware e LGPD, que o programa não cita. Transformação digital (IoT, big data, IA) ainda não tem cartões. As 7 questões são as do caderno de 2021 (itens 33 a 39)."
+        },
+        {
+          "id": "fis",
+          "nome": "Física",
+          "questoes": 5,
+          "materias": [
+            "fisica"
+          ],
+          "topicos": [
+            "Dinâmica"
+          ],
+          "_topicos": "Edital nº 1/2021 – PRF, Física: cinemática, movimento circular, leis de Newton, trabalho, potência, energias, atrito, conservação de energia, quantidade de movimento, impulso e colisões. Entra só Dinâmica (Newton, atrito, força centrípeta, trabalho, potência e energia). O resto da Física do banco (estática, fluidos, termodinâmica, ondas, eletricidade) fica de fora. Cinemática, quantidade de movimento e colisões ainda não têm cartões. As 5 questões são as do caderno de 2021 (itens 40 a 44)."
+        },
+        {
+          "id": "leg",
+          "nome": "Trânsito, Penal, Processo Penal e Direitos Humanos",
+          "questoes": 51,
+          "materias": [
+            "guarda-municipal"
+          ],
+          "topicos": [
+            "Abuso de autoridade", "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Crimes contra a pessoa", "Crimes contra o patrimônio",
+            "Crimes contra a Administração Pública", "Cadeia de custódia", "Busca pessoal e domiciliar", "Prisão em flagrante", "Uso de algemas", "Estatuto da Criança e do Adolescente",
+            "Juizados Especiais", "Proibição da tortura", "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica", "#b882e6b4b3", "#b4dc8665a0",
+            "#9977e460f6", "#d06ea01482", "#2263457c48", "#b118edb9b0", "#74ced1c7be", "#24cd98cf68",
+            "#05221b0cc3", "#f28e056362", "#e384e3ebbe", "#845ff0b20d", "#c9d7120236", "#74d0b44f8c",
+            "#b2d4ac6480", "#74f054b451", "#38faa7c807", "#e5b93e5482", "#0ee71d19e8", "#dbface5214",
+            "#e34c54e4b5", "#0c2dfeb30d", "#b8d0b60553", "#81e0a7571f", "#bdbe33784e", "#246119993f",
+            "#b9473f4905", "#89cae660ce", "#3fc8275515", "#7ecb469cb4", "#d207af7562", "#eae9252ae9",
+            "#87eee7b582", "#962f64adab", "#28e54339b6", "#4db7ba348a", "#10de582c36", "#75d71ac90c",
+            "#efaf1bbca8", "#e0f623ddb4", "#9b7e3ea965", "#2ac1c3479e", "#dfd90b0fd6", "#3b9e48bd3e",
+            "#60c4f96297", "#fb39387609", "#c6bd96f9c7", "#d2cf29c56c", "#0cbdc50127", "#b140c59141",
+            "#1dc2e16beb", "#7ff45b8060", "#0457dbde62", "#321469e958", "#52a516ea8d", "#dd4b800322"
+          ],
+          "_topicos": "Junta o Bloco II (Legislação de Trânsito, 30 itens em 2021, 56 a 85) e, do Bloco III, Direito Penal e Processual Penal (10 itens, 100 a 109), Legislação Especial (6, 110 a 115) e Direitos Humanos (5, 116 a 120), porque os cartões deles moram todos na matéria guarda-municipal e uma matéria não pode estar em dois blocos. Entram: CTB (sem a Resolução CONTRAN 996/2023, que não está na lista de resoluções de 2021); aplicação da lei penal, fato típico, ilicitude, imputabilidade e crimes contra a pessoa, o patrimônio e a Administração Pública; diligências do art. 6º do CPP, cadeia de custódia (preservação do local), busca, prisão em flagrante e algemas; ECA, Juizados Especiais (TCO), tortura, abuso de autoridade, crimes do Estatuto do Desarmamento (cap. IV) e da Lei 9.605/1998 (sem a infração administrativa do cap. VI); DH na Constituição e tratados, Declaração Universal e Pacto de São José. Ficam fora o que é só da GCM (Estatuto das Guardas, lei de Angra, uso da força, porte funcional, Maria da Penha, racismo, população de rua, Regras de Bangkok, parâmetros internacionais, inquérito e concurso de pessoas). Sem cartões ainda: Lei 5.970/1973 e as resoluções do CONTRAN de 2021, crimes contra a dignidade sexual, incolumidade e fé pública, erro de tipo e de proibição, ação penal, provas em geral, identificação criminal, crimes hediondos, drogas, organização criminosa e as normas da PRF."
+        },
+        {
+          "id": "dir",
+          "nome": "Direito Administrativo e Constitucional",
+          "questoes": 14,
+          "materias": [
+            "direito-administrativo",
+            "direito-constitucional"
+          ],
+          "topicos": [
+            "Organização da Administração Pública", "Princípios da Administração Pública", "Poderes administrativos", "Poder de polícia", "Abuso de poder", "Atos administrativos",
+            "Agentes públicos", "Responsabilidade civil do Estado", "Direitos e deveres individuais e coletivos", "Segurança pública na Constituição", "Sistema Único de Segurança Pública", "#990c5191b8",
+            "#2b6b492f5f", "#ae37ede783", "#031f5ba25a", "#e9841f0cb7", "#f55a813bbd", "#247ff1dfd8",
+            "#9f0f49f2aa", "#cf12d559f4", "#0a6a80992b", "#e6bb5d0e9f", "#e1c2d9dc18", "#e3d817a8b2"
+          ],
+          "_topicos": "Bloco III de 2021: Direito Administrativo (5 itens, 86 a 90, mais 2 da carreira de PRF, 91 e 92) e Direito Constitucional (7, 93 a 99). Administrativo: organização (centralização, desconcentração, direta e indireta), atos, agentes públicos, poderes e abuso de poder, responsabilidade civil e regime jurídico-administrativo (princípios). Constitucional: direitos e deveres fundamentais, competências da União (arts. 21 a 23), defesa do Estado e segurança pública (art. 144) e meio ambiente (art. 225). O SUSP (Lei 13.675/2018) é da Legislação Especial, mas os cartões dele moram aqui. Ficam fora o que é só da GCM (regime jurídico de Angra, Livro Azul, legislação nuclear, Município) e o que o programa não cita (bens públicos, improbidade, princípios fundamentais, patrimônio cultural). Sem cartões ainda: licitação, controle da Administração, Lei 8.112/1990, carreira de PRF, poder constituinte, Poder Executivo, Forças Armadas e o resto da ordem social. Ética e Cidadania (6 itens) e Geopolítica (5) não têm matéria no app."
         }
       ],
       "aprovacao": {}

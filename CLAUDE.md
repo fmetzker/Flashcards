@@ -954,6 +954,9 @@ matéria, como a Física do ASON, que espera `matematica`/`Integrais`. A matéri
 fica fechada e sem cota na meta (`travaExternaPendente()`), e a trava cai para
 sempre no primeiro cartão respondido: errar a base depois não esconde matéria em
 andamento. Sem a matéria exigida carregada não há como medir, e a trava não vale.
+Nem quando o tópico exigido fica fora do recorte das provas seguidas
+(`baseForaDoRecorte()`): quem segue só a PRF estuda a Física de Newton e não
+tem Integrais no recorte de Matemática, e a Física nunca abriria.
 Excluir a matéria exigida reprova no `validar` até a trava sair (regra 12).
 
 **Não existe nível ENTRE tópicos. Nível é uma noção só.** Quem decide o que

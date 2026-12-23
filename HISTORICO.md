@@ -17,6 +17,25 @@ que o código já diz não vem: some.
 
 ---
 
+## PRF com as matérias que o app já tem (v363, 23/12)
+
+- Francisco (23/12): "Pode colocar as matérias que já tenho no curso da prf.
+  Respeitando os temas pedidos. No futuro melhorarei o conteúdo" e "Não crie
+  cartoes novos ainda".
+- Recorte pelo conteúdo programático do Edital nº 1/2021 (item 24), sem
+  cartão novo: Inglês (sem vocabulário de bordo), RLM (sem lógica
+  proposicional, que o programa de 2021 não cobra), Informática (sem
+  editor, hardware e LGPD), Física (só Dinâmica), um bloco guarda-municipal
+  com Trânsito (só CTB), Penal, Processo Penal, Leis Especiais e Direitos
+  Humanos, e Direito Administrativo e Constitucional. Ética e Cidadania e
+  Geopolítica ficam sem matéria. A quantidade de questões de cada bloco vem
+  do caderno de 2021.
+- Uma matéria não pode estar em dois blocos, então o Bloco II (Trânsito) e a
+  parte penal do Bloco III viraram um bloco só, o da matéria guarda-municipal.
+- A Física tem `trava_externa` em Integrais (pelo ASON). Com a PRF, Integrais
+  fica fora do recorte e a Física nunca abriria: a trava passou a não valer
+  quando o tópico exigido está fora do recorte das provas seguidas.
+
 ## Questões que você sempre erra: lista compacta (v362, 23/12)
 
 - Francisco (23/12): "Arrume a forma como é listada as questões que sempre

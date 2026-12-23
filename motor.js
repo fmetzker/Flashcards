@@ -526,14 +526,21 @@ function topicoAberto(m, t){ return !travaExternaPendente(m) && requisitosPenden
 
    Vale até a pessoa responder o primeiro cartão da matéria: errar depois um
    cartão da base não pode esconder uma matéria já em andamento. Sem a matéria
-   exigida carregada, não há como medir a base, e a trava não se aplica. */
+   exigida carregada, não há como medir a base, e a trava não se aplica. Nem
+   quando o tópico exigido fica fora do recorte das provas seguidas: quem segue
+   só a PRF estuda a Física de Newton e não tem Integrais no recorte, então
+   nunca chegaria a dominar a base, e a Física ficaria presa para sempre. */
 const _cacheTrava = {};
+function baseForaDoRecorte(tr){
+  const r = recorteDaFila(tr.m);
+  return r !== null && !BANCO.some(q=> q.m === tr.m && q.t === tr.t && noEscopo(r, q));
+}
 function travaExternaPendente(m){
   if(m in _cacheTrava) return _cacheTrava[m];
   const tr = REQ_MATERIA[m] && REQ_MATERIA[m].trava_externa;
   let pendente = null;
   if(tr && BANCO.some(q=> q.m === tr.m) && !BANCO.some(q=> q.m === m && E.cartoes[q.id])
-     && !baseDominada(tr.m, tr.t)) pendente = tr;
+     && !baseForaDoRecorte(tr) && !baseDominada(tr.m, tr.t)) pendente = tr;
   _cacheTrava[m] = pendente;
   return pendente;
 }
