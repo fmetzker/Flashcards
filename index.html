@@ -351,12 +351,11 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
    revisão é o que já entrou na repetição espaçada, mesmo sinal */
 .tag.azul{background:var(--azul-luz);color:var(--azul)}
 .tag.teimosa{background:var(--coral-luz);color:var(--coral)}
-/* Estatísticas, "Questões que você sempre erra": uma linha por questão */
+/* tela "Questões que você sempre erra": uma linha por questão */
 .teim{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--traco);font-size:14px}
 .teim .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .teim .n{flex:none;font-family:var(--dado);font-size:13px;color:var(--tinta2)}
-.teim-mais summary{list-style:none;cursor:pointer;color:var(--tinta2);font-size:13px;padding:8px 0 2px}
-.teim-mais summary::-webkit-details-marker{display:none}
+.teim:last-child{border-bottom:none}
 .cabQ .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
 
 .crono{font-family:var(--dado);font-size:15px;font-weight:600}
@@ -546,6 +545,9 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
   <div class="menu">
     <button id="menu-simulado" onclick="ir('simulado-inicio')">Simulado</button>
+    <!-- questões que a pessoa sempre erra (listaTeimosas, motor.js): só
+         aparece quando há alguma; abre a tela com a lista (23/12) -->
+    <button id="menu-teimosas" style="display:none" onclick="ir('teimosas')">Sempre erro</button>
     <button id="menu-propor" style="display:none" onclick="ir('propor')">Propor questão</button>
     <!-- revisor e aprovador: tudo o que é de administração fica numa tela só
          (pedido do Francisco, 19/12: "Junte as opções de administrador") -->
@@ -558,6 +560,16 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <h1>Cronograma</h1>
   <div class="sub">Revisão vencida todo dia, e novas questões divididas até a data.</div>
   <div id="cron-corpo" style="margin-top:16px"></div>
+</div>
+
+<!-- ============ QUESTÕES QUE VOCÊ SEMPRE ERRA ============
+     Antes era um card nas Estatísticas; virou botão no Hoje (pedido do
+     Francisco, 23/12: "Coloque um botão para eu ter acesso as questões que
+     sempre erro. É melhor que ter todas elas expostas"). pintarTeimosas() -->
+<div class="tela" id="tela-teimosas">
+  <h1>Questões que você sempre erra</h1>
+  <div class="sub">Erradas 4 vezes ou mais, em 40% das respostas ou mais. Saem sozinhas com 3 acertos seguidos.</div>
+  <div id="stats-teimosas" style="margin-top:16px"></div>
 </div>
 
 <!-- ============ MATÉRIAS ============ -->
@@ -664,12 +676,6 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
     <div class="stat"><span>Acurácia hoje</span><span class="n" id="n-acuracia-dia">–</span></div>
     <div class="stat"><span>No caderno de erros</span><span class="n" id="n-erros">0</span></div>
     <div class="stat"><span>Pontos no ranking</span><span class="n" id="n-dominio">–</span></div>
-  </div>
-
-  <div class="card">
-    <div class="rotulo">Questões que você sempre erra</div>
-    <div class="aviso" style="margin-top:0">Erradas 4 vezes ou mais, em 40% das respostas ou mais. Saem sozinhas com 3 acertos seguidos.</div>
-    <div id="stats-teimosas"></div>
   </div>
 
   <div class="card">
@@ -2482,6 +2488,7 @@ function ir(nome){
   if(nome==="painel") pintarPainel();
   if(nome==="inicio") pintarInicio();
   if(nome==="cronograma") pintarCronograma();
+  if(nome==="teimosas") pintarTeimosas();
   if(nome==="materias") pintarMaterias();
   if(nome==="stats") pintarStats();
   if(nome==="ranking") pintarRanking();
@@ -2648,6 +2655,9 @@ function pintarInicio(){
   // simulado imita uma prova de verdade — sem concurso/processo seletivo
   // nenhum seguido não existe prova nenhuma pra imitar (só matéria avulsa)
   document.getElementById("menu-simulado").style.display = CONCURSO ? "" : "none";
+  const nTeim = listaTeimosas().length, btTeim = document.getElementById("menu-teimosas");
+  btTeim.style.display = nTeim ? "" : "none";
+  btTeim.textContent = "Sempre erro · "+nTeim;
 
   pintarFocoConcurso();
   const contagem = document.getElementById("cabecalho-contagem");
@@ -4428,7 +4438,6 @@ function pintarStats(){
   document.getElementById("n-vistas").textContent = vistas;
   document.getElementById("n-acuracia").textContent = tot? Math.round(ac/tot*100)+"%" : "–";
   document.getElementById("n-erros").textContent = erros;
-  pintarTeimosas();
 
   /* acurácia do dia: soma diasCertas/diasTotal de hoje. Dias sem os dois
      campos (de antes desta métrica) somam 0/0 e não entram na conta — ver
@@ -4558,23 +4567,26 @@ function pintarStats(){
   c.appendChild(bt);
 }
 
-/* Lista das questões que a pessoa sempre erra (ehTeimosa, motor.js), as
-   mais erradas primeiro, com o botão de revisar só elas à parte. Compacta
-   (pedido do Francisco, 23/12: a lista deixava as Estatísticas grandes
-   demais): uma linha por questão, só o começo do enunciado e "erros de
-   respostas"; aparecem as 3 primeiras e o resto fica recolhido em
-   "Ver as outras N". */
-const TEIMOSAS_A_MOSTRA = 3;
-let teimosasAbertas = false;
+/* Tela "Questões que você sempre erra" (botão "Sempre erro" no Hoje; antes
+   era um card nas Estatísticas, que ficavam grandes demais). As mais erradas
+   primeiro, uma linha por questão: o começo do enunciado (o CSS corta com
+   reticências) e "erros de respostas". O botão de revisar só elas vem antes
+   da lista, para não precisar rolar. */
 function pintarTeimosas(){
   const box = document.getElementById("stats-teimosas"); if(!box) return;
   box.innerHTML = "";
   const ids = listaTeimosas();
   if(!ids.length){
-    box.innerHTML = '<div class="aviso">Nenhuma por enquanto.</div>';
+    box.innerHTML = '<div class="vazio">Nenhuma por enquanto.</div>';
     return;
   }
-  const linha = id=>{
+  const bt = document.createElement("button");
+  bt.className = "pequeno"; bt.style.cssText = "width:100%;margin-bottom:12px";
+  bt.textContent = "Revisar "+(ids.length === 1 ? "essa questão" : "essas "+ids.length+" questões");
+  bt.onclick = ()=>iniciarSessao("teimosas");
+  box.appendChild(bt);
+  const card = document.createElement("div"); card.className = "card";
+  ids.forEach(id=>{
     const q = porId[id], c = E.cartoes[id];
     const l = document.createElement("div"); l.className = "teim";
     const txt = document.createElement("span"); txt.className = "txt";
@@ -4584,26 +4596,9 @@ function pintarTeimosas(){
     n.textContent = c.erros+" de "+(c.acertos+c.erros);
     n.title = "erros de respostas";
     l.appendChild(txt); l.appendChild(n);
-    return l;
-  };
-  ids.slice(0, TEIMOSAS_A_MOSTRA).forEach(id=>box.appendChild(linha(id)));
-  const resto = ids.length - TEIMOSAS_A_MOSTRA;
-  if(resto > 0){
-    const det = document.createElement("details"); det.className = "teim-mais";
-    const sm = document.createElement("summary");
-    const rotulo = ()=>{ sm.textContent = det.open ? "Esconder" : "Ver as outras "+resto; };
-    det.appendChild(sm);
-    ids.slice(TEIMOSAS_A_MOSTRA).forEach(id=>det.appendChild(linha(id)));
-    det.open = teimosasAbertas;
-    rotulo();
-    det.addEventListener("toggle", ()=>{ teimosasAbertas = det.open; rotulo(); });
-    box.appendChild(det);
-  }
-  const bt = document.createElement("button");
-  bt.className = "pequeno"; bt.style.cssText = "width:100%;margin-top:10px";
-  bt.textContent = "Revisar essas "+ids.length+" questões";
-  bt.onclick = ()=>iniciarSessao("teimosas");
-  box.appendChild(bt);
+    card.appendChild(l);
+  });
+  box.appendChild(card);
 }
 
 /* =======================================================================

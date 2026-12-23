@@ -17,6 +17,16 @@ que o código já diz não vem: some.
 
 ---
 
+## Questões que você sempre erra: botão no Hoje (v367, 23/12)
+
+- Francisco (23/12, depois da v362): "Coloque um botão para eu ter acesso as
+  questões que sempre erro. É melhor que ter todas elas expostas. Talvez no
+  hoje em vez de em estatísticas".
+- O card saiu das Estatísticas. No Hoje, ao lado de Simulado, aparece o
+  botão "Sempre erro · N" (só quando N > 0), que abre a tela própria com o
+  botão de revisar em cima e a lista inteira, uma linha por questão. O
+  recolhido "Ver as outras N" da v362 deixou de existir.
+
 ## Botão "Abrir a versão atual" esticado (v365, 23/12)
 
 - Francisco (23/12, print do iPhone): "Arruma esse botão". Na tela
