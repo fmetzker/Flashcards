@@ -31,6 +31,12 @@ que o código já diz não vem: some.
 - Ordem pelo peso do caderno de 2021 (Cebraspe): Legislação (235), Português
   e Redação oficial (649), Direito (140), Informática e Física (63), Inglês
   (173) e RLM (528).
+- Resultado (25/12): 1.785 de 1.788 cartões ganharam `ce`. Ficaram sem ele três
+  cartões com conteúdo a revisar: aef07ce7d1 (complemento nominal x adjunto
+  adnominal com exemplos trocados), b3ffe6a35b ("modern" com três sílabas) e
+  ae0aa0c105 (conjuntos: com o 0 em ℕ, nenhuma alternativa está certa).
+  A pedido dele, o flagrante presumido passou de "horas depois" a "logo
+  depois" (92e3d82b0d -> 81d6994057).
 
 ## Certo e errado nos cartões (v369, 25/12)
 
