@@ -17,6 +17,21 @@ que o código já diz não vem: some.
 
 ---
 
+## Certo e errado em todos os cartões da PRF (25/12)
+
+- Francisco (25/12): "Crie um plano para adaptar todas as questões da prf para
+  esse padrão. Isso envolve mudar as perguntas também" e, depois do plano,
+  "Tem que ser uma pergunta que seja respondida com certo ou errado". Decisões
+  dele: começar já, tema por tema e matéria por matéria; o padrão segue único
+  nos Ajustes, para todos os cursos; publicar cada matéria direto; todos os
+  cartões, Inglês e RLM incluídos.
+- O `ce` entra por patch nos 1.788 cartões do recorte da PRF, sem mudar `q`
+  nem o id: nenhum deles é só da PRF (980 também estão na GCM), e reescrever
+  `q` trocaria a pergunta de todos os concursos.
+- Ordem pelo peso do caderno de 2021 (Cebraspe): Legislação (235), Português
+  e Redação oficial (649), Direito (140), Informática e Física (63), Inglês
+  (173) e RLM (528).
+
 ## Certo e errado nos cartões (v369, 25/12)
 
 - Francisco (25/12): "Quero que coloque como regra que todo cartão criado a
