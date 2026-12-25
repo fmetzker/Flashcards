@@ -687,6 +687,52 @@ o aumento de menções fora do padrão. Nunca reescreva um enunciado antigo só
 para pôr a norma no padrão: o glossário já resolve na tela, e a reescrita
 trocaria o id.
 
+### 1.11 Todo cartão novo sai em dois padrões: múltipla escolha e certo e errado
+
+Pedido do Francisco (25/12): "Quero que coloque como regra que todo cartão
+criado a partir de agora seja feito em dois padrões. O atual e o de certo e
+errado." O app deixa cada pessoa escolher o padrão no cadastro ou nos Ajustes
+(múltipla escolha é o predefinido). Por isso **todo cartão novo traz o campo
+`ce`**, e `validar.py --rascunho` reprova o que vier sem ele.
+
+O `ce` são **duas afirmativas sobre o mesmo fato do cartão**, uma certa e uma
+errada, cada uma com a sua explicação:
+
+```json
+"ce":[{"a":"As guardas municipais são instituições de caráter civil.","v":true,
+       "e":"Certo: o art. 2º do Estatuto diz caráter civil, uniformizadas e armadas conforme a lei."},
+      {"a":"As guardas municipais são forças auxiliares e reserva do Exército.","v":false,
+       "e":"Errado: forças auxiliares e reserva do Exército são as PM e os bombeiros militares (CF, art. 144, § 6º)."}]
+```
+
+- **Mesmo cartão, mesmo progresso.** O `ce` não muda o `id` nem o `q`; acertar
+  no certo e errado move a mesma caixa do Leitner que acertar na múltipla
+  escolha. Cada vez que o cartão aparece no padrão certo e errado, o app
+  sorteia uma das duas afirmativas, para a pessoa julgar o fato e não decorar
+  "esta é certo".
+- **Mesmo fato, mesma fonte.** A afirmativa certa é a resposta do cartão dita
+  como frase; a errada sai do distrator mais plausível (o erro que alguém
+  cometeria de verdade, 1.3). Nada de fato novo: o `f` do cartão vale para as
+  duas.
+- **A afirmativa se lê sozinha.** Ela aparece no lugar do enunciado, sem as
+  alternativas: precisa trazer o contexto que o `q` trazia (de que lei, de que
+  situação), em até 300 caracteres (1.7), e ser frase que se julga, não
+  pergunta.
+- **A explicação começa com "Certo:" ou "Errado:"** e diz por quê, como o
+  `eo` (1.9.3). No certo e errado ela é a única explicação que aparece. O
+  validador confere que o começo bate com o `v`.
+- **A errada é errada por um ponto só**, o do fato do cartão. Trocar duas
+  coisas de uma vez, ou errar por detalhe que o cartão não cobra (um número de
+  artigo, uma vírgula), mede pegadinha, não preparo (seção 2).
+- **Sem palavra absoluta só na errada** ("sempre", "nunca", "exclusivamente"):
+  é a pista de forma do 1.3.1, que no certo e errado entrega a resposta.
+
+**Não retroage.** O banco anterior a 25/12 segue em múltipla escolha mesmo para
+quem escolheu certo e errado, até um cartão ganhar o `ce` por patch
+(`explicar-alternativas.ps1`, campo `ce`). Gerar o `ce` do banco antigo é
+decisão do Francisco, não limpeza por iniciativa de quem mantém o banco. O
+simulado segue o formato da prova e é sempre múltipla escolha.
+
 ## 2. O que não fazer
 
 | Padrão | Por quê |
@@ -1045,3 +1091,6 @@ Antes de dar o cartão por pronto:
       resposta depende? Ver 1.9.10.
 - [ ] O enunciado não traz a definição nem o passo que o cartão cobra? Ver
       1.9.11.
+- [ ] Tem o `ce`: uma afirmativa certa e uma errada sobre o mesmo fato, cada
+      uma lida sozinha, com explicação que começa com "Certo:" ou "Errado:"?
+      Ver 1.11.

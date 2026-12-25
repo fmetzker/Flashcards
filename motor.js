@@ -946,9 +946,64 @@ function exibicao(q){
   v.o = alt.slice();
   v.eo = Array.isArray(q.eo) ? q.eo.map(x=> typeof x === "string" ? completarTexto(x, q.m, vistos, alt) : x) : q.eo;
   v.e = completarTexto(q.e, q.m, vistos, alt);
+  /* certo e errado: cada afirmativa ocupa o lugar do enunciado quando é
+     mostrada, então a norma e a sigla se completam na primeira menção DELA
+     (um conjunto de vistos por afirmativa), e a explicação segue o mesmo. */
+  if(temCertoErrado(q)) v.ce = q.ce.map(x=>{
+    const vs = new Set();
+    return Object.assign({}, x, {a: completarTexto(x.a, q.m, vs, []), e: completarTexto(x.e, q.m, vs, [])});
+  });
   const r = Object.assign({}, q, v);
   _cacheExibicao[q.id] = {src: q, v: r};
   return r;
+}
+
+/* CERTO E ERRADO (pedido dele, 25/12: "todo cartão criado a partir de agora
+   seja feito em dois padrões. O atual e o de certo e errado. É possível
+   escolher o padrão ao criar conta (deixe o de multipla escolha como
+   predefinido) ou configurar os ajustes").
+
+   O cartão continua um só: mesmo id, mesmo q, mesma caixa do Leitner. A
+   versão certo e errado é o campo `ce`, duas afirmativas sobre o MESMO fato,
+   uma verdadeira e uma falsa ({a, v, e}: afirmativa, verdadeira?, explicação).
+   Cada vez que o cartão aparece no padrão certo e errado, sai uma das duas ao
+   acaso, para a pessoa julgar o fato e não decorar "esta é certo". Acerto,
+   erro, revisão, domínio, ranking e estatísticas não mudam: tudo é por id.
+
+   E.padraoCartao: "multipla" (o predefinido) ou "certo-errado". Cartão sem
+   `ce` (todo o banco anterior a 25/12) aparece em múltipla escolha mesmo no
+   padrão certo e errado. O simulado segue o formato da prova, sempre
+   múltipla escolha. */
+const PADROES_CARTAO = ["multipla", "certo-errado"];
+function temCertoErrado(q){
+  if(!q || !Array.isArray(q.ce) || q.ce.length !== 2) return false;
+  const ok = x => x && typeof x.a === "string" && x.a.trim() && typeof x.v === "boolean";
+  return ok(q.ce[0]) && ok(q.ce[1]) && q.ce[0].v !== q.ce[1].v;
+}
+function padraoCartao(){
+  return PADROES_CARTAO.indexOf(E.padraoCartao) >= 0 ? E.padraoCartao : "multipla";
+}
+function usaCertoErrado(q){ return padraoCartao() === "certo-errado" && temCertoErrado(q); }
+/* r (0 a 1) é o sorteio; o teste passa o valor, o app passa Math.random() */
+function afirmativaDoCartao(q, r){
+  if(!temCertoErrado(q)) return null;
+  const i = (typeof r === "number" ? r : Math.random()) < 0.5 ? 0 : 1;
+  const ex = exibicao(q), lista = (ex && ex.ce) || q.ce;
+  return Object.assign({i}, lista[i]);
+}
+function mudarPadraoCartao(p){
+  if(PADROES_CARTAO.indexOf(p) < 0) return false;
+  E.padraoCartao = p;
+  E.padraoCartaoEm = new Date().toISOString();
+  return true;
+}
+/* Quantas questões do que a pessoa estuda (matérias inscritas, recorte do
+   edital) já têm a versão certo e errado — o aviso dos Ajustes. */
+function contagemCertoErrado(){
+  const dentro = filtroInscricao();
+  let n = 0, com = 0;
+  for(const q of BANCO){ if(!dentro(q)) continue; n++; if(temCertoErrado(q)) com++; }
+  return {n, com};
 }
 
 /* Resumo de estudo (banco/resumos/<matéria>.json): texto curto que ensina o

@@ -17,6 +17,22 @@ que o código já diz não vem: some.
 
 ---
 
+## Certo e errado nos cartões (v369, 25/12)
+
+- Francisco (25/12): "Quero que coloque como regra que todo cartão criado a
+  partir de agora seja feito em dois padrões. O atual e o de certo e errado. É
+  possível escolher o padrão ao criar conta (deixe o de multipla escolha como
+  predefinido) ou configurar os ajustes."
+- Virou o campo `ce` no mesmo cartão, e não um cartão novo: com cartão à parte,
+  o mesmo fato teria duas caixas no Leitner e contaria duas vezes no domínio e
+  no ranking. Duas afirmativas, uma certa e uma errada, sorteadas a cada vez:
+  com uma só, a pessoa decoraria "esta é certo".
+- A escolha mora em `user_metadata` da conta, e não numa coluna de `perfis`:
+  é preferência de tela, a própria conta já pode gravar ali, e assim não houve
+  migração no banco.
+- O banco anterior não ganhou `ce` (o pedido foi "a partir de agora"): segue em
+  múltipla escolha até alguém gerar a versão, cartão a cartão, por patch.
+
 ## Questões que você sempre erra: botão no Hoje (v367, 23/12)
 
 - Francisco (23/12, depois da v362): "Coloque um botão para eu ter acesso as

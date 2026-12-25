@@ -37,8 +37,9 @@ desatualizado.
 | `e` | sim | explicação da questão inteira | não |
 | `f` | sim | fonte: lei e artigo, ou manual e capítulo | não |
 | `eo` | não | explicação por alternativa; tamanho igual ao de `o` | não |
+| `ce` | em cartão novo | versão certo e errado: duas afirmativas `{a, v, e}` sobre o mesmo fato, uma `v: true` e uma `v: false`. Ver `PADRAO-DOS-CARTOES.md` §1.11 | não |
 
-Só `q` entra no `id`. Por isso corrigir `o`, `e`, `f`, `n`, `eo`, `img` é barato, e
+Só `q` entra no `id`. Por isso corrigir `o`, `e`, `f`, `n`, `eo`, `img`, `ce` é barato, e
 corrigir `q` exige `reescrever-questoes.ps1` (regra 5 do `CLAUDE.md`).
 
 ### Os três eixos de organização
@@ -78,7 +79,7 @@ corrigir `q` exige `reescrever-questoes.ps1` (regra 5 do `CLAUDE.md`).
 | `auditar-banco.py` | Mede contra o `PADRAO-DOS-CARTOES.md`. Mede, não reprova |
 | `auditar-banco.ps1` | Invólucro: só chama o `auditar-banco.py`, como o `validar.ps1` |
 | `rascunho.json` | Cartões em elaboração, sem `id`. Vazio quando não há trabalho |
-| `explicacoes.json` | Patches por `id`: `eo`, `n`, `o`, `s`, `c`, `e`, `t`, `f`, `img` e/ou `alt`. Vazio quando não há trabalho |
+| `explicacoes.json` | Patches por `id`: `eo`, `n`, `o`, `s`, `c`, `e`, `t`, `f`, `img`, `alt` e/ou `ce`. Vazio quando não há trabalho |
 | `servidor.ps1` | Servidor local, `http://localhost:8080` |
 | `gerar-offline.ps1` → `offline.html` | App inteiro num arquivo. **Gerado — não editar** |
 | `supabase/schema.sql` | Tabelas, RLS, triggers |
@@ -98,7 +99,7 @@ falham fechado.
 | Script | Entrada | Escreve | Uso |
 |---|---|---|---|
 | `incorporar-rascunho.ps1` | `rascunho.json` | cartão novo inteiro | cartão escrito à mão |
-| `explicar-alternativas.ps1` | `explicacoes.json`, ou `-DoSupabase` (caixa `correcoes`) | `eo`, `n`, `o`, `s`, `c`, `e`, `t`, `f`, `img` e/ou `alt` por `id` | campo em cartão que já existe |
+| `explicar-alternativas.ps1` | `explicacoes.json`, ou `-DoSupabase` (caixa `correcoes`) | `eo`, `n`, `o`, `s`, `c`, `e`, `t`, `f`, `img`, `alt` e/ou `ce` por `id` | campo em cartão que já existe |
 | `incorporar-propostas.ps1` | Supabase | cartão novo inteiro | caixa de entrada colaborativa |
 | `reescrever-questoes.ps1` | — | `q` + `banco/reescritas.json`; tira o cartão fundido | único jeito de mudar enunciado e de fundir dois cartões repetidos (`$FUNDIR`) |
 
@@ -107,7 +108,7 @@ Campo ausente no patch é **preservado**: mandar só `n` não apaga o `eo`.
 Os três scripts que **regravam** a linha inteira (`incorporar-rascunho`,
 `explicar-alternativas`, `reescrever-questoes`) montam o objeto campo a
 campo — campo que eles não listam some. `validar.py` confere que os três
-listam `img`/`alt`; campo novo no cartão precisa entrar nos três.
+listam `img`/`alt` e `ce`; campo novo no cartão precisa entrar nos três.
 
 `publicar-correcoes.ps1` não está nesta tabela porque **não escreve**: ele
 revisa as correções pendentes do app, chama o `explicar-alternativas.ps1`,

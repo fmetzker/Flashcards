@@ -111,6 +111,8 @@ foreach ($m in $porMateria.Keys) {
     # perderia o campo em silêncio na hora de gravar
     if ($q.PSObject.Properties.Name -contains 'n' -and $q.n) { $obj.n = [int]$q.n }
     if ($q.PSObject.Properties.Name -contains 'eo' -and $q.eo) { $obj.eo = @($q.eo) }
+    # versão certo e errado (PADRAO-DOS-CARTOES §1.11): obrigatória em cartão novo
+    if ($q.PSObject.Properties.Name -contains 'ce' -and $q.ce) { $obj.ce = @($q.ce) }
     $obj | ConvertTo-Json -Compress -Depth 5
   }
 

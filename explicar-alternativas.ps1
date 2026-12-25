@@ -217,7 +217,7 @@ if ($DryRun) {
 
 # ---- 2. acha em qual banco/<matéria>.json cada id mora ------------------------
 $materias = [System.IO.File]::ReadAllText((Join-Path $dir 'materias.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-# Um patch traz 'eo', 'n', 'o', 's', 'c', 'e', 't', 'f', 'img', 'alt', ou uma combinação. Guardo
+# Um patch traz 'eo', 'n', 'o', 's', 'c', 'e', 't', 'f', 'img', 'alt', 'ce', ou uma combinação. Guardo
 # em mapas separados porque campo ausente no patch NÃO pode apagar o que o
 # cartão já tem — quem só define 'n' não deve perder o 'eo' escrito antes, e
 # vice-versa.
@@ -228,7 +228,7 @@ $materias = [System.IO.File]::ReadAllText((Join-Path $dir 'materias.json'), [Sys
 # viés). Quem garante que o patch de 'o' sem 'c' não troca a correta de
 # lugar, e que todo patch de 'c' vem com 'e' nova junto, é o validar.py, que
 # roda logo acima — este script não reimplementa essa checagem (regra 9).
-$eoPorId = @{}; $nPorId = @{}; $oPorId = @{}; $sPorId = @{}; $cPorId = @{}; $ePorId = @{}; $tPorId = @{}; $fPorId = @{}; $imgPorId = @{}; $altPorId = @{}; $alvos = @{}
+$eoPorId = @{}; $nPorId = @{}; $oPorId = @{}; $sPorId = @{}; $cPorId = @{}; $ePorId = @{}; $tPorId = @{}; $fPorId = @{}; $imgPorId = @{}; $altPorId = @{}; $cePorId = @{}; $alvos = @{}
 foreach ($p in $patches) {
   $campos = $p.PSObject.Properties.Name
   if ($campos -contains 'eo') { $eoPorId[$p.id] = @($p.eo) }
@@ -241,6 +241,7 @@ foreach ($p in $patches) {
   if ($campos -contains 'f')  { $fPorId[$p.id]  = [string]$p.f }
   if ($campos -contains 'img') { $imgPorId[$p.id] = [string]$p.img }
   if ($campos -contains 'alt') { $altPorId[$p.id] = [string]$p.alt }
+  if ($campos -contains 'ce')  { $cePorId[$p.id]  = @($p.ce) }   # versão certo e errado (PADRAO §1.11)
   $alvos[$p.id] = $true
 }
 
@@ -284,6 +285,8 @@ foreach ($m in $materias) {
     elseif ($campoQ -contains 'n')       { $obj.n = [int]$q.n }
     if ($eoPorId.ContainsKey($q.id))     { $obj.eo = $eoPorId[$q.id] }
     elseif ($campoQ -contains 'eo')      { $obj.eo = @($q.eo) }
+    if ($cePorId.ContainsKey($q.id))     { $obj.ce = $cePorId[$q.id] }
+    elseif ($campoQ -contains 'ce')      { $obj.ce = @($q.ce) }
 
     $virgula = if ($linhas[$i].TrimEnd().EndsWith(',')) { ',' } else { '' }
     $linhas[$i] = ($obj | ConvertTo-Json -Compress -Depth 5) + $virgula

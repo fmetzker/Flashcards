@@ -116,6 +116,10 @@ foreach ($p in $propostas) {
   # a tabela propostas hoje não tem coluna eo — isto só entra em ação se
   # ela ganhar uma no futuro; passthrough barato, sem custo se ficar ocioso
   if ($p.PSObject.Properties.Name -contains 'eo' -and $p.eo) { $obj.eo = @($p.eo) }
+  # idem para a versão certo e errado (PADRAO-DOS-CARTOES §1.11): a tabela
+  # não tem a coluna; a proposta incorporada ganha o 'ce' por patch
+  # (explicar-alternativas.ps1) antes de ir para o app
+  if ($p.PSObject.Properties.Name -contains 'ce' -and $p.ce) { $obj.ce = @($p.ce) }
 
   $linha = $obj | ConvertTo-Json -Compress -Depth 5
 

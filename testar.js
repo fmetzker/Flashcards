@@ -71,6 +71,7 @@ const FUNCOES = [
   'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',
   'registrarReleitura', 'resumosParaReler', 'resumosVencidos', 'relidosHoje', 'RELEITURAS_POR_DIA', 'nomeNaTela',
   'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'receberGlossario', 'completarTexto', 'exibicao', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
+  'PADROES_CARTAO', 'temCertoErrado', 'padraoCartao', 'usaCertoErrado', 'afirmativaDoCartao', 'mudarPadraoCartao', 'contagemCertoErrado',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',
   'sincronizarMateriasAtivas', 'zerar', 'zerarMateria', 'checarCronogramaFeito',

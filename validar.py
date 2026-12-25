@@ -882,6 +882,13 @@ def valida_questoes(B):
                     erros.append(f"[{rot}] 'eo' e 'c' discordam sobre qual é a correta: 'c' = {c}, "
                                  f"nota \"Correta\" em {diz_certa or 'nenhuma'} — confira qual "
                                  "alternativa é a certa antes de corrigir um dos dois")
+        # 'ce' (versão certo e errado, PADRAO-DOS-CARTOES.md §1.11): duas
+        # afirmativas sobre o MESMO fato do cartão, uma verdadeira e uma
+        # falsa, cada uma com a explicação. O app sorteia uma por vez
+        # (motor.js, afirmativaDoCartao) e trata como múltipla escolha o
+        # cartão em que esta checagem falharia — aqui ela reprova antes.
+        if 'ce' in q:
+            erros.extend(f"[{rot}] {m}" for m in problemas_ce(q))
         # "a palavra citada" sem a palavra em lugar nenhum do cartão —
         # formatação de destaque (grifo/sublinhado) que existia na prova
         # impressa e não sobrevive à transcrição. Ver os regex acima.
@@ -914,7 +921,9 @@ def valida_questoes(B):
             erros.append(f"[{rot}] id duplicado")
         ids.add(q.get('id'))
         texto = (q.get('q', '') + ' '.join(q.get('o', [])) + q.get('e', '')
-                  + ' '.join(x for x in q.get('eo', []) if isinstance(x, str)))
+                  + ' '.join(x for x in q.get('eo', []) if isinstance(x, str))
+                  + ' '.join(str(x.get('a', '')) + ' ' + str(x.get('e', ''))
+                             for x in (q.get('ce') if isinstance(q.get('ce'), list) else []) if isinstance(x, dict)))
         # "destacado" é legítimo em cartão com figura: o destaque existe, é o
         # fundo que desenho.destaque() põe atrás do elemento (§1.8). Grifo,
         # sublinhado e negrito continuam falando do TEXTO, que não tem nada disso.
@@ -922,6 +931,43 @@ def valida_questoes(B):
         if re.search(proibido, texto, re.I):
             erros.append(f"[{rot}] refere-se a formatação que não existe no texto puro")
     return ids
+
+
+CE_MAX = 300   # mesmo teto do enunciado (PADRAO-DOS-CARTOES.md §1.7)
+
+
+def problemas_ce(q):
+    """O que está errado no campo 'ce' de um cartão (lista vazia = ok)."""
+    ce = q.get('ce')
+    if not isinstance(ce, list) or len(ce) != 2:
+        return ["'ce' precisa de exatamente 2 afirmativas, uma certa e uma errada"]
+    p = []
+    for i, x in enumerate(ce):
+        if not isinstance(x, dict) or set(x) - {'a', 'v', 'e'}:
+            p.append(f"'ce'[{i}] precisa ser {{\"a\": afirmativa, \"v\": true/false, \"e\": explicação}}")
+            continue
+        a, v, e = x.get('a'), x.get('v'), x.get('e')
+        if not isinstance(a, str) or not a.strip():
+            p.append(f"'ce'[{i}] sem afirmativa ('a')")
+        elif len(a) > CE_MAX:
+            p.append(f"'ce'[{i}] afirmativa com {len(a)} caracteres — o teto é {CE_MAX}, o mesmo do enunciado")
+        elif a.rstrip().endswith('?'):
+            p.append(f"'ce'[{i}] é pergunta — a afirmativa se julga, não se responde")
+        if not isinstance(v, bool):
+            p.append(f"'ce'[{i}] 'v' precisa ser true (certa) ou false (errada)")
+        if not isinstance(e, str) or not e.strip():
+            p.append(f"'ce'[{i}] sem explicação ('e') — no certo e errado ela é a única que aparece")
+        elif isinstance(v, bool):
+            ini = e.strip().split(':')[0].strip().lower()
+            if (ini == 'certo' and not v) or (ini == 'errado' and v):
+                p.append(f"'ce'[{i}] explicação começa com \"{e.strip().split(':')[0]}\" mas 'v' = {str(v).lower()}")
+    if not p:
+        if ce[0]['v'] == ce[1]['v']:
+            p.append("'ce' precisa de uma afirmativa certa e uma errada (veio "
+                     + ("duas certas" if ce[0]['v'] else "duas erradas") + ")")
+        if ce[0]['a'].strip() == ce[1]['a'].strip():
+            p.append("'ce' repete a mesma afirmativa")
+    return p
 
 
 # Cartão com imagem (PADRAO-DOS-CARTOES.md §1.8). 'img' é o caminho RELATIVO a
@@ -945,6 +991,8 @@ def valida_imagens(B):
         texto = open(os.path.join(RAIZ, script), encoding='utf-8-sig').read()
         if '$obj.img' not in texto or '$obj.alt' not in texto:
             erros.append(f"{script} regrava o cartão sem 'img'/'alt' — a figura do enunciado sumiria")
+        if '$obj.ce' not in texto:
+            erros.append(f"{script} regrava o cartão sem 'ce' — a versão certo e errado sumiria")
     # Figura gerada por código (figuras/*.py + desenho.py) não pode divergir do
     # SVG em disco: quem corrige o símbolo no código e esquece de regerar
     # publicaria o desenho velho sem perceber.
@@ -1306,6 +1354,15 @@ def carrega_rascunho(B, caminho):
             erros.append(f"rascunho: questão '{q.get('q','?')[:50]}...' sem 'eo' — decida por "
                          "alternativa se vale nota (\"\" é válido pra quem não merece), mas o "
                          "campo precisa existir. Ver PADRAO-DOS-CARTOES.md §1.4.1")
+        # Todo cartão NOVO sai nos dois padrões (pedido dele, 25/12: "todo
+        # cartão criado a partir de agora seja feito em dois padrões. O atual e
+        # o de certo e errado"). Como o 'eo', não retroage: só roda em
+        # --rascunho; o banco anterior segue em múltipla escolha até ganhar o
+        # 'ce' por patch (explicar-alternativas.ps1). PADRAO-DOS-CARTOES §1.11.
+        if 'ce' not in q:
+            erros.append(f"rascunho: questão '{q.get('q','?')[:50]}...' sem 'ce' — todo cartão novo "
+                         "sai também em certo e errado: duas afirmativas sobre o mesmo fato, uma "
+                         "certa e uma errada. Ver PADRAO-DOS-CARTOES.md §1.11")
         # Quem diz de onde vem o fato é o 'f'. No enunciado, "segundo a
         # apostila" vira parte do que se decora e não vale nada fora do curso;
         # fato de norma cita a norma (PADRAO-DOS-CARTOES.md §1.9.5). Só para
@@ -1381,7 +1438,7 @@ def carrega_patches(B, caminho):
         patches = [patches]
     por_id = {q['id']: q for q in B}
     aplicados = 0
-    campos_validos = ('eo', 'n', 'o', 's', 'c', 'e', 't', 'f', 'img', 'alt')
+    campos_validos = ('eo', 'n', 'o', 's', 'c', 'e', 't', 'f', 'img', 'alt', 'ce')
     for p in patches:
         pid = p.get('id')
         if not pid or pid not in por_id:
@@ -1441,6 +1498,8 @@ def carrega_patches(B, caminho):
             por_id[pid]['eo'] = p.get('eo')
         if 'n' in p:
             por_id[pid]['n'] = p.get('n')
+        if 'ce' in p:
+            por_id[pid]['ce'] = p.get('ce')
         if 's' in p:
             por_id[pid]['s'] = p.get('s')
         # 'img'/'alt' (§1.8): trocar a figura é correção livre, como trocar

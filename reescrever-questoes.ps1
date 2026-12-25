@@ -175,6 +175,8 @@ foreach ($m in $materias) {
     # sem isto, reescrever um cartão que já tinha 'eo' apagava a explicação
     # por alternativa em silêncio — o rebuild listava só os campos de sempre
     if ($q.PSObject.Properties.Name -contains 'eo' -and $q.eo) { $obj.eo = @($q.eo) }
+    # versão certo e errado (PADRAO-DOS-CARTOES §1.11): segue com o cartão
+    if ($q.PSObject.Properties.Name -contains 'ce' -and $q.ce) { $obj.ce = @($q.ce) }
 
     $virgula = if ($linhas[$i].TrimEnd().EndsWith(',')) { ',' } else { '' }
     $linhas[$i] = ($obj | ConvertTo-Json -Compress -Depth 5) + $virgula

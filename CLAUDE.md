@@ -297,6 +297,15 @@ regras que o esquema não expressa:
   Sobre o que já existe sem `eo`, não é retroação automática (regra 9): há
   uma campanha em andamento, matéria por matéria, cartão revisado um a um
   via `explicar-alternativas.ps1` — ver a mesma seção pra ordem e critério.
+- **`ce` é obrigatório em cartão novo** (pedido dele, 25/12: "todo cartão
+  criado a partir de agora seja feito em dois padrões"): a versão certo e
+  errado, duas afirmativas sobre o mesmo fato, uma certa e uma errada.
+  `validar --rascunho` reprova sem ele; o banco anterior não retroage e segue
+  em múltipla escolha até ganhar o `ce` por patch. Quem escolhe o padrão é a
+  pessoa (cadastro ou Ajustes; múltipla escolha é o predefinido), e o
+  progresso é o mesmo nos dois, porque o cartão é um só. Sessão na nuvem que
+  reproduz os scripts de gravação em Python precisa levar o `ce` junto. Regras
+  em `PADRAO-DOS-CARTOES.md` §1.11; app em "Certo e errado", abaixo.
 - **Figura só no enunciado** (`img` + `alt` obrigatório, arquivo em
   `banco/img/<matéria>/`) e só quando a figura **é** o fato — nunca
   decoração, nunca nas alternativas. Não entra no `id`: o `q` precisa ser
@@ -561,6 +570,25 @@ antigas copiaram do nome, menos as que têm o começo do e-mail como nome, que
 ficam "Sem apelido". A função devolve só apelido, pontos e dias sem estudar
 (o curso foi tirado a pedido): **nunca abrir select de perfis para outras
 contas** para montar o ranking, porque perfis tem nome e e-mail.
+
+## Certo e errado (desde a v369)
+
+Cada conta escolhe o padrão das questões: **múltipla escolha** (o predefinido)
+ou **certo e errado**. A escolha aparece no cadastro (`login-padrao`, vai em
+`user_metadata.padrao_cartao` no signup) e nos Ajustes (card "Padrão das
+questões", `pintarPadraoAjuste`). Fica em `E.padraoCartao` e, para valer em
+outro aparelho, em `user_metadata` do Supabase Auth (`enviarPadraoCartao`,
+PUT `/auth/v1/user`; `receberPadraoCartao` no boot). Vale o mais novo pelo
+`padrao_cartao_em`. Não há coluna nem migração no banco.
+
+No padrão certo e errado, o cartão com `ce` válido (`temCertoErrado`, motor.js)
+mostra uma das duas afirmativas no lugar do enunciado, sorteada a cada vez
+(`afirmativaDoCartao`), com as respostas Certo e Errado
+(`mostrarQuestao`/`responderCertoErrado`). Cartão sem `ce` aparece em múltipla
+escolha. Depois de responder, os botões Chutei/Sabia/Entendi e o `registrar()`
+são os mesmos: caixa, revisão, domínio, ranking, estatísticas e eventos são
+por `id`, e não sabem em que padrão a resposta saiu. O simulado é sempre
+múltipla escolha, porque reproduz a prova.
 
 ## Painel de desempenho
 
