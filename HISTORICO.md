@@ -37,6 +37,11 @@ que o código já diz não vem: some.
   o boot; e migrarReescritas() só rodava com o banco inteiro, então a versão
   nova de uma questão reescrita aparecia como nunca vista para quem abria
   Estudar cedo. Agora roda também antes de o banco começar a chegar.
+- Mesmo dia, pedido dele ("Procure questões repetidas no banco"), varredura do
+  banco inteiro: no recorte da GCM, só f4f4645059 ("Uma oração é chamada
+  subordinada quando:") repetia 90f3f853ec, com a mesma resposta. Fundido
+  ($FUNDIR, reescritas.json), sem progresso a perder. A de estacionar a mais
+  de 1 m da guia (grave, CTB 181, III) não repete a de parar (média, 182, III).
 
 ## Certo e errado em todos os cartões da PRF (25/12)
 

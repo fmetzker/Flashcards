@@ -100,6 +100,7 @@ $FUNDIR = @{
   'e935a86616' = 'e9395a1dba'   # Redação oficial: de portugues para redacao
   'abf98989a3' = '906d1bb983'   # Redação oficial: de portugues para redacao
   'd695d05d5f' = 'e1de2bcafa'   # Redação oficial: de portugues para redacao
+  'f4f4645059' = '90f3f853ec'   # oração subordinada: mesma pergunta e mesma resposta (26/12)
 }
 
 # ---- aplica ------------------------------------------------------------------
