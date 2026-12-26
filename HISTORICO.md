@@ -17,6 +17,27 @@ que o código já diz não vem: some.
 
 ---
 
+## Questões repetidas depois de dias sem estudar (26/12, v370)
+
+- Francisco (26/12): "Cheque no app se existe algum erro para aparecer
+  questões repetidas. Principalmente quando fica mais de um dia sem estudar".
+- O histórico dele de 14 a 26/12 (cerca de 1.950 respostas) não mostrou
+  cartão voltando antes da data: toda questão repetida no mesmo dia era uma
+  errada voltando 5 a 10 cartões depois (agendarRepeticao, de propósito).
+  Exceção única: 19/12, um cartão reescrito no meio de uma publicação. Uma
+  simulação de 11 dias de estudo, pausa e mais 4 dias deu o mesmo.
+- O que parecia repetição: enunciados quase iguais do mesmo tópico saindo
+  colados (as duas leis que mudaram o art. 22 da Maria da Penha; penas de
+  posse e de porte de arma). ordenarRevisoes() junta mesma caixa e mesmo
+  tópico, e gêmeos andam juntos pelas caixas. espalharParecidas() afasta os
+  parecidos em 3+ cartões, sem atravessar o grupo.
+- Dois riscos de código fechados junto, sem caso visto nos dados:
+  carregarBancoParcial() concatenava de novo matéria já carregada (cada
+  cartão duas vezes na fila) se Ajustes ou o editor pedissem matéria durante
+  o boot; e migrarReescritas() só rodava com o banco inteiro, então a versão
+  nova de uma questão reescrita aparecia como nunca vista para quem abria
+  Estudar cedo. Agora roda também antes de o banco começar a chegar.
+
 ## Certo e errado em todos os cartões da PRF (25/12)
 
 - Francisco (25/12): "Crie um plano para adaptar todas as questões da prf para

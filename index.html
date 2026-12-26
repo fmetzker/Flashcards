@@ -1266,9 +1266,12 @@ function materiasFora(materiasJaCarregadas){
 
 /* Busca e ACRESCENTA a BANCO as matérias da lista — não reseta o array,
    porque é chamada duas vezes (foco, depois o resto) para compor o banco aos
-   poucos. Repetir uma matéria já carregada é seguro (concat de novo), mas o
-   chamador nunca faz isso: materiasFora() já exclui o que materiasDoFoco()
-   trouxe.
+   poucos. Matéria que já está em BANCO, ou que outra chamada ainda está
+   buscando, não é buscada de novo: concat de novo punha cada cartão duas
+   vezes em BANCO, e a fila passava a entregar cada questão duas vezes
+   seguidas. Acontecia se a lista de matérias mudasse em Ajustes (ou o
+   editor abrisse uma questão) enquanto o boot ainda carregava o banco:
+   atualizarUniaoDeMaterias() olha só o que já chegou em BANCO (26/12).
 
    `aoCadaUma`, se vier, dispara depois de CADA matéria da lista chegar —
    não só quando a lista inteira termina. Antes disto, quem segue um
@@ -1276,14 +1279,18 @@ function materiasFora(materiasJaCarregadas){
    para "Estudar agora" liberar: se Português demorasse, dava pra estudar
    nem SUS, que já tinha chegado minutos antes. Cada fetch já mistura a
    matéria em BANCO/porId assim que resolve, sem esperar as outras. */
+const BANCO_EM_CARGA = {};   // matéria -> promessa da busca em andamento
 async function carregarBancoParcial(lista, aoCadaUma){
   if(!lista.length) return;
-  await Promise.all(lista.map(m => pega("banco/"+m+".json").then(qs=>{
-    BANCO = BANCO.concat(qs);
-    CARTOES_CARREGADOS[m] = qs.length;
-    qs.forEach(q=>{ porId[q.id] = q; if(q.img) aquecerFigura(q.img); });
-    if(aoCadaUma) aoCadaUma(m);
-  })));
+  await Promise.all(lista.map(m => {
+    if(BANCO.some(q => q.m === m)){ if(aoCadaUma) aoCadaUma(m); return null; }
+    if(!BANCO_EM_CARGA[m]) BANCO_EM_CARGA[m] = pega("banco/"+m+".json").then(qs=>{
+      BANCO = BANCO.concat(qs);
+      CARTOES_CARREGADOS[m] = qs.length;
+      qs.forEach(q=>{ porId[q.id] = q; if(q.img) aquecerFigura(q.img); });
+    }).finally(()=>{ delete BANCO_EM_CARGA[m]; });
+    return BANCO_EM_CARGA[m].then(()=>{ if(aoCadaUma) aoCadaUma(m); });
+  }));
   /* resumos são opcionais: matéria sem arquivo de resumo segue igual, e a
      falta dele nunca atrasa nem derruba o banco */
   await Promise.all(lista.filter(m => !window.DADOS || DADOS["banco/resumos/"+m+".json"])
@@ -1297,6 +1304,12 @@ async function carregarBancoParcial(lista, aoCadaUma){
    conta própria enquanto a tela já está de pé (ver o final da cadeia de
    boot). */
 async function carregarBancoEmFases(){
+  /* Questão reescrita (id novo) leva o progresso já, antes de o banco
+     chegar: migrarReescritas() só mexe nas chaves de E.cartoes e não precisa
+     de BANCO. Antes ela só rodava com o banco INTEIRO carregado, e quem
+     abria "Estudar" assim que a primeira matéria chegava via a versão nova
+     da questão como nunca vista (26/12). Roda de novo no fim, como sempre. */
+  await migrarReescritas();
   const doFoco = materiasDoFoco();
   /* dispara a cada matéria do foco que chega — a primeira já libera
      "Estudar agora" (grauAberto/fila só precisam do que já está em BANCO),

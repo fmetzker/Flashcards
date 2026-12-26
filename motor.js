@@ -1941,6 +1941,67 @@ function porDesbloqueioSub(mid, t, mapa){
    hora só enfraquecia o espaçamento sem essa necessidade). */
 /* lote do estudo de uma matéria ou tópico pela tela Matérias (reabastece
    quando acaba). Era E.meta, que saiu com o cronograma. */
+/* QUESTÕES PARECIDAS NÃO VÊM COLADAS (26/12, pedido do Francisco: "Cheque
+   no app se existe algum erro para aparecer questões repetidas").
+
+   Não era erro de fila: nenhum cartão voltava antes da data (conferido no
+   histórico dele, 14 a 26/12). O que parecia repetição eram cartões
+   quase iguais, de um mesmo tópico, saindo um atrás do outro — "Que medida
+   a Lei 15.383/2026 incluiu no art. 22 da Lei Maria da Penha..." logo depois
+   de "Que medidas a Lei 13.984/2020 incluiu no art. 22...", ou as penas de
+   posse e de porte de arma em sequência. ordenarRevisoes() põe juntos os
+   cartões de mesma caixa e mesmo tópico, e gêmeos entram no mesmo dia e
+   andam juntos pelas caixas: depois de dias sem estudar, o bloco do tópico
+   cresce e eles se encostam sempre.
+
+   Isto só reordena um pouco a lista que a sessão já ia entregar: se um
+   cartão tem enunciado parecido com um dos PARECIDAS_DISTANCIA anteriores,
+   o primeiro cartão não parecido entre os PARECIDAS_OLHAR seguintes passa
+   para a frente dele. Ninguém entra nem sai, e a troca nunca atravessa o
+   grupo (revisão x cartão novo, caixa 1 x retenção): só muda a vizinhança.
+   Parecido = palavras do enunciado (3+ letras) em comum, índice de Jaccard
+   a partir de PARECIDAS_JACCARD (o par da Maria da Penha dá 0,60). Mesmo id
+   não conta: a repetição de cartão errado é proposital (agendarRepeticao). */
+const PARECIDAS_JACCARD = 0.55, PARECIDAS_DISTANCIA = 3, PARECIDAS_OLHAR = 8;
+const _palavrasEnunciado = {};
+function palavrasDoEnunciado(id){
+  if(!_palavrasEnunciado[id]){
+    const q = porId[id];
+    _palavrasEnunciado[id] = new Set(((q && q.q) || "").toLowerCase()
+      .split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 2));
+  }
+  return _palavrasEnunciado[id];
+}
+function enunciadosParecidos(a, b){
+  if(a === b) return false;
+  const A = palavrasDoEnunciado(a), B = palavrasDoEnunciado(b);
+  if(!A.size || !B.size) return false;
+  let comum = 0;
+  A.forEach(w => { if(B.has(w)) comum++; });
+  return comum / (A.size + B.size - comum) >= PARECIDAS_JACCARD;
+}
+function espalharParecidas(ids, mesmoGrupo){
+  const r = ids.slice();
+  const colide = (id, pos) => {
+    for(let d = 1; d <= PARECIDAS_DISTANCIA && pos - d >= 0; d++)
+      if(enunciadosParecidos(r[pos - d], id)) return true;
+    return false;
+  };
+  for(let i = 1; i < r.length; i++){
+    if(!colide(r[i], i)) continue;
+    for(let j = i + 1; j < r.length && j <= i + PARECIDAS_OLHAR; j++){
+      if(mesmoGrupo && !mesmoGrupo(r[i], r[j])) continue;
+      if(!colide(r[j], i)){ r.splice(i, 0, r.splice(j, 1)[0]); break; }
+    }
+  }
+  return r;
+}
+/* grupo de uma revisão para espalharParecidas(): caixa 1 (reaprendizado)
+   continua toda antes da retenção, como em ordenarRevisoes() */
+function mesmaFaixaDeRevisao(a, b){
+  return ((E.cartoes[a] || {}).caixa <= 1) === ((E.cartoes[b] || {}).caixa <= 1);
+}
+
 const LOTE_FILTRO = 50;
 function montarLoteSessao(modo, filtro, excluir){
   const q = fila();
@@ -1963,8 +2024,8 @@ function montarLoteSessao(modo, filtro, excluir){
       x.m===filtro.m && noEscopo(recorteDaFila(x.m), x) &&
       (!filtro.t || x.t===filtro.t) &&
       (!filtro.s || x.s===filtro.s));
-    const h = hoje(), nov = [];
-    let rev = [];
+    const h = hoje();
+    let rev = [], nov = [];
     limparCacheGrau();
     alvo.forEach(x=>{
       if(excluir.has(x.id)) return;
@@ -1974,8 +2035,8 @@ function montarLoteSessao(modo, filtro, excluir){
       if(!c){ if(grauAberto(x)) nov.push(x.id); }
       else if(c.prox <= h && !revisaoEmEspera(x)) rev.push(x.id);
     });
-    rev = ordenarRevisoes(rev);   // mesma ordem do estudo normal
-    nov.sort(cmpId);
+    rev = espalharParecidas(ordenarRevisoes(rev), mesmaFaixaDeRevisao);   // mesma ordem do estudo normal
+    nov = espalharParecidas(nov.sort(cmpId));
     // revisão primeiro, cartão novo só se sobrar espaço — ver o comentário
     // no modo normal, mais abaixo, sobre a troca de intercalar() por isto
     lista = rev.concat(nov).slice(0, LOTE_FILTRO);
@@ -2012,7 +2073,7 @@ function montarLoteSessao(modo, filtro, excluir){
         if(novs.length < cr.resta && !ja.has(id) && !excluir.has(id) && plano.has(id) && noPlano.has(porId[id].m)) novs.push(id);
       });
     }
-    lista = revs.concat(novs);
+    lista = espalharParecidas(revs, mesmaFaixaDeRevisao).concat(espalharParecidas(novs));
     /* parte de hoje feita e revisão em dia: "continuar estudando" de verdade,
        com tudo que a pessoa segue ainda vencido ou liberado no plano, sem
        parte de dia nenhuma. Adiantar cartão novo do plano encurta os dias
@@ -2031,8 +2092,8 @@ function montarLoteSessao(modo, filtro, excluir){
       const blocosNovo = foco ? blocosDaMeta([foco]) : null;
       const novoPermitido = id => plano.has(id) && (!blocosNovo || blocosNovo.some(b=>
         b.materias.indexOf(porId[id].m) >= 0 && noEscopo(b.topicos, porId[id])));
-      lista = q.revisar.filter(id=>!excluir.has(id))
-        .concat(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id)));
+      lista = espalharParecidas(q.revisar.filter(id=>!excluir.has(id)), mesmaFaixaDeRevisao)
+        .concat(espalharParecidas(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id))));
     }
   }
   return lista;
