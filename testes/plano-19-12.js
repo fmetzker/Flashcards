@@ -1,6 +1,7 @@
 /* Leva de pedidos de 19/12 (plano aprovado por ele: "Sim, com A e
    glossário"): peso da prova no cronograma, dia com um total só, Modelo de
-   redação somando por cima e Direito separado em duas matérias. */
+   redação somando por cima (desfeito em 27/12: virou matéria normal) e Direito
+   separado em duas matérias. */
 module.exports = function (APP, t) {
 
   const cfg = (c) => { APP.E.cronograma = Object.assign({ versao: 1 }, c); APP.limparCacheCronograma(); };
@@ -55,15 +56,21 @@ module.exports = function (APP, t) {
     t.igual(depois.linhas.reduce((s, x) => s + x.resta, 0), depois.resta, 'o resto do dia fica com as outras');
   });
 
-  t.teste('Modelo de redação soma por cima e aparece mesmo pequeno', async () => {
+  /* 27/12, pedido dele: "Deixe o modelo de redação como uma matéria normal.
+     Quero poder selecionar quando aprender ele" — não soma mais por cima
+     (era a escolha de 19/12) e entra na ordem do modo uma matéria por vez. */
+  t.teste('Modelo de redação é matéria normal: entra no rateio e na ordem', async () => {
     if (!comData() || !APP.MATERIAS['modelo-redacao']) return;
     await APP.montar({ concursos: ['angra-gcm-2026'], avulsas: ['modelo-redacao'] });
     cfg({});
     const cr = APP.cronogramaHoje();
     const mod = cr.linhas.find(l => l.m === 'modelo-redacao');
     t.ok(mod, 'Modelo de redação está no cronograma');
-    t.ok(mod.cota >= 1, 'tem parte própria todo dia enquanto falta, e não some no rateio');
-    t.igual(mod.cota, Math.ceil(mod.ini / mod.dias), 'o que falta dele ÷ os dias');
+    t.ok(!mod.porFora, 'não soma por fora');
+    t.ok(!APP.MATERIAS['modelo-redacao'].metaPorFora, 'materias.json sem metaPorFora');
+    t.ok(APP.cronOrdem().indexOf('modelo-redacao') >= 0, 'está na ordem do modo uma por vez');
+    cfg({ modo: 'uma', ordem: ['modelo-redacao'] });
+    t.igual(APP.cronogramaHoje().atual, 'modelo-redacao', 'pode ser a primeira da ordem');
   });
 
   t.grupo('Direito separado');

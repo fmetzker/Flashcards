@@ -37,6 +37,11 @@ que o código já diz não vem: some.
   que põe matéria de prova mais distante antes de uma de prova mais perto
   pode não fechar, e o app avisa em vez de reordenar sozinho.
 
+- Mesmo dia, depois da v371: "Deixe o modelo de redação como uma matéria
+  normal. Quero poder selecionar quando aprender ele" → saiu o
+  `metaPorFora` do Modelo de redação em materias.json. Ele deixa de somar
+  por cima (escolha de 19/12) e entra no rateio e na ordem como as outras.
+
 ## Questões repetidas depois de dias sem estudar (26/12, v370)
 
 - Francisco (26/12): "Cheque no app se existe algum erro para aparecer

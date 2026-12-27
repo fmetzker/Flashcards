@@ -751,8 +751,11 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   Estudar ou pela tela Matérias, desconta dele (`feitos`, `resta`). O que
   resta vai para as matérias abaixo da sugestão (`l.resta`), e a sessão
   completa com outra matéria do plano quando a trava segura uma.
-- **Matéria que soma por fora** (`metaPorFora`, o Modelo de redação) é um
-  grupo só dela: a parte dela vem por cima, e ela nunca some do rateio.
+- **Matéria que soma por fora** (`metaPorFora` em materias.json) é um
+  grupo só dela: a parte dela vem por cima, e ela nunca some do rateio. Era o
+  Modelo de redação até 27/12, quando ele pediu "Deixe o modelo de redação
+  como uma matéria normal. Quero poder selecionar quando aprender ele"; hoje
+  nenhuma matéria tem a marca.
 - **Recalcula sozinho.** `E.cronDia` guarda o que faltava em cada matéria no
   começo do dia; "feitos hoje" = essa falta − a falta agora. Sem contador
   próprio: vale com sincronização e offline. Estudar mais uma matéria baixa
@@ -798,8 +801,9 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   (`cronFimDaMateria`). Previsão por matéria (`inicio`, `termino`, `naoFecha`
   quando termina depois do fim das novas dela) aparece na lista e vira aviso
   no card do Início. Mudar só a ordem não refaz o retrato do dia
-  (`mudarCronograma(campos, true)`). Modelo de redação (`porFora`) fica fora
-  da ordem, por cima. A tela (`montarFormaEstudo`, tela `forma-estudo`)
+  (`mudarCronograma(campos, true)`). Matéria com `metaPorFora` ficaria fora
+  da ordem, por cima; desde 27/12 nenhuma tem (o Modelo de redação virou
+  matéria normal, pedido dele). A tela (`montarFormaEstudo`, tela `forma-estudo`)
   aparece ao começar um curso (tela de escolher concurso, curso marcado em
   Ajustes ou liberado pelo administrador no boot, `FORMA_PENDENTE`), ao
   marcar avulsa no modo uma (entra no fim, marcada "nova", com botão "Depois

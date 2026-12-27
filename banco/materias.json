@@ -80,8 +80,7 @@
   {
     "id": "modelo-redacao",
     "nome": "Modelo de redação",
-    "avulsa": true,
-    "metaPorFora": true
+    "avulsa": true
   },
   {
     "id": "morfo-endocrino-renal",
