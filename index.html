@@ -463,7 +463,10 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 /* ranking (23/12): uma linha por pessoa; "rk-" para não colidir com classe genérica (regra 8) */
 .rk-linha{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--traco)}
 .rk-linha:first-child{border-top:0}
-.rk-pos{flex:none;width:2.4em;font-weight:700;color:var(--tinta2)}
+.rk-pos{flex:none;min-width:2.4em;font-weight:700;color:var(--tinta2);white-space:nowrap}
+.rk-var{font-size:12px;font-weight:700;margin:0 5px}
+.rk-sobe{color:var(--verde-forte,var(--verde))}
+.rk-desce{color:var(--coral-forte,var(--coral))}
 .rk-quem{flex:1;min-width:0}
 .rk-quem b,.rk-quem small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk-quem b{font-weight:600}
@@ -701,15 +704,15 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <h1>Ranking</h1>
   <div class="sub">Cada questão vale de 0 a 7 pontos, conforme a caixa em que está</div>
   <div class="card" style="margin-top:16px">
-    <div class="stat"><span>Seus pontos</span><span class="n" id="ranking-meu">–</span></div>
+    <div class="stat"><span>Seus pontos</span><span class="n"><span class="rk-var" id="ranking-meu-var"></span><span id="ranking-meu">–</span></span></div>
     <div class="aviso" id="ranking-atrasadas" style="display:none"></div>
     <div class="aviso" id="ranking-situacao" style="display:none"></div>
-    <button class="pequeno fantasma" id="ranking-ir-ajustes" style="display:none;margin-top:10px;width:100%" onclick="ir('ajustes')">Escolher apelido em Ajustes</button>
+    <button class="pequeno fantasma" id="ranking-ir-ajustes" style="display:none;margin-top:10px;width:100%" onclick="abrirPessoaDoRanking()">Escolher apelido em Pessoas</button>
   </div>
   <div class="card">
     <div id="ranking-corpo"></div>
   </div>
-  <div class="aviso" style="margin-top:4px">Só aparece quem tem algum ponto. Questão com revisão atrasada 7 dias ou mais vale 0, mesmo para quem não abre o app. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
+  <div class="aviso" style="margin-top:4px">As setas mostram quanto os pontos e a posição mudaram desde a meia-noite (horário de Brasília). Só aparece quem tem algum ponto. Questão com revisão atrasada 7 dias ou mais vale 0, mesmo para quem não abre o app. Errar ou chutar uma questão a faz voltar para a caixa 1, e ela passa a valer 0 até subir de novo.</div>
 </div>
 
 <!-- ============ AJUSTES ============
@@ -742,12 +745,6 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <div class="card">
     <div class="rotulo">Conta</div>
     <div id="conta-corpo"></div>
-  </div>
-
-  <!-- apelido que aparece no ranking (pintarRankingAjuste) -->
-  <div class="card" id="ranking-card" style="display:none">
-    <div class="rotulo">Ranking</div>
-    <div id="ranking-ajuste"></div>
   </div>
 
   <div class="card">
@@ -941,6 +938,16 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <h1>Como você quer estudar?</h1>
   <div class="sub">Vale para todos os cursos que você segue. Dá para mudar depois em Ajustar cronograma.</div>
   <div id="forma-estudo-corpo" style="margin-top:16px"></div>
+</div>
+
+<!-- ============ ORDEM DAS MATÉRIAS (27/12) ============
+     Página própria, aberta pelo botão do card Forma de estudar quando "Uma
+     matéria por vez" está marcado (pedido do Francisco, 27/12). Ver
+     montarOrdemMaterias(). -->
+<div class="tela" id="tela-ordem-materias">
+  <h1>Ordem das matérias</h1>
+  <div class="sub">As novas questões vão para uma matéria de cada vez, nesta ordem.</div>
+  <div id="ordem-materias-corpo" style="margin-top:16px"></div>
 </div>
 
 <!-- ============ AÇÕES FIXAS ============ -->
@@ -2564,6 +2571,7 @@ function ir(nome){
   if(nome==="inicio") pintarInicio();
   if(nome==="cronograma") pintarCronograma();
   if(nome==="forma-estudo") pintarFormaEstudo();
+  if(nome==="ordem-materias") pintarOrdemMaterias();
   if(nome==="teimosas") pintarTeimosas();
   if(nome==="materias") pintarMaterias();
   if(nome==="stats") pintarStats();
@@ -2579,7 +2587,7 @@ function ir(nome){
 /* telas sem navegação: as de foco (responder questão, fazer simulado), onde
    sair no meio perde trabalho, e as de portão (login, espera, escolha do
    concurso), onde navegar para o lado é justamente o que não pode */
-const SEM_NAV = ["estudo","resumo","fim","simulado","login","espera","escolher-concurso","forma-estudo","editor"];
+const SEM_NAV = ["estudo","resumo","fim","simulado","login","espera","escolher-concurso","forma-estudo","ordem-materias","editor"];
 /* qual aba fica acesa em cada tela — as que não estão aqui não acendem
    nenhuma (Simulado, Propor, Revisar... são destinos de dentro do Hoje) */
 if(window.DADOS){ const bt = document.getElementById("nav-ranking"); if(bt) bt.style.display = "none"; }
@@ -2669,6 +2677,8 @@ function rodape(nome){
     box.classList.remove("ativa");
   } else if(nome==="forma-estudo"){
     b("Pronto", concluirFormaEstudo, "verde");
+  } else if(nome==="ordem-materias"){
+    b("Pronto", ()=>ir(ORDEM_RETORNO), "verde");
   } else if(nome==="login" || nome==="espera" || nome==="escolher-concurso"){
     box.classList.remove("ativa");
   } else if(ABA_DA_TELA[nome]){
@@ -3472,9 +3482,32 @@ function montarFormaEstudo(pai, repintar){
   card.appendChild(exp);
   if(c.modo !== "uma") return;
 
-  /* a lista da ordem */
+  /* a ordem fica numa página própria (pedido do Francisco, 27/12: "Coloque um
+     botão dentro de forma de estudar, que aparece quando seleciona uma
+     matéria por vez e abre uma página para escolher a ordem") */
+  const nomes = {}; cronMaterias().forEach(b=>{ nomes[b.m] = b.nome; });
+  const cr = BANCO_FOCO_PRONTO ? cronogramaHoje() : null;
+  const resumo = [];
+  if(cr && cr.atual) resumo.push("Agora: " + (nomes[cr.atual] || cr.atual) + ".");
+  const qNovas = cronMateriasNovasNaOrdem().length;
+  if(qNovas) resumo.push(qNovas === 1 ? "1 matéria nova entrou no fim da lista." : qNovas + " matérias novas entraram no fim da lista.");
+  if(resumo.length){ const rs = document.createElement("div"); rs.className = "aviso"; rs.textContent = resumo.join(" "); card.appendChild(rs); }
+  const btOrdem = document.createElement("button"); btOrdem.className = "pequeno fantasma";
+  btOrdem.style.cssText = "width:100%;margin-top:10px";
+  btOrdem.textContent = "Escolher a ordem das matérias";
+  btOrdem.onclick = ()=>{ ORDEM_RETORNO = TELA; ir("ordem-materias"); };
+  card.appendChild(btOrdem);
+}
+
+let ORDEM_RETORNO = "cronograma";   // tela que abriu a página da ordem (Pronto volta para ela)
+function pintarOrdemMaterias(){
+  const corpo = document.getElementById("ordem-materias-corpo"); if(!corpo) return;
+  aplicarFoco(E.escopoEstudo);
+  corpo.innerHTML = "";
+  montarOrdemMaterias(corpo, pintarOrdemMaterias);
+}
+function montarOrdemMaterias(pai, repintar){
   const ord = document.createElement("div"); ord.className = "card"; pai.appendChild(ord);
-  const r2 = document.createElement("div"); r2.className = "rotulo"; r2.textContent = "Ordem das matérias"; ord.appendChild(r2);
   const n1 = document.createElement("div"); n1.className = "aviso";
   n1.textContent = "A primeira que ainda tem questão nova é a de agora. Se uma matéria ganhar questões novas, ela volta a vir antes das que estão depois dela.";
   ord.appendChild(n1);
@@ -5359,13 +5392,13 @@ let PESSOA_ABERTA = null;   // id da conta aberta na tela de uma pessoa (null = 
    nome aparece como texto e só vira campo em "Mudar nome"; as caixas mudam
    um rascunho, e nada vai para o servidor até "Salvar alterações" na barra
    de baixo. Sair com mudança não salva pede confirmação. */
-let PESSOA_EDICAO = null;   // {id, nome, concursos:Set, materias:Set, orig:{...}}
+let PESSOA_EDICAO = null;   // {id, nome, apelido, concursos:Set, materias:Set, orig:{...}}
 
 function pessoaMudou(){
   const r = PESSOA_EDICAO;
   if(!r) return false;
   const igual = (a, b)=> a.size === b.size && [...a].every(x=>b.has(x));
-  return r.nome !== r.orig.nome || !igual(r.concursos, r.orig.concursos) || !igual(r.materias, r.orig.materias);
+  return r.nome !== r.orig.nome || r.apelido !== r.orig.apelido || !igual(r.concursos, r.orig.concursos) || !igual(r.materias, r.orig.materias);
 }
 function podeSairDaPessoa(){
   return !pessoaMudou() || confirm("Sair sem salvar as mudanças desta pessoa?");
@@ -5452,7 +5485,7 @@ async function pintarAprovar(){
   let pessoas, acessos;
   try{
     const [r1, r2] = await Promise.all([
-      chamarRest("perfis?select=id,nome,email,status&order=nome.asc"),
+      chamarRest("perfis?select=id,nome,email,status,ranking_apelido&order=nome.asc"),
       chamarRest("acessos?select=conta_id,tipo,alvo")
     ]);
     if(!r1.ok) throw new Error("o servidor respondeu "+r1.status);
@@ -5563,8 +5596,8 @@ function cartaoPessoa(p, ac, comAcessos){
 function pintarPessoa(c, p, ac, comAcessos){
   const souEu = p.id === CONTA_ID;
   if(!PESSOA_EDICAO || PESSOA_EDICAO.id !== p.id){
-    const orig = {nome: p.nome || "", concursos: new Set(ac.concursos), materias: new Set(ac.materias)};
-    PESSOA_EDICAO = {id: p.id, nome: orig.nome, concursos: new Set(orig.concursos), materias: new Set(orig.materias), orig};
+    const orig = {nome: p.nome || "", apelido: p.ranking_apelido || "", concursos: new Set(ac.concursos), materias: new Set(ac.materias)};
+    PESSOA_EDICAO = {id: p.id, nome: orig.nome, apelido: orig.apelido, concursos: new Set(orig.concursos), materias: new Set(orig.materias), orig};
   }
   const r = PESSOA_EDICAO;
 
@@ -5616,6 +5649,46 @@ function pintarPessoa(c, p, ac, comAcessos){
     campo.focus();
   };
   mostrarNome();
+
+  /* apelido do ranking: só o administrador muda, aqui (pedido do Francisco,
+     27/12: "Remova a opção de alterar o nome no ranking e deixe apenas para
+     mim no painel de administração"). O gatilho proteger_status_perfil
+     (schema.sql 2.1) barra a mudança vinda de qualquer outra conta. */
+  if(p.status === "aprovado" && "ranking_apelido" in p){
+    c.appendChild(tituloSecao("Apelido no ranking"));
+    const caixaAp = document.createElement("div");
+    c.appendChild(caixaAp);
+    const mostrarAp = ()=>{
+      caixaAp.innerHTML = "";
+      const linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:10px;align-items:center";
+      const txt = document.createElement("div");
+      txt.style.cssText = "flex:1;font-size:16px;word-break:break-word";
+      txt.textContent = r.apelido || "Sem apelido";
+      const bt = document.createElement("button");
+      bt.className = "pequeno fantasma"; bt.style.flex = "none"; bt.textContent = "Mudar apelido";
+      bt.onclick = editarAp;
+      linha.appendChild(txt); linha.appendChild(bt);
+      caixaAp.appendChild(linha);
+    };
+    const editarAp = ()=>{
+      caixaAp.innerHTML = "";
+      const campo = document.createElement("input");
+      campo.type = "text"; campo.value = r.apelido; campo.maxLength = APELIDO_MAX; campo.autocomplete = "off";
+      campo.placeholder = "Apelido (até "+APELIDO_MAX+" letras)";
+      campo.style.cssText = "width:100%;font-family:var(--corpo);font-size:16px;padding:11px 12px;"+
+                            "border:1px solid var(--traco);border-radius:10px;background:var(--campo);color:var(--tinta)";
+      campo.oninput = ()=>{ r.apelido = limparApelido(campo.value); barraPessoa(p); };
+      const linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:9px;margin-top:8px";
+      const desf = document.createElement("button"); desf.className = "pequeno fantasma"; desf.textContent = "Manter o apelido atual";
+      desf.onclick = ()=>{ r.apelido = r.orig.apelido; mostrarAp(); barraPessoa(p); };
+      linha.appendChild(desf);
+      caixaAp.appendChild(campo); caixaAp.appendChild(linha);
+      campo.focus();
+    };
+    mostrarAp();
+  }
 
   if(souEu){
     const v = document.createElement("div"); v.className = "aviso";
@@ -5688,6 +5761,10 @@ async function salvarPessoa(p, bt){
   if(r.nome !== r.orig.nome){
     await pedir("nome", "perfis?id=eq."+conta,
       {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({nome: r.nome})});
+  }
+  if(r.apelido !== r.orig.apelido){
+    await pedir("apelido", "perfis?id=eq."+conta,
+      {method:"PATCH", headers:{"Prefer":"return=minimal"}, body: JSON.stringify({ranking_apelido: r.apelido || null})});
   }
   const novos = [], tirados = [];
   [["concurso", r.concursos, r.orig.concursos], ["materia", r.materias, r.orig.materias]].forEach(([tipo, agora, antes])=>{
@@ -6264,7 +6341,6 @@ function alternarMateriaAvulsa(id, checkbox){
    classificação quem tem algum ponto; o servidor desconta, no dia certo, os
    pontos de quem parou de abrir o app (ranking_vence). Sem as colunas
    (migração não aplicada) tudo aqui falha calado e o resto do app segue. */
-let RANKING_APELIDO = null;   // apelido lido do servidor; null = ainda não leu
 const textoPontos = n => Number(n || 0).toLocaleString("pt-BR");
 
 /* Quais questões ainda existem no banco. Quase sempre o banco carregado
@@ -6279,18 +6355,6 @@ async function idsAtivosRanking(){
     const indice = await indiceBancoCompleto();
     return id => !!porId[id] || (id in indice);
   }catch(e){ return null; }
-}
-
-async function receberRanking(){
-  if(window.DADOS || !supaConfigurado() || !SESSAO || !CONTA_ID) return null;
-  try{
-    const r = await chamarRest("perfis?select=ranking_apelido&id=eq."+encodeURIComponent(CONTA_ID));
-    if(!r.ok) return null;
-    const l = await r.json();
-    if(!l || !l[0]) return null;
-    RANKING_APELIDO = l[0].ranking_apelido || "";
-  }catch(e){ /* sem rede: fica o que já tinha */ }
-  return RANKING_APELIDO;
 }
 
 async function enviarNotaRanking(){
@@ -6310,9 +6374,28 @@ async function enviarNotaRanking(){
   }catch(e){ /* offline: vai no próximo boot ou no fim da próxima sessão */ }
 }
 
+/* Quanto mudou desde a virada do dia (meia-noite de Brasília), ao lado dos
+   pontos e da posição (pedido do Francisco, 27/12: "Aparece em verde ou
+   vermelho do lado dos pontos o quanto o ranking mudou desde a virada do dia
+   anterior com seta para cima e para baixo. O mesmo na posição"). Quem calcula
+   é o servidor (ranking(), schema.sql 2.8): var_pontos = pontos agora − pontos
+   na virada; var_posicao = posição na virada − posição agora (positivo =
+   subiu). Zero ou sem dado da virada: nada aparece. */
+function pintarVariacao(el, v){
+  if(!el) return;
+  el.textContent = ""; el.classList.remove("rk-sobe", "rk-desce");
+  if(v == null || !Number(v)) return;
+  const n = Number(v);
+  el.textContent = (n > 0 ? "▲" : "▼") + textoPontos(Math.abs(n));
+  el.classList.add(n > 0 ? "rk-sobe" : "rk-desce");
+  el.setAttribute("aria-label", (n > 0 ? "subiu " : "caiu ") + Math.abs(n));
+}
+function abrirPessoaDoRanking(){ PESSOA_ABERTA = CONTA_ID; PESSOA_EDICAO = null; ir("aprovar"); }
+
 function linhaRanking(l, posicao, direita){
   const d = document.createElement("div"); d.className = "rk-linha" + (l.eu ? " rk-eu" : "");
   const pos = document.createElement("span"); pos.className = "rk-pos"; pos.textContent = posicao;
+  const vpos = document.createElement("span"); vpos.className = "rk-var"; pintarVariacao(vpos, l.var_posicao); pos.appendChild(vpos);
   const quem = document.createElement("span"); quem.className = "rk-quem";
   const nome = document.createElement("b"); nome.textContent = (l.apelido || "Sem apelido") + (l.eu ? " (você)" : "");
   quem.appendChild(nome);
@@ -6325,7 +6408,9 @@ function linhaRanking(l, posicao, direita){
       : l.dias_sem_estudar+" dias sem estudar";
     quem.appendChild(dias);
   }
-  const n = document.createElement("span"); n.className = "n"; n.textContent = direita;
+  const n = document.createElement("span"); n.className = "n";
+  const vpts = document.createElement("span"); vpts.className = "rk-var"; pintarVariacao(vpts, l.var_pontos); n.appendChild(vpts);
+  n.appendChild(document.createTextNode(direita));
   d.appendChild(pos); d.appendChild(quem); d.appendChild(n);
   return d;
 }
@@ -6336,6 +6421,7 @@ async function pintarRanking(){
   const irAjustes = document.getElementById("ranking-ir-ajustes");
   const c = document.getElementById("ranking-corpo");
   sit.style.display = "none"; irAjustes.style.display = "none";
+  pintarVariacao(document.getElementById("ranking-meu-var"), null);
   if(window.DADOS || !supaConfigurado() || !SESSAO){
     meu.textContent = "–";
     c.innerHTML = '<div class="vazio">O ranking precisa de conta e internet.</div>';
@@ -6366,7 +6452,6 @@ async function pintarRanking(){
   atr.style.display = frases.length ? "" : "none";
   atr.textContent = frases.join(" ");
   await enviarNotaRanking();   // a lista já sai com a nota de agora
-  receberRanking();
   let linhas;
   try{
     const r = await chamarRest("rpc/ranking", {method:"POST", body:"{}"});
@@ -6383,8 +6468,12 @@ async function pintarRanking(){
   const ativos = linhas.filter(l => l.posicao != null);
   const eu = linhas.find(l => l.eu);
   if(eu && !eu.apelido){
-    sit.textContent = "Você aparece como “Sem apelido”. Escolha um em Ajustes.";
-    sit.style.display = ""; irAjustes.style.display = "";
+    /* o apelido só muda pelo administrador, em Pessoas (pedido do Francisco,
+       27/12: "Remova a opção de alterar o nome no ranking e deixe apenas para
+       mim no painel de administração") */
+    sit.textContent = SOU_APROVADOR ? "Você aparece como “Sem apelido”. Escolha um em Pessoas."
+      : "Você aparece como “Sem apelido”. Quem escolhe o apelido é o administrador do app.";
+    sit.style.display = ""; if(SOU_APROVADOR) irAjustes.style.display = "";
   } else if(eu && eu.posicao == null){
     sit.textContent = "Você aparece na lista quando tiver algum ponto.";
     sit.style.display = "";
@@ -6392,59 +6481,15 @@ async function pintarRanking(){
   c.innerHTML = "";
   if(!ativos.length) c.innerHTML = '<div class="vazio">Ninguém tem pontos ainda.</div>';
   ativos.forEach(l => c.appendChild(linhaRanking(l, l.posicao+"º", textoPontos(l.pontos))));
+  pintarVariacao(document.getElementById("ranking-meu-var"), eu ? eu.var_pontos : null);
   /* quem não tem ponto não aparece (pedido do Francisco, 23/12: "só quero
      que não apareça quem não tem nenhum ponto") */
-}
-
-async function pintarRankingAjuste(){
-  const card = document.getElementById("ranking-card"), c = document.getElementById("ranking-ajuste");
-  if(window.DADOS || !supaConfigurado() || !SESSAO){ card.style.display = "none"; return; }
-  card.style.display = "";
-  if(RANKING_APELIDO === null){
-    c.innerHTML = '<div class="aviso">Carregando…</div>';
-    await receberRanking();
-    if(RANKING_APELIDO === null){
-      c.innerHTML = '<div class="aviso">Não foi possível carregar agora. Tente de novo com internet.</div>';
-      return;
-    }
-  }
-  const estilo = "width:100%;font-family:var(--corpo);font-size:15px;padding:11px 12px;"+
-                 "border:1px solid var(--traco);border-radius:10px;background:var(--campo);margin-top:8px";
-  c.innerHTML =
-    '<div class="aviso" id="ranking-estado" style="margin-top:6px"></div>'+
-    '<input type="text" id="ranking-apelido" maxlength="'+APELIDO_MAX+'" autocomplete="off" placeholder="Apelido (até '+APELIDO_MAX+' letras)" style="'+estilo+'">'+
-    '<button class="pequeno fantasma" id="ranking-salvar" style="margin-top:9px;width:100%">Salvar apelido</button>'+
-    '<div class="aviso" id="ranking-erro"></div>'+
-    '<div class="aviso">Quem tem algum ponto aparece no ranking com o apelido, os pontos e há quantos dias está sem estudar. Seu nome, seu e-mail e o que você estuda não aparecem.</div>';
-  document.getElementById("ranking-estado").textContent = RANKING_APELIDO
-    ? "Você aparece no ranking como “"+RANKING_APELIDO+"”."
-    : "Você aparece no ranking como “Sem apelido”. Escolha um apelido.";
-  const campo = document.getElementById("ranking-apelido");
-  campo.value = RANKING_APELIDO;
-  const bt = document.getElementById("ranking-salvar"), erro = document.getElementById("ranking-erro");
-  bt.onclick = async ()=>{
-    erro.textContent = "";
-    const apelido = limparApelido(campo.value);
-    if(!apelido){ erro.textContent = "Escolha um apelido."; return; }
-    bt.disabled = true;
-    try{
-      const r = await chamarRest("perfis?id=eq."+CONTA_ID, {
-        method: "PATCH", headers: {"Prefer": "return=minimal"}, body: JSON.stringify({ranking_apelido: apelido})
-      });
-      if(!r.ok) throw new Error("o servidor respondeu "+r.status);
-      RANKING_APELIDO = apelido;
-      pintarRankingAjuste();
-    }catch(e){
-      erro.textContent = "Não foi possível salvar: "+e.message;
-    }finally{ bt.disabled = false; }
-  };
 }
 
 function pintarAjustes(){
   pintarConcursos();
   pintarPadraoAjuste();
   pintarConta();
-  pintarRankingAjuste();
   const selZerar = document.getElementById("zerar-materia-sel");
   selZerar.innerHTML = "";
   materiasInscritas().forEach(m=>{

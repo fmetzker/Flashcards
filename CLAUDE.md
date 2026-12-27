@@ -610,8 +610,7 @@ mudança não salva pede confirmação.
 
 ## Ranking (desde a v364; em pontos desde a v366)
 
-Aba Ranking no menu de baixo, entre Estatísticas e Ajustes, e card Ranking
-em Ajustes (só o apelido). Os pontos são `notaRanking(ativa).pontos`
+Aba Ranking no menu de baixo, entre Estatísticas e Ajustes. Os pontos são `notaRanking(ativa).pontos`
 (motor.js): toda questão com progresso (E.cartoes) que ainda existe no banco
 vale caixa − 1 (0 a 7), siga a pessoa o curso dela ou não ("Os pontos devem
 ser vinculados as questões, não ao curso"), e a revisão atrasada 7 dias ou
@@ -627,9 +626,29 @@ tem algum ponto hoje (mais a própria linha de quem chama), e a lista mostra
 há quantos dias cada um está sem estudar (desde a v368). O apelido
 nasce no cadastro (`user_metadata.apelido`, gatilho `criar_perfil`); contas
 antigas copiaram do nome, menos as que têm o começo do e-mail como nome, que
-ficam "Sem apelido". A função devolve só apelido, pontos e dias sem estudar
-(o curso foi tirado a pedido): **nunca abrir select de perfis para outras
-contas** para montar o ranking, porque perfis tem nome e e-mail.
+ficam "Sem apelido". A função devolve só apelido, pontos, dias sem estudar e
+as duas variações (o curso foi tirado a pedido): **nunca abrir select de
+perfis para outras contas** para montar o ranking, porque perfis tem nome e
+e-mail.
+
+- **Apelido só pelo administrador (v377).** Pedido dele: "Remova a opção de
+  alterar o nome no ranking e deixe apenas para mim no painel de
+  administração". O card de Ajustes saiu; o apelido muda em Pessoas (editor da
+  pessoa, "Mudar apelido", grava junto em "Salvar alterações"). Quem barra é o
+  servidor: `proteger_status_perfil` (schema.sql 2.1) recusa mudar
+  `ranking_apelido` de chamada da API que não seja de aprovador. O apelido
+  escolhido no cadastro continua (é criação, pelo gatilho `criar_perfil`).
+- **Virada do dia e setas (v377).** O dia do ranking vira à meia-noite de
+  Brasília (`America/Sao_Paulo`, sem horário de verão desde 2019): o vencimento
+  dos pontos (`pontos_hoje`), os dias sem estudar e a virada usam a mesma data.
+  Ao lado dos pontos e da posição aparece, em verde com ▲ ou vermelho com ▼,
+  quanto mudaram desde a meia-noite (`pintarVariacao`; zero não aparece). Sem
+  agendador: o gatilho `ranking_virada_perfil` grava em `ranking_virada_dia`/
+  `ranking_virada_pontos`, no primeiro update do dia de cada conta, os pontos
+  que a linha velha valia à meia-noite (`pontos_no_dia`); quem não mudou desde
+  a meia-noite vale os pontos de agora. A posição da virada é refeita com os
+  pontos da virada de todos. O gatilho ignora o que o cliente mandar nessas
+  duas colunas.
 
 ## Certo e errado (desde a v369)
 
@@ -873,7 +892,12 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   no card do Início. Mudar só a ordem não refaz o retrato do dia
   (`mudarCronograma(campos, true)`). Matéria com `metaPorFora` ficaria fora
   da ordem, por cima; desde 27/12 nenhuma tem (o Modelo de redação virou
-  matéria normal, pedido dele). A tela (`montarFormaEstudo`, tela `forma-estudo`)
+  matéria normal, pedido dele). A ordem fica numa página própria (v377, tela
+  `ordem-materias`, `montarOrdemMaterias`), aberta pelo botão "Escolher a
+  ordem das matérias" que o card Forma de estudar mostra só no modo uma (ele:
+  "Coloque um botão dentro de forma de estudar, que aparece quando seleciona
+  uma matéria por vez e abre uma página para escolher a ordem"); "Pronto" volta
+  para a tela que abriu (`ORDEM_RETORNO`). A tela (`montarFormaEstudo`, tela `forma-estudo`)
   aparece ao começar um curso (tela de escolher concurso, curso marcado em
   Ajustes ou liberado pelo administrador no boot, `FORMA_PENDENTE`), ao
   marcar avulsa no modo uma (entra no fim, marcada "nova", com botão "Depois

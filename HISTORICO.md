@@ -17,6 +17,20 @@ que o código já diz não vem: some.
 
 ---
 
+## Ordem das matérias em página própria e setas no ranking (27/12, v377)
+
+Quatro pedidos do Francisco num recado: a ordem do modo uma matéria por vez
+saiu do card Forma de estudar e virou a página "Ordem das matérias", aberta
+por um botão que só aparece nesse modo; o ranking vira o dia à meia-noite de
+Brasília; setas verdes e vermelhas mostram quanto pontos e posição mudaram
+desde a virada; e o apelido deixou de ser editável em Ajustes, ficando só com
+ele em Pessoas. Para a virada não se usou agendador (pg_cron): os pontos que
+cada conta tinha à meia-noite saem do próprio perfil, gravados pelo gatilho no
+primeiro update do dia. Conferido no banco, antes de aplicar, que a função
+nova devolve as mesmas posições, apelidos, pontos e dias sem estudar da
+antiga. No dia da publicação as setas contam a partir da hora em que a
+migração rodou.
+
 ## Nomes das matérias iguais aos do edital da GCM (27/12, v376)
 
 Pedido do Francisco: "Deixe o nome das matérias iguais. Pode deixar os

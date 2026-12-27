@@ -251,6 +251,15 @@ begin
   -- backfill das contas criadas antes desta coluna existir (acima), que
   -- preenche justamente de null para o e-mail de verdade.
   if old.email is not null then new.email := old.email; end if;
+  -- apelido do ranking: só o administrador muda (pedido do Francisco, 27/12:
+  -- "Remova a opção de alterar o nome no ranking e deixe apenas para mim no
+  -- painel de administração"). auth.uid() nulo = SQL do próprio painel (como
+  -- o backfill da seção 2.8), que pode.
+  if new.ranking_apelido is distinct from old.ranking_apelido
+     and auth.uid() is not null and not public.sou_aprovador() then
+    raise exception 'Só o administrador muda o apelido do ranking'
+      using errcode = 'insufficient_privilege';
+  end if;
   return new;
 end;
 $$;
@@ -578,14 +587,70 @@ $$;
 -- só a função ranking() usa (ela roda como dona); ninguém chama pela API
 revoke all on function public.pontos_hoje(integer, jsonb) from public, anon, authenticated;
 
+-- Virada do dia (27/12, v377; pedido do Francisco: "O ranking leva em
+-- consideração mudança de dia 00:00 no horário de brasilia" e "Aparece em
+-- verde ou vermelho do lado dos pontos o quanto o ranking mudou desde a virada
+-- do dia anterior"). Sem agendador: no primeiro update do dia de uma conta, o
+-- gatilho guarda o que a linha VELHA valia à meia-noite (pontos_no_dia). Quem
+-- não mudou desde a meia-noite vale à meia-noite o mesmo que agora, porque os
+-- pontos só vencem na troca de data. O gatilho ignora o que o cliente mandar
+-- nessas colunas (a policy de update do dono deixa escrever a linha toda).
+alter table public.perfis add column if not exists ranking_virada_dia    date;
+alter table public.perfis add column if not exists ranking_virada_pontos integer;
+
+create or replace function public.pontos_no_dia(pontos integer, vence jsonb, dia date)
+returns integer
+language sql
+immutable
+set search_path = public
+as $$
+  select case when pontos is null then null else greatest(0, pontos - coalesce((
+    select sum(case when v.value ~ '^[0-9]+$' then v.value::integer else 0 end)
+    from jsonb_each_text(coalesce(vence, '{}'::jsonb)) v
+    where v.key ~ '^\d{4}-\d{2}-\d{2}$'
+      and v.key::date <= dia), 0))::integer end;
+$$;
+revoke all on function public.pontos_no_dia(integer, jsonb, date) from public, anon, authenticated;
+
+create or replace function public.ranking_virada_perfil()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+begin
+  if old.ranking_virada_dia is null or old.ranking_virada_dia < hoje then
+    new.ranking_virada_dia    := hoje;
+    new.ranking_virada_pontos := public.pontos_no_dia(old.ranking_pontos, old.ranking_vence, hoje);
+  else
+    new.ranking_virada_dia    := old.ranking_virada_dia;
+    new.ranking_virada_pontos := old.ranking_virada_pontos;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.ranking_virada_perfil() from public, anon, authenticated;
+
+drop trigger if exists ranking_virada_perfil on public.perfis;
+create trigger ranking_virada_perfil
+  before update on public.perfis
+  for each row execute function public.ranking_virada_perfil();
+
+-- var_pontos = pontos agora − pontos na virada; var_posicao = posição na
+-- virada − posição agora (positivo = subiu; nula se não estava classificada).
 drop function if exists public.ranking();
 create function public.ranking()
-returns table (posicao integer, apelido text, pontos integer, eu boolean, dias_sem_estudar integer)
+returns table (posicao integer, apelido text, pontos integer, eu boolean, dias_sem_estudar integer,
+               var_pontos integer, var_posicao integer)
 language plpgsql
 stable
 security definer
 set search_path = public
 as $$
+declare
+  hoje date := (now() at time zone 'America/Sao_Paulo')::date;
 begin
   if not public.conta_aprovada() then
     return;
@@ -594,27 +659,37 @@ begin
     with base as (
       select p.id, nullif(btrim(p.ranking_apelido), '') as apelido,
              public.pontos_hoje(p.ranking_pontos, p.ranking_vence) as pts,
+             case when p.ranking_virada_dia = hoje then p.ranking_virada_pontos
+                  else public.pontos_hoje(p.ranking_pontos, p.ranking_vence) end as pts_virada,
              (select max(e.ts) from public.eventos_resposta e where e.usuario_id = p.id) as ultimo
       from public.perfis p
       where p.status = 'aprovado'
     ), marcada as (
-      select b.*, coalesce(b.pts, 0) > 0 as classificada
+      select b.*, coalesce(b.pts, 0) > 0 as classificada, coalesce(b.pts_virada, 0) > 0 as classificada_virada
       from base b
+    ), posicoes as (
+      select m.*,
+             case when m.classificada then rank() over (partition by m.classificada order by m.pts desc) end as pos_agora,
+             case when m.classificada_virada then rank() over (partition by m.classificada_virada order by m.pts_virada desc) end as pos_virada
+      from marcada m
     )
-    select case when m.classificada then (rank() over (partition by m.classificada order by m.pts desc))::integer end,
-           m.apelido,
-           m.pts,
-           m.id = auth.uid(),
-           case when m.ultimo is null then null
-                else ((now() at time zone 'America/Sao_Paulo')::date - (m.ultimo at time zone 'America/Sao_Paulo')::date)::integer end
-    from marcada m
-    where m.classificada or m.id = auth.uid()   -- quem não tem ponto não aparece (só a própria linha volta)
-    order by m.classificada desc, m.pts desc nulls last, m.ultimo desc nulls last, m.apelido;
+    select x.pos_agora::integer,
+           x.apelido,
+           x.pts,
+           x.id = auth.uid(),
+           case when x.ultimo is null then null
+                else ((now() at time zone 'America/Sao_Paulo')::date - (x.ultimo at time zone 'America/Sao_Paulo')::date)::integer end,
+           (coalesce(x.pts, 0) - coalesce(x.pts_virada, 0))::integer,
+           (x.pos_virada - x.pos_agora)::integer
+    from posicoes x
+    where x.classificada or x.id = auth.uid()
+    order by x.classificada desc, x.pts desc nulls last, x.ultimo desc nulls last, x.apelido;
 end;
 $$;
 
 revoke all on function public.ranking() from public, anon;
 grant execute on function public.ranking() to authenticated;
+
 
 
 -- ----------------------------------------------------------------------------
