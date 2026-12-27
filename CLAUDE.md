@@ -785,6 +785,25 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   revisões pelos intervalos do Leitner com o acerto dos últimos 14 dias
   (0,8 com menos de 30 respostas) e diz quanto cabe em `aguento` por dia.
   É estimativa; não limita a sessão.
+- **Forma de estudar (27/12, v371).** Um modo só para todos os cursos,
+  em `cronograma.modo`: `"juntas"` (padrão, o de sempre) ou `"uma"` (uma
+  matéria por vez), com a ordem da pessoa em `cronograma.ordem`, numa lista
+  única que mistura os cursos (`cronOrdem()`; matéria fora da lista entra no
+  fim). O total de novas do dia é o mesmo do modo juntas; no modo uma ele vai
+  todo para a primeira da ordem com cartão novo no plano, e o que ela não tem
+  vai para a seguinte. A matéria atual NÃO é gravada: é sempre a primeira da
+  ordem com falta > 0, então matéria "vista" (todos os cartões do plano
+  vistos) que ganha questão nova volta a ser a atual se vier antes (pedido
+  dele). Revisão segue igual. A antecipação das pesadas não entra nesse modo
+  (`cronFimDaMateria`). Previsão por matéria (`inicio`, `termino`, `naoFecha`
+  quando termina depois do fim das novas dela) aparece na lista e vira aviso
+  no card do Início. Mudar só a ordem não refaz o retrato do dia
+  (`mudarCronograma(campos, true)`). Modelo de redação (`porFora`) fica fora
+  da ordem, por cima. A tela (`montarFormaEstudo`, tela `forma-estudo`)
+  aparece ao começar um curso (tela de escolher concurso, curso marcado em
+  Ajustes ou liberado pelo administrador no boot, `FORMA_PENDENTE`), ao
+  marcar avulsa no modo uma (entra no fim, marcada "nova", com botão "Depois
+  da atual") e no topo de Ajustar cronograma. Testes: testes/uma-por-vez.js.
 - **Aviso único** "Cronograma de hoje feito!" (`checarCronogramaFeito`), uma
   vez por dia em `E.metasAnunciadas[dia].todas`.
 - **Saíram:** `E.meta`, `progressoDoDia`, `progressoPorBloco`,

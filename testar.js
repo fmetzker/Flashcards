@@ -63,7 +63,7 @@ const FUNCOES = [
   'profundidadeTopico', 'profundidadeSubtopico', 'porDesbloqueio', 'porDesbloqueioSub',
   'blocosDaMeta', 'noEscopo', 'travaExternaPendente',
   'cronCfg', 'mudarCronograma', 'cronDataAlvo', 'cronFimNovos', 'cronDiasDeNovos', 'cronMaterias', 'cronCartoes',
-  'cronIdsNoPlano', 'cronogramaHoje', 'simularCronograma', 'acertoRecente', 'recorteDaTrava', 'limparCacheCronograma',
+  'cronIdsNoPlano', 'cronOrdem', 'cronMateriasNovasNaOrdem', 'cronNesimoDiaDeEstudo', 'cronogramaHoje', 'simularCronograma', 'acertoRecente', 'recorteDaTrava', 'limparCacheCronograma',
   'montarLoteSessao', 'agendarRepeticao', 'resumoDoBanco',
   'materiasInscritas', 'filtroInscricao', 'provaMaisProxima', 'blocoDe', 'embaralhaOrdem',
   'revisoesPorDia', 'resumoPendencias', 'aplicarFoco', 'carregarConfig', 'carregarBancoParcial',

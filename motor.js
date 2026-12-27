@@ -1535,15 +1535,19 @@ function cronCfg(){
     fora: c.fora || {},
     novosSemPrazo: typeof c.novosSemPrazo === "number" ? c.novosSemPrazo : CRON_NOVOS_SEM_PRAZO,
     antecipa: typeof c.antecipa === "number" ? c.antecipa : CRON_ANTECIPA,
+    modo: c.modo === "uma" ? "uma" : "juntas",
+    ordem: Array.isArray(c.ordem) ? c.ordem : [],
     versao: c.versao || 0
   };
 }
 
 /* Muda uma escolha e marca a versão: o retrato do dia (E.cronDia) é refeito,
    senão um corte novo apareceria como "cartões feitos hoje". */
-function mudarCronograma(campos){
+function mudarCronograma(campos, manterRetrato){
   const c = Object.assign({}, E.cronograma || {}, campos);
-  c.versao = (c.versao || 0) + 1;
+  /* mudar só a ORDEM das matérias (modo uma por vez) não muda o que falta em
+     nenhuma: o retrato do dia fica, e o que já saiu hoje continua contando */
+  if(!manterRetrato) c.versao = (c.versao || 0) + 1;
   c.atualizado = new Date().toISOString();
   E.cronograma = c;
   limparCacheCronograma();
@@ -1604,7 +1608,52 @@ function cronFimDaMateria(m){
   const alvo = cronDataAlvo(m);
   if(!alvo) return null;
   const c = cronCfg();
-  return somarDias(alvo, -(c.diasAntes + 1 + (cronPesada(m) ? c.antecipa : 0)));
+  /* uma matéria por vez: a ordem escolhida pela pessoa já decide quem termina
+     primeiro, então a antecipação das matérias de mais peso não entra */
+  const antes = c.modo === "uma" ? 0 : (cronPesada(m) ? c.antecipa : 0);
+  return somarDias(alvo, -(c.diasAntes + 1 + antes));
+}
+
+/* UMA MATÉRIA POR VEZ (pedido do Francisco, 27/12: "escolher a forma
+   convencional ou focar em uma matéria por vez. E depois seguir com as
+   revisões e fazer a segunda e assim por diante"). Decisões dele: a pessoa
+   decide a ordem; a matéria fica "vista" quando todos os cartões dela no
+   plano foram vistos ("Não é bem aprendida, mas matéria vista"); um modo só
+   para todos os cursos, com uma ordem única ("Teria que escolher apenas um
+   modo, mas a pessoa organiza as matérias como quiser"); e matéria que ganha
+   questões novas volta a ser a prioridade se vier antes na ordem ("Ela tem
+   que voltar a ser a prioridade caso seja prioridade"). Por isso a matéria
+   atual não é gravada: é sempre a primeira da ordem que ainda tem cartão novo
+   no plano.
+
+   O total de novas do dia é o mesmo do modo de todas juntas (a soma das
+   partes de cada grupo de data); só muda para onde ele vai: tudo para a
+   primeira matéria da ordem, e o que ela não tem mais vai para a seguinte.
+   A matéria que soma por fora (Modelo de redação) continua por cima, fora
+   da ordem. */
+function cronOrdem(){
+  const ordem = cronCfg().ordem;
+  const lista = cronMaterias().filter(b=> !b.porFora).map(b=> b.m);
+  const pos = m => { const i = ordem.indexOf(m); return i < 0 ? ordem.length + lista.indexOf(m) : i; };
+  return lista.slice().sort((a,b)=> pos(a) - pos(b));
+}
+/* matérias da ordem que a pessoa ainda não arrumou (curso ou avulsa nova):
+   entram no fim, e a tela marca como "nova". Sem ordem gravada, nenhuma. */
+function cronMateriasNovasNaOrdem(){
+  const ordem = cronCfg().ordem;
+  if(!ordem.length) return [];
+  return cronOrdem().filter(m=> ordem.indexOf(m) < 0);
+}
+/* o n-ésimo dia de estudo (1 = o primeiro) a partir de `desde`, pulando os
+   dias marcados como sem estudo */
+function cronNesimoDiaDeEstudo(desde, n){
+  const folga = new Set(cronCfg().folgas);
+  let d = desde, conta = 0;
+  for(let i = 0; i < 3660; i++, d = somarDias(d, 1)){
+    if(!folga.has(d)) conta++;
+    if(conta >= n) return d;
+  }
+  return d;
 }
 /* dias de estudo com cartão novo, de `desde` até `fim`, inclusive, sem os
    dias marcados como sem estudo */
@@ -1680,7 +1729,7 @@ function cronogramaHoje(){
   /* retrato do começo do dia. Só cresce no mesmo dia: falta maior que a
      guardada é banco que terminou de carregar ou cartão novo publicado, não
      resposta (resposta só diminui a falta). */
-  const assin = c.versao + "|" + (alvo || "") + "|" + c.diasAntes + "|" + c.antecipa + "|" + (E.escopoEstudo || "");
+  const assin = c.versao + "|" + (alvo || "") + "|" + c.diasAntes + "|" + c.antecipa + "|" + (E.escopoEstudo || "") + "|" + c.modo;
   let snap = E.cronDia;
   if(!snap || snap.dia !== h || snap.assin !== assin) snap = E.cronDia = {dia: h, assin, falta: {}};
   linhas.forEach(l=>{ if(!(l.m in snap.falta) || l.falta > snap.falta[l.m]) snap.falta[l.m] = l.falta; });
@@ -1691,6 +1740,7 @@ function cronogramaHoje(){
      a parte dela vem por cima das outras, como ele escolheu em 19/12, e
      nunca some do rateio por ser pequena perto das outras. */
   const folgaHoje = c.folgas.indexOf(h) >= 0;
+  let totalNormal = 0;   // total de novas de um dia de estudo (sem a folga de hoje), para a previsão
   const grupos = {};
   linhas.forEach(l=>{ const k = l.modo + "|" + (l.fim || "") + (l.porFora ? "|" + l.m : ""); (grupos[k] = grupos[k] || []).push(l); });
   Object.keys(grupos).forEach(k=>{
@@ -1699,10 +1749,41 @@ function cronogramaHoje(){
     let totalDia = 0;
     if(l0.modo === "prazo") totalDia = l0.dias > 0 ? Math.ceil(somaIni / l0.dias) : 0;
     else if(l0.modo === "livre") totalDia = Math.min(somaIni, Math.max(0, c.novosSemPrazo));
+    if(!l0.porFora) totalNormal += totalDia;
     if(folgaHoje) totalDia = 0;
     const cotas = apportion(g.map(l=> l.ini), totalDia);
     g.forEach((l,i)=>{ l.cota = Math.min(cotas[i], l.ini); });
   });
+  /* uma matéria por vez: o mesmo total vai inteiro para a primeira da ordem
+     com cartão novo, e o que ela não tem passa para a seguinte. Matéria que
+     já passou do fim das novas dela fica de fora, como no outro modo. */
+  let atual = null;
+  if(c.modo === "uma"){
+    const ordem = cronOrdem();
+    const naOrdem = linhas.filter(l=> !l.porFora && ordem.indexOf(l.m) >= 0)
+      .sort((a,b)=> ordem.indexOf(a.m) - ordem.indexOf(b.m));
+    let sobra = naOrdem.reduce((n,l)=> n + l.cota, 0);
+    naOrdem.forEach(l=>{
+      l.cota = l.modo === "fim" ? 0 : Math.min(sobra, l.ini);
+      sobra -= l.cota;
+      l.vista = l.total > 0 && l.falta === 0;
+    });
+    const at = naOrdem.find(l=> l.modo !== "fim" && l.falta > 0);
+    atual = at ? at.m : null;
+    /* previsão: com o total de um dia de estudo, quando cada matéria começa
+       e termina, na ordem; termina depois do fim das novas dela = não fecha
+       (acontece quando uma matéria de prova mais distante vem antes de uma
+       de prova mais perto) */
+    let pos = 0;
+    naOrdem.forEach(l=>{
+      l.inicio = l.termino = null; l.naoFecha = false;
+      if(l.modo === "fim" || l.falta === 0 || totalNormal <= 0) return;
+      l.inicio = cronNesimoDiaDeEstudo(h, Math.floor(pos / totalNormal) + 1);
+      pos += l.falta;
+      l.termino = cronNesimoDiaDeEstudo(h, Math.ceil(pos / totalNormal));
+      l.naoFecha = l.modo === "prazo" && !!l.fim && l.termino > l.fim;
+    });
+  }
   /* O DIA TEM UM TOTAL SÓ (pedido dele, 19/12: "se eu for em uma matéria
      especial e estudar, também conta. Assim eu posso priorizar o que eu
      quiser e depois estudar o que faltar"). A parte de cada matéria é
@@ -1719,7 +1800,7 @@ function cronogramaHoje(){
   linhas.forEach((l,i)=>{ l.resta = partes[i]; });
   return {modo, alvo, fim, dias, linhas, folgaHoje,
           total: soma("total"), vistos: soma("vistos"), falta: soma("falta"),
-          cota, feitos, resta};
+          cota, feitos, resta, modoEstudo: c.modo, atual, totalNormal};
 }
 
 /* Simulação dos próximos dias para a tela de ajuste: com os intervalos do
@@ -2067,9 +2148,24 @@ function montarLoteSessao(modo, filtro, excluir){
     });
     /* o dia tem um total só: o que uma matéria não tem aberto hoje (trava
        dos tópicos) sai de outra do plano, na ordem do cronograma */
+    /* uma matéria por vez: a sobra e o "continuar estudando" seguem a ordem
+       que a pessoa escolheu (sort estável: dentro da matéria, a ordem da fila) */
+    const posOrdem = {};
+    if(cr.modoEstudo === "uma") cronOrdem().forEach((m,i)=>{ posOrdem[m] = i; });
+    const naOrdemDela = ids => cr.modoEstudo !== "uma" ? ids : ids.slice().sort((a,b)=>
+      (porId[a].m in posOrdem ? posOrdem[porId[a].m] : 999) - (porId[b].m in posOrdem ? posOrdem[porId[b].m] : 999));
+    if(cr.modoEstudo === "uma"){
+      const ordemLinhas = cr.linhas.slice().sort((a,b)=> (a.m in posOrdem ? posOrdem[a.m] : 999) - (b.m in posOrdem ? posOrdem[b.m] : 999));
+      novs.length = 0;
+      ordemLinhas.forEach(l=>{
+        if(!l.resta) return;
+        const daMateria = q.novas.filter(id=> !excluir.has(id) && plano.has(id) && porId[id].m === l.m);
+        novs.push.apply(novs, daMateria.slice(0, l.resta));
+      });
+    }
     if(novs.length < cr.resta){
       const ja = new Set(novs), noPlano = new Set(cr.linhas.map(l=> l.m));
-      q.novas.forEach(id=>{
+      naOrdemDela(q.novas).forEach(id=>{
         if(novs.length < cr.resta && !ja.has(id) && !excluir.has(id) && plano.has(id) && noPlano.has(porId[id].m)) novs.push(id);
       });
     }
@@ -2093,7 +2189,7 @@ function montarLoteSessao(modo, filtro, excluir){
       const novoPermitido = id => plano.has(id) && (!blocosNovo || blocosNovo.some(b=>
         b.materias.indexOf(porId[id].m) >= 0 && noEscopo(b.topicos, porId[id])));
       lista = espalharParecidas(q.revisar.filter(id=>!excluir.has(id)), mesmaFaixaDeRevisao)
-        .concat(espalharParecidas(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id))));
+        .concat(espalharParecidas(naOrdemDela(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id)))));
     }
   }
   return lista;

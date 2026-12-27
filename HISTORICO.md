@@ -17,6 +17,26 @@ que o código já diz não vem: some.
 
 ---
 
+## Cronograma: uma matéria por vez (27/12, v371)
+
+- Francisco (27/12): "Seria bom se desse para escolher a forma convencional
+  ou focar em uma matéria por vez. E depois seguir com as revisões e fazer a
+  segunda e assim por diante. Assim quem tem dificuldade, consegue focar toda
+  a atenção em aprender uma matéria e depois só fica revisando".
+- Decisões dele: "o usuário tem que poder decidir a ordem"; "todos os
+  cartões vistos. Não é bem aprendida, mas matéria vista"; escolher "na hora
+  que começa a estudar para um curso e também poder modificar nos ajustes do
+  cronograma", e ajustar quando entra avulsa ou curso; "Sempre que aparecer
+  mais questões de uma matéria. Ela tem que voltar a ser a prioridade caso
+  seja prioridade"; "Teria que escolher apenas um modo, mas a pessoa organiza
+  as matérias como quiser no modo por matéria".
+- Em 19/12 ele tinha recusado uma "segunda volta" e pedido para não mexer na
+  divisão do estudo extra; este modo é opcional e o padrão segue o de antes.
+- A proposta era escolher por curso (o cronograma já agrupa por data de
+  prova); ele preferiu um modo só com ordem única. Consequência: uma ordem
+  que põe matéria de prova mais distante antes de uma de prova mais perto
+  pode não fechar, e o app avisa em vez de reordenar sozinho.
+
 ## Questões repetidas depois de dias sem estudar (26/12, v370)
 
 - Francisco (26/12): "Cheque no app se existe algum erro para aparecer

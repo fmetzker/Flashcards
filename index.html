@@ -933,6 +933,16 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <button class="verde" style="width:100%;margin-top:16px" id="escolher-concurso-continuar" disabled>Continuar</button>
 </div>
 
+<!-- ============ FORMA DE ESTUDAR (27/12) ============
+     Aparece ao começar um curso (primeiro acesso ou curso novo em Ajustes) e
+     ao marcar matéria avulsa no modo uma por vez. A mesma escolha fica no topo
+     de Ajustar cronograma. Ver montarFormaEstudo(). -->
+<div class="tela" id="tela-forma-estudo">
+  <h1>Como você quer estudar?</h1>
+  <div class="sub">Vale para todos os cursos que você segue. Dá para mudar depois em Ajustar cronograma.</div>
+  <div id="forma-estudo-corpo" style="margin-top:16px"></div>
+</div>
+
 <!-- ============ AÇÕES FIXAS ============ -->
 <div class="acoes ativa" id="acoes">
   <div class="interno" id="acoes-interno"></div>
@@ -1949,7 +1959,15 @@ async function verificarAcessos(){
       concursos: linhas.filter(l=>l.tipo === "concurso").map(l=>l.alvo),
       materias:  linhas.filter(l=>l.tipo === "materia").map(l=>l.alvo)
     };
-    if(receberAcesso(novo)) reaplicarInscricao();
+    const c0 = E.concursos.slice(), a0 = E.materiasAvulsas.slice();
+    if(receberAcesso(novo)){
+      /* curso liberado entra seguido sozinho (19/12): é a hora em que a pessoa
+         começa a estudar ele, então o boot pergunta a forma de estudar (27/12).
+         Avulsa nova só pergunta no modo uma por vez (onde ela entra na ordem). */
+      if(E.concursos.some(id=> c0.indexOf(id) < 0) ||
+         (cronCfg().modo === "uma" && E.materiasAvulsas.some(id=> a0.indexOf(id) < 0))) FORMA_PENDENTE = true;
+      reaplicarInscricao();
+    }
   }catch(e){ /* rede: segue com a lista guardada */ }
 }
 function acessoAtual(){
@@ -2517,6 +2535,7 @@ function ir(nome){
   if(nome==="painel") pintarPainel();
   if(nome==="inicio") pintarInicio();
   if(nome==="cronograma") pintarCronograma();
+  if(nome==="forma-estudo") pintarFormaEstudo();
   if(nome==="teimosas") pintarTeimosas();
   if(nome==="materias") pintarMaterias();
   if(nome==="stats") pintarStats();
@@ -2532,7 +2551,7 @@ function ir(nome){
 /* telas sem navegação: as de foco (responder questão, fazer simulado), onde
    sair no meio perde trabalho, e as de portão (login, espera, escolha do
    concurso), onde navegar para o lado é justamente o que não pode */
-const SEM_NAV = ["estudo","resumo","fim","simulado","login","espera","escolher-concurso","editor"];
+const SEM_NAV = ["estudo","resumo","fim","simulado","login","espera","escolher-concurso","forma-estudo","editor"];
 /* qual aba fica acesa em cada tela — as que não estão aqui não acendem
    nenhuma (Simulado, Propor, Revisar... são destinos de dentro do Hoje) */
 if(window.DADOS){ const bt = document.getElementById("nav-ranking"); if(bt) bt.style.display = "none"; }
@@ -2618,6 +2637,8 @@ function rodape(nome){
     if(BANCO_FOCO_PRONTO && BANCO.length>=20 && BLOCOS.length && CONCURSO.duracaoMin) b("Começar simulado", iniciarSimulado, "verde");
   } else if(nome==="simulado"){
     box.classList.remove("ativa");
+  } else if(nome==="forma-estudo"){
+    b("Pronto", concluirFormaEstudo, "verde");
   } else if(nome==="login" || nome==="espera" || nome==="escolher-concurso"){
     box.classList.remove("ativa");
   } else if(ABA_DA_TELA[nome]){
@@ -3267,6 +3288,12 @@ function pintarCronogramaCard(){
   else if(cr.modo === "fim") txt += " · novas encerradas em " + diaMes(cr.fim) + ", só revisão até a prova";
   else txt += " · sem prova com data: " + cronCfg().novosSemPrazo + " novas por dia";
   if(cr.folgaHoje) txt += " · hoje é dia sem estudo";
+  /* uma matéria por vez (27/12): a matéria de agora e até quando ela vai */
+  if(cr.modoEstudo === "uma" && cr.modo !== "fim"){
+    const at = cr.linhas.find(l=> l.m === cr.atual);
+    txt = (at ? "Agora: " + at.nome + (at.termino ? ", até " + diaMes(at.termino) : "")
+              : "Todas as matérias vistas, agora é revisão") + " · " + txt;
+  }
   sub.textContent = txt;
   /* trava dos tópicos: segue avisando qual base falta acertar */
   const plano = cronIdsNoPlano(), abertos = {};
@@ -3277,6 +3304,10 @@ function pintarCronogramaCard(){
       const base = baseQueSegura(l.m);
       if(base) presas.push(l.nome + ": acerte a base de " + base + " para abrir o próximo tópico");
     }
+  });
+  if(cr.modoEstudo === "uma") cr.linhas.filter(l=> l.naoFecha).forEach(l=>{
+    presas.push("Nessa ordem, " + l.nome + " só termina por volta de " + diaMes(l.termino) +
+                ", depois do prazo das novas dela (" + diaMes(l.fim) + "). Suba " + l.nome + " em Ajustar");
   });
   if(presas.length){ aviso.textContent = presas.join(". ") + "."; aviso.style.display = ""; }
   info.textContent = rev + " para revisar · " + numBR(cr.falta) + " novas questões no plano";
@@ -3337,6 +3368,111 @@ async function receberCronograma(){
   }catch(e){ /* sem rede: segue com o do aparelho */ }
 }
 
+/* FORMA DE ESTUDAR (pedido do Francisco, 27/12). Um modo só para todos os
+   cursos: "todas juntas" (o de sempre, padrão) ou "uma matéria por vez", com
+   a ordem que a pessoa escolhe, numa lista única que mistura os cursos.
+   Aparece ao começar um curso e ao marcar matéria avulsa no modo uma por vez;
+   matéria nova entra no fim e ganha o botão "Depois da atual". A conta é do
+   motor.js (cronOrdem, cronogramaHoje). Mudar só a ordem não refaz o retrato
+   do dia (mudarCronograma com manterRetrato). */
+let FORMA_RETORNO = "inicio";
+let FORMA_PENDENTE = false;   // curso liberado agora (verificarAcessos): o boot abre a forma de estudar
+function abrirFormaEstudo(retorno){ FORMA_RETORNO = retorno || "inicio"; ir("forma-estudo"); }
+function cronGravar(campos, manterRetrato){ mudarCronograma(campos, manterRetrato); salvar(); enviarCronograma(); }
+function concluirFormaEstudo(){
+  const c = cronCfg();
+  /* grava a ordem como está na tela: matéria nova deixa de ser "nova" */
+  if(c.modo === "uma"){ const ordem = cronOrdem(); if(ordem.join("|") !== c.ordem.join("|")) cronGravar({ordem}, true); }
+  ir(FORMA_RETORNO);
+}
+function pintarFormaEstudo(){
+  const corpo = document.getElementById("forma-estudo-corpo"); if(!corpo) return;
+  /* curso recém-marcado: as matérias dele já entram na lista, sem esperar o
+     banco chegar (aplicarFoco só lê concursos.json e materias.json) */
+  aplicarFoco(E.escopoEstudo);
+  corpo.innerHTML = "";
+  montarFormaEstudo(corpo, pintarFormaEstudo);
+}
+function montarFormaEstudo(pai, repintar){
+  const c = cronCfg();
+  const card = document.createElement("div"); card.className = "card"; pai.appendChild(card);
+  const rot = document.createElement("div"); rot.className = "rotulo"; rot.textContent = "Forma de estudar"; card.appendChild(rot);
+  const opcoes = document.createElement("div"); opcoes.style.cssText = "display:flex;gap:8px;margin-top:8px";
+  [["juntas", "Todas juntas"], ["uma", "Uma matéria por vez"]].forEach(([v, txt])=>{
+    const bt = document.createElement("button"); bt.textContent = txt;
+    bt.className = "pequeno" + (c.modo === v ? "" : " fantasma"); bt.style.cssText = "flex:1;width:auto;padding:8px 6px";
+    bt.onclick = ()=>{
+      if(c.modo === v) return;
+      cronGravar(v === "uma" ? {modo: "uma", ordem: cronOrdem()} : {modo: "juntas"});
+      repintar();
+    };
+    opcoes.appendChild(bt);
+  });
+  card.appendChild(opcoes);
+  const exp = document.createElement("div"); exp.className = "aviso";
+  exp.textContent = c.modo === "uma"
+    ? "As novas do dia vão todas para uma matéria. Quando você vê todos os cartões dela, ela fica vista: passa a vir só em revisão e a próxima da lista começa. O total do dia é o mesmo das matérias juntas."
+    : "As novas do dia se dividem entre todas as matérias, até a data da prova.";
+  card.appendChild(exp);
+  if(c.modo !== "uma") return;
+
+  /* a lista da ordem */
+  const ord = document.createElement("div"); ord.className = "card"; pai.appendChild(ord);
+  const r2 = document.createElement("div"); r2.className = "rotulo"; r2.textContent = "Ordem das matérias"; ord.appendChild(r2);
+  const n1 = document.createElement("div"); n1.className = "aviso";
+  n1.textContent = "A primeira que ainda tem questão nova é a de agora. Se uma matéria ganhar questões novas, ela volta a vir antes das que estão depois dela.";
+  ord.appendChild(n1);
+  const ordem = cronOrdem();
+  if(!ordem.length){ const v = document.createElement("div"); v.className = "aviso"; v.textContent = "Nenhuma matéria com questões novas no plano."; ord.appendChild(v); return; }
+  const nomes = {}; cronMaterias().forEach(b=>{ nomes[b.m] = b.nome; });
+  const novas = cronMateriasNovasNaOrdem();
+  const cr = BANCO_FOCO_PRONTO ? cronogramaHoje() : null;
+  const daLinha = m => cr ? cr.linhas.find(l=> l.m === m) : null;
+  const mover = (de, para)=>{
+    const lista = cronOrdem();
+    if(para < 0 || para >= lista.length) return;
+    const [m] = lista.splice(de, 1); lista.splice(para, 0, m);
+    cronGravar({ordem: lista}, true);
+    repintar();
+  };
+  const iAtual = cr && cr.atual ? ordem.indexOf(cr.atual) : -1;
+  ordem.forEach((m, i)=>{
+    const l = daLinha(m);
+    const lin = document.createElement("div");
+    lin.style.cssText = "display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--traco);font-size:15px";
+    const txt = document.createElement("div"); txt.style.cssText = "flex:1;min-width:0";
+    const nm = document.createElement("div"); nm.textContent = (i + 1) + ". " + (nomes[m] || m);
+    if(cr && m === cr.atual){ nm.style.fontWeight = "700"; }
+    txt.appendChild(nm);
+    const det = [];
+    if(novas.indexOf(m) >= 0) det.push("nova");
+    if(l){
+      if(m === cr.atual) det.push("agora" + (l.termino ? ", até " + diaMes(l.termino) : ""));
+      else if(l.vista) det.push("vista");
+      else if(l.modo === "fim") det.push("novas encerradas");
+      else if(l.inicio) det.push("começa por volta de " + diaMes(l.inicio));
+      det.push(numBR(l.vistos) + "/" + numBR(l.total));
+    }
+    if(det.length){ const d = document.createElement("div"); d.style.cssText = "font-size:12px;color:var(--tinta2)"; d.textContent = det.join(" · "); txt.appendChild(d); }
+    if(l && l.naoFecha){
+      const w = document.createElement("div"); w.style.cssText = "font-size:12px;color:var(--coral-forte)";
+      w.textContent = "Nessa posição termina depois do prazo das novas dela (" + diaMes(l.fim) + "). Suba na lista.";
+      txt.appendChild(w);
+    }
+    lin.appendChild(txt);
+    if(novas.indexOf(m) >= 0 && iAtual >= 0 && i > iAtual + 1){
+      const dep = document.createElement("button"); dep.className = "pequeno fantasma"; dep.style.cssText = "width:auto;padding:4px 8px;font-size:12px";
+      dep.textContent = "Depois da atual"; dep.onclick = ()=> mover(i, iAtual + 1); lin.appendChild(dep);
+    }
+    const sobe = document.createElement("button"); sobe.className = "pequeno fantasma"; sobe.style.cssText = "width:auto;padding:4px 10px";
+    sobe.textContent = "↑"; sobe.setAttribute("aria-label", "Subir " + (nomes[m] || m)); sobe.disabled = i === 0; sobe.onclick = ()=> mover(i, i - 1);
+    const desce = document.createElement("button"); desce.className = "pequeno fantasma"; desce.style.cssText = sobe.style.cssText;
+    desce.textContent = "↓"; desce.setAttribute("aria-label", "Descer " + (nomes[m] || m)); desce.disabled = i === ordem.length - 1; desce.onclick = ()=> mover(i, i + 1);
+    lin.appendChild(sobe); lin.appendChild(desce);
+    ord.appendChild(lin);
+  });
+}
+
 function pintarCronograma(){
   const corpo = document.getElementById("cron-corpo"); if(!corpo) return;
   corpo.innerHTML = "";
@@ -3348,6 +3484,10 @@ function pintarCronograma(){
     const a = document.createElement("span"); a.textContent = rot; const v = document.createElement("span"); v.className = "n"; v.textContent = val;
     d.appendChild(a); d.appendChild(v); pai.appendChild(d); return d; };
   const nota = (pai, txt)=>{ const d = document.createElement("div"); d.className = "aviso"; d.textContent = txt; pai.appendChild(d); return d; };
+
+  /* 0. forma de estudar (27/12): todas juntas ou uma matéria por vez */
+  const fe = document.createElement("div"); corpo.appendChild(fe);
+  montarFormaEstudo(fe, pintarCronograma);
 
   /* 1. resultado */
   const res = card("Resultado");
@@ -3391,7 +3531,8 @@ function pintarCronograma(){
     /* peso da prova (opção A, 19/12): a matéria de mais peso termina as
        novas questões antes e ganha esses dias só de revisão */
     const pesadas = cr.linhas.filter(l=> l.pesada).map(l=> l.nome);
-    if(pesadas.length){
+    /* no modo uma por vez a ordem escolhida decide quem termina antes */
+    if(pesadas.length && c.modo !== "uma"){
       const d6 = linhaStat(pr, "Matérias de mais peso terminam antes", "");
       const an = document.createElement("select"); an.style.cssText = "width:auto;font-size:14px;padding:4px 6px";
       [0,3,5,7,10,14].forEach(n=>{ const o = document.createElement("option"); o.value = n; o.textContent = n === 0 ? "não" : n + " dias"; if(n === c.antecipa) o.selected = true; an.appendChild(o); });
@@ -5932,8 +6073,9 @@ function pintarEscolherConcurso(){
     E.concursos = [...concursosMarcados];
     E.materiasAvulsas = [...avulsasMarcadas];
     salvar();
-    ir("inicio");
+    /* começar a estudar um curso: pergunta a forma de estudar (27/12) */
     atualizarUniaoDeMaterias();
+    abrirFormaEstudo("inicio");
   };
 }
 
@@ -6021,6 +6163,9 @@ function alternarConcurso(id, checkbox){
   // sem reload: a união de matérias mudou, atualizarUniaoDeMaterias() busca
   // (ou poda) o banco em segundo plano — a pessoa continua em Ajustes
   atualizarUniaoDeMaterias();
+  /* curso novo: pergunta a forma de estudar e, no modo uma por vez, onde as
+     matérias novas entram (27/12) */
+  if(!marcado) abrirFormaEstudo("ajustes");
 }
 
 /* mesma ideia de alternarConcurso(), pro lado das matérias avulsas — mudar
@@ -6040,6 +6185,8 @@ function alternarMateriaAvulsa(id, checkbox){
   pintarResumoEstudo();
   // sem reload — ver atualizarUniaoDeMaterias()
   atualizarUniaoDeMaterias();
+  /* uma matéria por vez: a avulsa nova entra no fim; a tela deixa pôr antes */
+  if(!marcada && cronCfg().modo === "uma") abrirFormaEstudo("ajustes");
 }
 
 /* =======================================================================
@@ -6710,6 +6857,7 @@ carregarConfig()
          é um boot de verdade (abrir o app, F5), que sempre pousa em
          "inicio". */
       ir("inicio");               // pinta já, com BANCO ainda vazio — telas que precisam dele mostram "carregando"
+      if(FORMA_PENDENTE){ FORMA_PENDENTE = false; abrirFormaEstudo("inicio"); }
       pedirArmazenamentoPermanente();   // em segundo plano; o resultado aparece em Ajustes
       carregarBancoEmFases();     // não é await: continua em segundo plano
       sincronizar();               // puxa em segundo plano; materias_ativas vai junto (ver comentário nela)
