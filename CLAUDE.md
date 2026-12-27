@@ -798,7 +798,13 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   atual, também no "continuar estudando": se a trava dos tópicos segura a
   atual, as novas do dia param ali e a próxima não completa (v372, ele: "Está
   aparecendo questões novas de redação antes de concluir guarda municipal");
-  `novasQueFaltamHoje` conta só o que a trava abriu na atual. A matéria atual NÃO é gravada: é sempre a primeira da
+  `novasQueFaltamHoje` conta só o que a trava abriu na atual.
+  **Aviso de matéria vista** (v373, ele: "Deixe um aviso quando visualizar
+  uma matéria toda"): `materiasVistasNovas()` compara com `E.materiasVistas`
+  (null = primeira olhada, só anota, no boot) e `checarMateriaVista()` mostra
+  um toast de 7 s na resposta que fecha a matéria, nos dois modos, com a
+  próxima matéria no modo uma por vez. Matéria que ganha questão nova sai da
+  lista e avisa de novo. A matéria atual NÃO é gravada: é sempre a primeira da
   ordem com falta > 0, então matéria "vista" (todos os cartões do plano
   vistos) que ganha questão nova volta a ser a atual se vier antes (pedido
   dele). Revisão segue igual. A antecipação das pesadas não entra nesse modo

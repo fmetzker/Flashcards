@@ -1803,6 +1803,27 @@ function cronogramaHoje(){
           cota, feitos, resta, modoEstudo: c.modo, atual, totalNormal};
 }
 
+/* MATÉRIA VISTA (pedido do Francisco, 27/12: "Deixe um aviso quando
+   visualizar uma matéria toda"). Devolve as matérias do plano que acabaram
+   de ficar vistas (todos os cartões do plano já vistos) desde a última
+   chamada, com a próxima matéria do modo uma por vez. E.materiasVistas
+   guarda as que já estavam vistas: null = primeira vez, só anota, sem
+   aviso (quem já tinha matéria vista não recebe aviso velho). Matéria que
+   ganha questão nova sai da lista e avisa de novo quando ficar vista. Matéria
+   que saiu do plano (curso deixado) fica anotada como estava. */
+function materiasVistasNovas(){
+  const cr = cronogramaHoje();
+  const vistas = cr.linhas.filter(l=> l.total > 0 && l.falta === 0).map(l=> l.m);
+  const noPlano = new Set(cr.linhas.map(l=> l.m));
+  if(!Array.isArray(E.materiasVistas)){ E.materiasVistas = vistas; return []; }
+  const antes = new Set(E.materiasVistas);
+  const novas = vistas.filter(m=> !antes.has(m));
+  E.materiasVistas = E.materiasVistas.filter(m=> !noPlano.has(m)).concat(vistas);
+  const proxima = cr.modoEstudo === "uma" && cr.atual ? cr.linhas.find(l=> l.m === cr.atual) : null;
+  return novas.map(m=> ({m, nome: (cr.linhas.find(l=> l.m === m) || {}).nome || m,
+                         proxima: proxima ? proxima.nome : null, modoEstudo: cr.modoEstudo}));
+}
+
 /* Simulação dos próximos dias para a tela de ajuste: com os intervalos do
    Leitner (INTERVALOS) e o acerto real da conta, quantos cartões por dia
    (revisão + novos) o plano pede, e quanto dele cabe em `aguento` por dia.

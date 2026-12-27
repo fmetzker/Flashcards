@@ -110,6 +110,32 @@ module.exports = function (APP, t) {
     t.ok(!lote.some(id => !APP.E.cartoes[id] && APP.porId[id].m === 'portugues'), 'nenhuma nova de Português antes de Matemática ficar vista');
   });
 
+  t.teste('aviso de matéria vista: sai uma vez, com a próxima da ordem, e volta se ganhar questão nova', async () => {
+    /* Francisco, 27/12: "Deixe um aviso quando visualizar uma matéria toda" */
+    await APP.montar({ concursos: ['cfaq-moc-mom'] });
+    cfg({ dataAlvo: daqui(40), modo: 'uma', ordem: ['portugues', 'matematica'] });
+    t.igual(APP.materiasVistasNovas().length, 0, 'primeira olhada só anota');
+    const ids = idsDe('portugues');
+    ver(ids);
+    let v = APP.materiasVistasNovas();
+    t.igual(v.length, 1);
+    t.igual(v[0].m, 'portugues');
+    t.ok(v[0].proxima && /Matem/.test(v[0].proxima), 'diz a próxima: ' + v[0].proxima);
+    t.igual(APP.materiasVistasNovas().length, 0, 'não repete');
+    delete APP.E.cartoes[ids[0]];
+    t.igual(APP.materiasVistasNovas().length, 0, 'ganhou questão nova: sai da lista');
+    ver([ids[0]]);
+    t.igual(APP.materiasVistasNovas().length, 1, 'avisa de novo ao ficar vista');
+  });
+
+  t.teste('quem já tinha matéria vista não recebe aviso velho', async () => {
+    await APP.montar({ concursos: ['cfaq-moc-mom'] });
+    cfg({ dataAlvo: daqui(40) });
+    ver(idsDe('portugues'));
+    t.igual(APP.materiasVistasNovas().length, 0);
+    t.ok(APP.E.materiasVistas.indexOf('portugues') >= 0, 'anotada em silêncio');
+  });
+
   t.teste('a antecipação das matérias de mais peso não entra nesse modo', async () => {
     await APP.montar({ concursos: ['cfaq-moc-mom'] });
     cfg({ dataAlvo: daqui(40), modo: 'uma', antecipa: 10 });

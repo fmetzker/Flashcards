@@ -43,6 +43,9 @@ que o código já diz não vem: some.
   caixa 2+), o que faltava do total do dia vinha da próxima da ordem, como na
   proposta. Ele quer foco de verdade: agora a sessão só dá cartão novo da
   matéria atual, e o dia para nas revisões até a trava abrir.
+- Mesmo dia (v373): "Deixe um aviso quando visualizar uma matéria toda" →
+  toast "Você viu todas as questões de X! Agora ela vem só nas revisões.",
+  com "Próxima matéria: Y." no modo uma por vez.
 - Mesmo dia, depois da v371: "Deixe o modelo de redação como uma matéria
   normal. Quero poder selecionar quando aprender ele" → saiu o
   `metaPorFora` do Modelo de redação em materias.json. Ele deixa de somar

@@ -1772,6 +1772,10 @@ const padrao = {
      [ids já avisados], todas: bool} — mesmo padrão de E.dias/E.diasMateria,
      chaveado pelo dia de hoje() (fuso de Brasília). Ver checarMetasBatidas(). */
   metasAnunciadas: {},
+  /* matérias que já estavam vistas (todos os cartões do plano vistos) quando
+     o app olhou por último; null = ainda não olhou. Ver materiasVistasNovas()
+     (motor.js) e checarMateriaVista(). */
+  materiasVistas: null,
   /* {"matéria|tópico|subtópico": dia} — resumos de estudo já lidos. O resumo
      aparece antes do primeiro cartão novo do trecho só enquanto não está
      aqui (resumoPendente, motor.js). */
@@ -3208,7 +3212,7 @@ function respondidasHoje(){ return E.diasTotal[hoje()] || 0; }
 /* Toast: avisa sem fechar o cartão. Fica de fora de qualquer .tela (ver a
    div fixa logo no início do <body>) e some sozinho — não é alert(), não
    bloqueia clique nem interrompe a sessão. */
-function mostrarToast(msg){
+function mostrarToast(msg, ms){
   const area = document.getElementById("toast-area");
   if(!area) return;
   const el = document.createElement("div");
@@ -3219,7 +3223,7 @@ function mostrarToast(msg){
   setTimeout(()=>{
     el.classList.remove("mostrar");
     setTimeout(()=> el.remove(), 300);
-  }, 3200);
+  }, ms || 3200);
 }
 
 /* Card "Cronograma de hoje" do Início (19/12, substitui Sequência de estudo e
@@ -3337,6 +3341,18 @@ function checarCronogramaFeito(){
     an.todas = true;
     mostrarToast("Cronograma de hoje feito!");
   }
+}
+
+/* Aviso de matéria vista (pedido dele, 27/12: "Deixe um aviso quando
+   visualizar uma matéria toda"): sai uma vez, na resposta que fecha a
+   matéria, e diz qual vem agora no modo uma matéria por vez. */
+function checarMateriaVista(){
+  if(!BANCO_PRONTO) return;   // banco pela metade não pode parecer matéria vista nem apagar a lista
+  materiasVistasNovas().forEach(v=>{
+    let txt = "Você viu todas as questões de " + v.nome + "! Agora ela vem só nas revisões.";
+    if(v.modoEstudo === "uma") txt += v.proxima ? " Próxima matéria: " + v.proxima + "." : " Todas as matérias estão vistas.";
+    mostrarToast(txt, 7000);
+  });
 }
 
 /* Tela "Ajustar cronograma" (19/12). Cada mudança grava na hora
@@ -3983,6 +3999,7 @@ function registrar(id, resultado){
   }
   agendarRepeticao(id, resultado);
   checarCronogramaFeito();   // pode marcar E.metasAnunciadas — por isso vem antes do salvar()
+  checarMateriaVista();      // pode mudar E.materiasVistas — também antes do salvar()
   salvar();
 
   S.placar[resultado]++;
@@ -6875,6 +6892,8 @@ carregarConfig()
       receberPadraoCartao();       // múltipla escolha ou certo e errado (user_metadata)
       // nota do ranking de hoje (schema.sql 2.8)
       if(BANCO_PRONTO) enviarNotaRanking(); else AGUARDANDO_BANCO_PRONTO.push(enviarNotaRanking);
+      // primeira olhada das matérias vistas: só anota, para o aviso sair na resposta que fecha a matéria
+      if(BANCO_PRONTO) checarMateriaVista(); else AGUARDANDO_BANCO_PRONTO.push(checarMateriaVista);
     }
   })
   .catch(err=>{

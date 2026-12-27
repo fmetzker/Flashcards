@@ -63,7 +63,7 @@ const FUNCOES = [
   'profundidadeTopico', 'profundidadeSubtopico', 'porDesbloqueio', 'porDesbloqueioSub',
   'blocosDaMeta', 'noEscopo', 'travaExternaPendente',
   'cronCfg', 'mudarCronograma', 'cronDataAlvo', 'cronFimNovos', 'cronDiasDeNovos', 'cronMaterias', 'cronCartoes',
-  'cronIdsNoPlano', 'cronOrdem', 'cronMateriasNovasNaOrdem', 'cronNesimoDiaDeEstudo', 'cronogramaHoje', 'simularCronograma', 'acertoRecente', 'recorteDaTrava', 'limparCacheCronograma',
+  'cronIdsNoPlano', 'cronOrdem', 'cronMateriasNovasNaOrdem', 'materiasVistasNovas', 'cronNesimoDiaDeEstudo', 'cronogramaHoje', 'simularCronograma', 'acertoRecente', 'recorteDaTrava', 'limparCacheCronograma',
   'montarLoteSessao', 'agendarRepeticao', 'resumoDoBanco',
   'materiasInscritas', 'filtroInscricao', 'provaMaisProxima', 'blocoDe', 'embaralhaOrdem',
   'revisoesPorDia', 'resumoPendencias', 'aplicarFoco', 'carregarConfig', 'carregarBancoParcial',
@@ -242,7 +242,7 @@ function carregarApp(opcoes = {}) {
     APP.E.materiasAvulsas = avulsas;
     APP.E.escopoEstudo = null;
     APP.E.escada = {};
-    APP.E.cronograma = null; APP.E.cronDia = null; APP.E.metasAnunciadas = {};
+    APP.E.cronograma = null; APP.E.cronDia = null; APP.E.metasAnunciadas = {}; APP.E.materiasVistas = null;
     APP.INSCRITOS = APP.CONCURSOS.filter(c => concursos.includes(c.id));
     const aCarregar = materias.length ? materias : APP.materiasInscritas();
     await APP.carregarBancoParcial(aCarregar);
