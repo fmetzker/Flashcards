@@ -2614,7 +2614,9 @@ function rodape(nome){
         x.onclick = ()=>iniciarSessao("normal");
         alvo.appendChild(x);
       } else {
-        const resta = cronogramaHoje().resta;
+        /* a mesma conta do card: no modo uma matéria por vez, só o que a trava
+           já abriu na matéria atual (antes o botão dizia o total do dia) */
+        const resta = novasQueFaltamHoje();
         b(resta>0 ? "Estudar "+resta+(resta === 1 ? " nova questão" : " novas questões")
           : (total>0 ? "Estudar" : "Estudar mesmo assim"), ()=>iniciarSessao("normal"), "verde");
       }

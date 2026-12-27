@@ -43,6 +43,10 @@ que o código já diz não vem: some.
   caixa 2+), o que faltava do total do dia vinha da próxima da ordem, como na
   proposta. Ele quer foco de verdade: agora a sessão só dá cartão novo da
   matéria atual, e o dia para nas revisões até a trava abrir.
+- Mesmo dia (v374): na imagem do aviso apareceu o card com "3 novas
+  questões" e o botão com "Estudar 33 novas questões". O botão ainda usava o
+  total do dia (cr.resta); passou a usar novasQueFaltamHoje(), a mesma conta
+  do card.
 - Mesmo dia (v373): "Deixe um aviso quando visualizar uma matéria toda" →
   toast "Você viu todas as questões de X! Agora ela vem só nas revisões.",
   com "Próxima matéria: Y." no modo uma por vez.
