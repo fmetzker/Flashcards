@@ -302,6 +302,13 @@
       "data": "2027-01-31",
       "inicio": "2026-11-18",
       "duracaoMin": 300,
+      "_nomes": "Nome de cada matéria como o edital (item 14.1) chama a disciplina; só o nome muda, id, progresso e ordem ficam os do arquivo. Pedido do Francisco, 27/12/2026: \"Deixe o nome das matérias iguais. Pode deixar os direitos separados\" e \"O especifico pode manter como está\".",
+      "nomes": {
+        "matematica": "Raciocínio Lógico-Matemático",
+        "direito-administrativo": "Noções de Direito Administrativo",
+        "direito-constitucional": "Noções de Direito Constitucional",
+        "informatica": "Noções de Informática"
+      },
       "blocos": [
         {
           "id": "lp",

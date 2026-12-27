@@ -531,6 +531,16 @@ de `BANCO`, como arquivo não carregado. Matéria de curso não entra em
 `gerar-offline.ps1`, o painel e as telas de avulsa); a ordem de exibição com
 ela é `ordemDeExibicao()`.
 
+**Nome do edital para matéria usada inteira** (desde a v376): quando o curso
+usa um arquivo do banco inteiro e só o nome é outro, não se cria matéria do
+curso; o nome vai em `concursos[].nomes` (`{"matematica": "Raciocínio
+Lógico-Matemático"}`). Só o que a pessoa vê muda: id, progresso, ordem do
+cronograma e filas continuam os do arquivo. `aplicarNomesDosCursos()` (roda
+em `atribuirMaterias()`) põe em `MATERIAS[a].nome` o nome do primeiro curso
+seguido na mesma ordem que decide onde o cartão conta (prova futura mais
+próxima), e o do banco fica em `nomeBanco`. `validar.py` barra arquivo que
+não está num bloco do curso e nome que já é de outra matéria.
+
 ## Contas e aprovação
 
 Login é **obrigatório** para entrar no app — exceto no `offline.html`, que

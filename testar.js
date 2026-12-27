@@ -71,7 +71,7 @@ const FUNCOES = [
   'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
   'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',
   'registrarReleitura', 'resumosParaReler', 'resumosVencidos', 'relidosHoje', 'RELEITURAS_POR_DIA', 'nomeNaTela',
-  'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'registrarMateriasDosCursos', 'esquecerArquivosPedidos', 'atribuirMaterias', 'arquivosDe', 'arquivosInscritos', 'ordemDeExibicao', 'prioridadeDasMaterias', 'posNaOrdem', 'ehMateriaDoCurso', 'receberGlossario', 'completarTexto', 'exibicao', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
+  'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'registrarMateriasDosCursos', 'esquecerArquivosPedidos', 'aplicarNomesDosCursos', 'atribuirMaterias', 'arquivosDe', 'arquivosInscritos', 'ordemDeExibicao', 'prioridadeDasMaterias', 'posNaOrdem', 'ehMateriaDoCurso', 'receberGlossario', 'completarTexto', 'exibicao', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
   'PADROES_CARTAO', 'temCertoErrado', 'padraoCartao', 'usaCertoErrado', 'afirmativaDoCartao', 'mudarPadraoCartao', 'contagemCertoErrado',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',

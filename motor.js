@@ -830,7 +830,38 @@ function materiaDoCartao(q, prioridade){
    chegaram (ARQUIVOS). Cartão de arquivo pedido só por matéria de curso, e
    que nenhuma matéria seguida pega, fica de fora: é o mesmo que arquivo não
    carregado para o resto do app. Pode rodar quantas vezes for preciso. */
+/* Nome da matéria como o edital do curso a chama: concursos[].nomes =
+   {arquivo: "Nome do edital"}. Só o nome muda; id, progresso, ordem e filas
+   ficam os do arquivo. Quem segue vários cursos vê o nome do curso que vem
+   primeiro (prova futura mais próxima, depois a ordem de concursos.json),
+   a mesma ordem que decide em que matéria cada cartão conta. */
+function aplicarNomesDosCursos(){
+  Object.keys(MATERIAS).forEach(a=>{
+    const def = MATERIAS[a];
+    if(!def || def.doCurso) return;
+    if(!("nomeBanco" in def)) def.nomeBanco = def.nome;
+    def.nome = def.nomeBanco;
+  });
+  const h = hoje();
+  const futura = c => !!c.data && c.data >= h;
+  const cursos = (INSCRITOS || []).slice().sort((a,b)=>{
+    if(futura(a) !== futura(b)) return futura(a) ? -1 : 1;
+    if(futura(a) && a.data !== b.data) return a.data < b.data ? -1 : 1;
+    return CONCURSOS.indexOf(a) - CONCURSOS.indexOf(b);
+  });
+  const feito = {};
+  cursos.forEach(c=>{
+    const nomes = c.nomes || {};
+    Object.keys(nomes).forEach(a=>{
+      const def = MATERIAS[a];
+      if(feito[a] || !def || def.doCurso || !nomes[a]) return;
+      def.nome = nomes[a];
+      feito[a] = true;
+    });
+  });
+}
 function atribuirMaterias(){
+  aplicarNomesDosCursos();
   const prioridade = prioridadeDasMaterias();
   const novo = [];
   Object.keys(porId).forEach(id=>{ delete porId[id]; });

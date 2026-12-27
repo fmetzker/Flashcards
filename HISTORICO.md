@@ -17,6 +17,19 @@ que o código já diz não vem: some.
 
 ---
 
+## Nomes das matérias iguais aos do edital da GCM (27/12, v376)
+
+Pedido do Francisco: "Deixe o nome das matérias iguais. Pode deixar os
+direitos separados" e "O especifico pode manter como está". Para quem segue a
+GCM, Matemática passa a se chamar Raciocínio Lógico-Matemático, Informática
+vira Noções de Informática e os direitos viram Noções de Direito
+Administrativo e Noções de Direito Constitucional (o edital junta os dois numa
+disciplina; ele pediu para seguirem separados). Língua Portuguesa e Redação já
+tinham o nome do edital; os Específicos ficam "Guarda Civil Municipal de Angra
+dos Reis". A troca é só de nome (`concursos[].nomes`): nenhum id, progresso ou
+ordem mudou, e quem não segue a GCM continua vendo o nome do banco.
+Conferido com contas simuladas contra a v375: tudo igual além dos nomes.
+
 ## Matérias do curso montadas por tópicos (27/12, v375)
 
 - A PRF usava a matéria da GCM (`guarda-municipal`, "Guarda Civil Municipal

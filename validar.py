@@ -215,6 +215,25 @@ def valida_materias_dos_cursos(B, cfg):
                 erros.append(f"concurso [{rot}]: usa direto '{mid}', que é a matéria própria de "
                              f"[{exclusiva[mid]}] (exclusivaDe em materias.json) — monte uma matéria do curso "
                              "em 'materias' com os tópicos que este edital pede")
+        # 4. nome do edital para um arquivo usado inteiro (concursos[].nomes):
+        # só o nome muda; o arquivo tem de estar num bloco deste curso e o nome
+        # não pode ser o de outra matéria (MATERIAS[m].nome é sempre único)
+        outros_nomes = {}
+        for m in materias:
+            outros_nomes[m.get('nome')] = m['id']
+        for c2 in cfg.get('concursos', []):
+            for mc in c2.get('materias', []) or []:
+                outros_nomes[mc.get('nome')] = mc.get('id')
+        for a, nm in (c.get('nomes') or {}).items():
+            onde = f"concurso [{rot}], nomes['{a}']"
+            if a not in nome_materia:
+                erros.append(f"{onde}: '{a}' não é arquivo de materias.json")
+            elif a not in usadas:
+                erros.append(f"{onde}: '{a}' não está em nenhum bloco deste curso")
+            if not isinstance(nm, str) or not nm.strip():
+                erros.append(f"{onde}: nome vazio")
+            elif nm in outros_nomes and outros_nomes[nm] != a:
+                erros.append(f"{onde}: o nome '{nm}' já é de '{outros_nomes[nm]}' — o nome da matéria não pode se repetir")
     return r
 
 
