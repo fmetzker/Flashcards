@@ -91,6 +91,25 @@ module.exports = function (APP, t) {
     if (abertas >= cr.resta) novas.forEach(id => t.igual(APP.porId[id].m, 'matematica', 'nova de outra matéria antes da hora'));
   });
 
+  t.teste('trava segurando a atual: as novas do dia param, a próxima não completa', async () => {
+    /* Francisco, 27/12: "Está aparecendo questões novas de redação antes de concluir guarda municipal" */
+    await APP.montar({ concursos: ['cfaq-moc-mom'] });
+    cfg({ dataAlvo: daqui(40), modo: 'uma', ordem: ['matematica', 'portugues'] });
+    const plano = APP.cronIdsNoPlano();
+    /* erra tudo que está aberto em Matemática até a trava segurar */
+    for (let i = 0; i < 30; i++) {
+      APP.limparCacheGrau();
+      const abertas = APP.fila().novas.filter(id => plano.has(id) && APP.porId[id].m === 'matematica');
+      if (!abertas.length) break;
+      abertas.forEach(id => { APP.E.cartoes[id] = { caixa: 1, acertos: 0, erros: 1, prox: daqui(1) }; });
+    }
+    APP.limparCacheGrau(); APP.E.cronDia = null;
+    const cr = APP.cronogramaHoje();
+    t.igual(cr.atual, 'matematica', 'Matemática ainda tem cartão novo, segue a atual');
+    const lote = APP.montarLoteSessao('normal', null, new Set());
+    t.ok(!lote.some(id => !APP.E.cartoes[id] && APP.porId[id].m === 'portugues'), 'nenhuma nova de Português antes de Matemática ficar vista');
+  });
+
   t.teste('a antecipação das matérias de mais peso não entra nesse modo', async () => {
     await APP.montar({ concursos: ['cfaq-moc-mom'] });
     cfg({ dataAlvo: daqui(40), modo: 'uma', antecipa: 10 });

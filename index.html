@@ -3252,7 +3252,16 @@ function baseQueSegura(m){
    Usada no cartão e no canto da tela de questão (pedido dele, 20/12). */
 function novasQueFaltamHoje(cr){
   cr = cr || cronogramaHoje();
-  return (cr.modo === "fim" || cr.folgaHoje) ? 0 : Math.max(0, cr.resta);
+  if(cr.modo === "fim" || cr.folgaHoje) return 0;
+  /* uma matéria por vez: só a matéria atual dá cartão novo (a próxima não
+     completa o dia), então conta só o que a trava já abriu nela */
+  if(cr.modoEstudo === "uma"){
+    if(!cr.atual) return 0;
+    const plano = cronIdsNoPlano();
+    const abertas = fila().novas.filter(id=> plano.has(id) && porId[id] && porId[id].m === cr.atual).length;
+    return Math.max(0, Math.min(cr.resta, abertas));
+  }
+  return Math.max(0, cr.resta);
 }
 function pintarCronogramaCard(){
   const tit = document.getElementById("cron-hoje"), sub = document.getElementById("cron-plano");
@@ -3300,7 +3309,8 @@ function pintarCronogramaCard(){
   f.novas.forEach(id=>{ if(plano.has(id)){ const m = porId[id].m; abertos[m] = (abertos[m] || 0) + 1; } });
   const presas = [];
   if(!semNovos) cr.linhas.forEach(l=>{
-    if(l.resta > 0 && !abertos[l.m]){
+    if(cr.modoEstudo === "uma" && l.m !== cr.atual) return;   // no modo uma por vez só a atual dá cartão novo
+    if((cr.modoEstudo === "uma" ? cr.resta : l.resta) > 0 && !abertos[l.m]){
       const base = baseQueSegura(l.m);
       if(base) presas.push(l.nome + ": acerte a base de " + base + " para abrir o próximo tópico");
     }

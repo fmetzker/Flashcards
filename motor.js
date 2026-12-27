@@ -2148,24 +2148,23 @@ function montarLoteSessao(modo, filtro, excluir){
     });
     /* o dia tem um total só: o que uma matéria não tem aberto hoje (trava
        dos tópicos) sai de outra do plano, na ordem do cronograma */
-    /* uma matéria por vez: a sobra e o "continuar estudando" seguem a ordem
-       que a pessoa escolheu (sort estável: dentro da matéria, a ordem da fila) */
-    const posOrdem = {};
-    if(cr.modoEstudo === "uma") cronOrdem().forEach((m,i)=>{ posOrdem[m] = i; });
-    const naOrdemDela = ids => cr.modoEstudo !== "uma" ? ids : ids.slice().sort((a,b)=>
-      (porId[a].m in posOrdem ? posOrdem[porId[a].m] : 999) - (porId[b].m in posOrdem ? posOrdem[porId[b].m] : 999));
-    if(cr.modoEstudo === "uma"){
-      const ordemLinhas = cr.linhas.slice().sort((a,b)=> (a.m in posOrdem ? posOrdem[a.m] : 999) - (b.m in posOrdem ? posOrdem[b.m] : 999));
+    /* UMA MATÉRIA POR VEZ: cartão novo só da matéria atual (a primeira da
+       ordem com cartão novo no plano), no dia inteiro, inclusive no
+       "continuar estudando". Quando a trava dos tópicos segura a atual, as
+       novas do dia param ali, e a próxima matéria NÃO completa o total
+       (Francisco, 27/12: "Está aparecendo questões novas de redação antes de
+       concluir guarda municipal"). A próxima só começa quando a atual fica
+       vista; aí cronogramaHoje() já aponta a próxima como atual. */
+    const uma = cr.modoEstudo === "uma";
+    const daAtual = id => !uma || (!!cr.atual && porId[id].m === cr.atual);
+    if(uma){
       novs.length = 0;
-      ordemLinhas.forEach(l=>{
-        if(!l.resta) return;
-        const daMateria = q.novas.filter(id=> !excluir.has(id) && plano.has(id) && porId[id].m === l.m);
-        novs.push.apply(novs, daMateria.slice(0, l.resta));
-      });
+      if(cr.atual && cr.resta > 0)
+        novs.push.apply(novs, q.novas.filter(id=> !excluir.has(id) && plano.has(id) && porId[id].m === cr.atual).slice(0, cr.resta));
     }
-    if(novs.length < cr.resta){
+    if(!uma && novs.length < cr.resta){
       const ja = new Set(novs), noPlano = new Set(cr.linhas.map(l=> l.m));
-      naOrdemDela(q.novas).forEach(id=>{
+      q.novas.forEach(id=>{
         if(novs.length < cr.resta && !ja.has(id) && !excluir.has(id) && plano.has(id) && noPlano.has(porId[id].m)) novs.push(id);
       });
     }
@@ -2189,7 +2188,7 @@ function montarLoteSessao(modo, filtro, excluir){
       const novoPermitido = id => plano.has(id) && (!blocosNovo || blocosNovo.some(b=>
         b.materias.indexOf(porId[id].m) >= 0 && noEscopo(b.topicos, porId[id])));
       lista = espalharParecidas(q.revisar.filter(id=>!excluir.has(id)), mesmaFaixaDeRevisao)
-        .concat(espalharParecidas(naOrdemDela(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id)))));
+        .concat(espalharParecidas(q.novas.filter(id=> !excluir.has(id) && novoPermitido(id) && daAtual(id))));
     }
   }
   return lista;

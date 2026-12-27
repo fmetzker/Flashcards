@@ -794,7 +794,11 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   única que mistura os cursos (`cronOrdem()`; matéria fora da lista entra no
   fim). O total de novas do dia é o mesmo do modo juntas; no modo uma ele vai
   todo para a primeira da ordem com cartão novo no plano, e o que ela não tem
-  vai para a seguinte. A matéria atual NÃO é gravada: é sempre a primeira da
+  vai para a seguinte na conta. Na SESSÃO, cartão novo sai só da matéria
+  atual, também no "continuar estudando": se a trava dos tópicos segura a
+  atual, as novas do dia param ali e a próxima não completa (v372, ele: "Está
+  aparecendo questões novas de redação antes de concluir guarda municipal");
+  `novasQueFaltamHoje` conta só o que a trava abriu na atual. A matéria atual NÃO é gravada: é sempre a primeira da
   ordem com falta > 0, então matéria "vista" (todos os cartões do plano
   vistos) que ganha questão nova volta a ser a atual se vier antes (pedido
   dele). Revisão segue igual. A antecipação das pesadas não entra nesse modo

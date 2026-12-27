@@ -37,6 +37,12 @@ que o código já diz não vem: some.
   que põe matéria de prova mais distante antes de uma de prova mais perto
   pode não fechar, e o app avisa em vez de reordenar sozinho.
 
+- Mesmo dia (v372): "Está aparecendo questões novas de redação antes de
+  concluir guarda municipal". Na v371, quando a trava dos tópicos segurava a
+  matéria atual (degrau seguinte só abre com todos os cartões do degrau na
+  caixa 2+), o que faltava do total do dia vinha da próxima da ordem, como na
+  proposta. Ele quer foco de verdade: agora a sessão só dá cartão novo da
+  matéria atual, e o dia para nas revisões até a trava abrir.
 - Mesmo dia, depois da v371: "Deixe o modelo de redação como uma matéria
   normal. Quero poder selecionar quando aprender ele" → saiu o
   `metaPorFora` do Modelo de redação em materias.json. Ele deixa de somar
