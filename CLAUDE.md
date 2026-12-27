@@ -365,7 +365,8 @@ dizendo de qual edital a árvore foi transcrita — o validador barra sem.
 **O concurso é uma receita** em `concursos.json`: cargo, órgão, banca, data,
 duração, blocos (nome, quantas questões, quais matérias) e regra de
 aprovação. Uma matéria não pode aparecer em dois blocos do mesmo concurso; o
-validador barra.
+validador barra. As matérias de um bloco podem ser arquivos do banco ou
+matérias do próprio curso (`concursos[].materias`, ver "Matérias do curso").
 
 **`blocos[].pontos` é quanto vale cada questão do bloco**, quando o edital dá
 peso diferente por área (no GCM de Angra, 2 nos Conhecimentos Específicos e 1
@@ -480,6 +481,55 @@ sem nunca ter sido revisado de verdade), enquanto caixa alta só se ganha
 voltando a acertar depois do espaçamento crescer — é o sinal de retenção
 mais forte que o motor já produz. A acurácia continua exibida (mini barra em
 cada linha), só não é mais quem ordena. Não duplicar uma tela na outra.
+
+## Matérias do curso: a questão é do tópico, a matéria é do edital (desde a v375)
+
+Pedido do Francisco, 27/12/2026: "Não tem como deixar uma questão vinculada a
+um tópico e a matéria ser apenas o conjunto de tópicos ordenados? Assim seria
+possível sempre deixar as matérias do jeito que fala no edital, mas cobrando
+apenas o que o edital pede", e depois "Crie regras para aplicar sempre esse
+modelo". As regras, que valem para todo curso novo e para toda mudança:
+
+1. **A questão pertence a um tópico** (`t`), e a um subtópico (`s`) quando o
+   tópico tem. Ela mora num arquivo do banco (`banco/<arquivo>.json`, uma
+   entrada de `materias.json`), e esse arquivo é só onde ela é guardada.
+2. **O nome do tópico não se repete no banco inteiro.** É ele que liga a
+   questão às matérias dos cursos, e a escada e os resumos são guardados pela
+   chave do arquivo. Dois assuntos com o mesmo nome ganham nomes próprios. O
+   `validar.py` barra.
+3. **A matéria de um curso é a lista ORDENADA de tópicos do edital dele**, em
+   `concursos[].materias`: `{"id", "nome", "de": [arquivos], "topicos":
+   ["Tópico" ou "Tópico|Subtópico", ...]}`, com o nome que o edital dá à
+   disciplina. A ordem da lista é a fila de ensino dela (cada tópico exige o
+   anterior); os requisitos entre subtópicos vêm do arquivo. Os blocos usam a
+   matéria do curso como qualquer outra, e o recorte do bloco (`topicos`, com
+   `#id` para questão solta) corta o que o edital não pede.
+4. **Curso novo reaproveita tópico que já existe.** Não copia questão (o id é
+   o enunciado, então a cópia teria outro progresso e a mesma pergunta
+   apareceria duas vezes para quem segue os dois cursos) e não usa direto o
+   arquivo que é próprio de outro curso: `exclusivaDe` em `materias.json`
+   marca esse arquivo (hoje `guarda-municipal`, da GCM), e o `validar.py`
+   barra o bloco de outro curso que o cite.
+5. **Num mesmo curso, uma questão fica numa matéria só** (o `validar.py`
+   barra). Entre cursos, ela é a mesma questão: quem segue dois cursos vê cada
+   uma uma vez, na matéria do curso de prova futura mais próxima
+   (`atribuirMaterias()` e `prioridadeDasMaterias()`, motor.js).
+6. **Nunca mudar id** para mudar a questão de matéria. Trocar de matéria é
+   mexer na lista do curso; o cartão, o progresso e a escada ficam.
+
+Como o app faz (motor.js, seção MATÉRIAS DO CURSO): o que se baixa é sempre o
+arquivo (`arquivosDe`, `ARQUIVOS`); `atribuirMaterias()` monta `BANCO` e
+`porId` e põe em `q.m` a matéria em que o cartão conta para a conta, com o
+arquivo em `q.arq`. Tudo o que é por matéria (cronograma, ordem do modo uma
+por vez, estatísticas, trava, matéria vista) usa `q.m`; o que é do assunto e
+não pode mudar quando a pessoa troca de curso usa o arquivo: `chaveEscada`,
+`chaveResumo` (por `TOPICO_ARQUIVO`), o glossário e `perfis.materias_ativas`
+(`arquivosInscritos`, o Painel acha a matéria pelo arquivo). Cartão de arquivo
+que só uma matéria de curso pediu e que nenhuma matéria seguida pega fica fora
+de `BANCO`, como arquivo não carregado. Matéria de curso não entra em
+`ORDEM_MATERIAS` (que é a lista dos arquivos, usada por `sw.js`,
+`gerar-offline.ps1`, o painel e as telas de avulsa); a ordem de exibição com
+ela é `ordemDeExibicao()`.
 
 ## Contas e aprovação
 

@@ -160,8 +160,9 @@ function blocosDaMeta(lista){
      do concurso em foco, sem erro nenhum na tela. Matéria fora de
      ORDEM_MATERIAS agora vai para o fim em vez de sumir. A MESMA ordem
      também é o desempate de apportion() — deterministo dos dois lados. */
+  const ordemExib = ordemDeExibicao();
   const ordenadas = Object.keys(porMateria).sort((a,b)=>{
-    const ia = ORDEM_MATERIAS.indexOf(a), ib = ORDEM_MATERIAS.indexOf(b);
+    const ia = ordemExib.indexOf(a), ib = ordemExib.indexOf(b);
     return (ia < 0 ? Infinity : ia) - (ib < 0 ? Infinity : ib);
   });
   /* Matéria com "metaPorFora": true em materias.json (hoje só o Modelo de
@@ -235,7 +236,8 @@ function blocosDoFoco(foco){
                                  limite: (feitasHoje[m] || 0) + (vencidas[m] || 0)});
   });
 
-  const ordem = m => { const i = ORDEM_MATERIAS.indexOf(m); return i < 0 ? Infinity : i; };
+  const ordemExib = ordemDeExibicao();
+  const ordem = m => { const i = ordemExib.indexOf(m); return i < 0 ? Infinity : i; };
   const presaPorFora = {};
   const todos = doFoco.concat(fora).sort((a,b)=> ordem(a.materias[0]) - ordem(b.materias[0]));
   /* bloco somado por fora (metaPorFora, blocosDaMeta) fica com a cota que já
@@ -297,6 +299,23 @@ function indexarRequisitos(){
     Object.keys(req).forEach(t=>{ REQUISITOS[mid + "|" + t] = req[t] || []; });
     const reqSub = REQ_MATERIA[mid].requisitos_subtopicos || {};
     Object.keys(reqSub).forEach(chave=>{ REQUISITOS_SUB[mid + "|" + chave] = reqSub[chave] || []; });
+  });
+  /* Matéria do curso: a fila é a ordem da lista (cada tópico exige o
+     anterior). Os requisitos entre subtópicos vêm do arquivo, quando tudo o
+     que eles citam está na lista. */
+  Object.keys(MATERIAS_CURSO).forEach(id=>{
+    const def = MATERIAS_CURSO[id];
+    const ts = [];
+    def.topicos.forEach(x=>{ const t = x.split("|")[0]; if(ts.indexOf(t) < 0) ts.push(t); });
+    ts.forEach((t,i)=>{ if(i > 0) REQUISITOS[id + "|" + t] = [ts[i-1]]; });
+    def.de.forEach(a=>{
+      const reqSub = (REQ_MATERIA[a] && REQ_MATERIA[a].requisitos_subtopicos) || {};
+      Object.keys(reqSub).forEach(chave=>{
+        if(ts.indexOf(chave.split("|")[0]) < 0) return;
+        const deps = reqSub[chave] || [];
+        if(deps.every(d=> ts.indexOf(typeof d === "string" ? d : d.t) >= 0)) REQUISITOS_SUB[id + "|" + chave] = deps;
+      });
+    });
   });
 }
 
@@ -594,7 +613,10 @@ function grauAberto(q){
    nas sessões nem conta como atraso, e volta sozinha quando o trecho abrir.
    Matéria de prova próxima não espera: esconder revisão perto da prova custa
    mais do que seguir a ordem. */
-function chaveEscada(q){ return q.m + "|" + q.t + "|" + (q.s || ""); }
+/* pela chave do ARQUIVO do cartão (q.arq), não da matéria em que ele conta:
+   o tópico não se repete no banco, e assim mudar de curso (matéria do curso,
+   ver atribuirMaterias) não fecha o que já tinha aberto */
+function chaveEscada(q){ return (q.arq || q.m) + "|" + q.t + "|" + (q.s || ""); }
 let _cacheHistoria = {};
 
 /* Primeira vez de um recorte neste aparelho: o que já foi acertado alguma vez
@@ -704,7 +726,148 @@ function materiasInscritas(){
   const usadas = {};
   INSCRITOS.forEach(c=> c.blocos.forEach(b=> b.materias.forEach(m=>{ usadas[m] = true; })));
   E.materiasAvulsas.forEach(m=>{ usadas[m] = true; });
-  return ORDEM_MATERIAS.filter(m=>usadas[m]);
+  return ordemDeExibicao().filter(m=>usadas[m]);
+}
+
+/* ===== MATÉRIAS DO CURSO (pedido do Francisco, 27/12) =====================
+
+   "Não tem como deixar uma questão vinculada a um tópico e a matéria ser
+   apenas o conjunto de tópicos ordenados? Assim seria possível sempre deixar
+   as matérias do jeito que fala no edital, mas cobrando apenas o que o edital
+   pede." A questão mora num arquivo do banco (banco/<arquivo>.json, a matéria
+   de materias.json) e pertence a um tópico, e o nome do tópico não se repete
+   no banco inteiro (o validar.py barra). Um curso pode declarar em
+   concursos.json as próprias matérias, com o nome do edital dele, como uma
+   lista ORDENADA de tópicos ("Tópico" ou "Tópico|Subtópico") tirados dos
+   arquivos de `de`:
+
+     "materias": [{"id": "direito-penal", "nome": "Direito Penal",
+                   "de": ["guarda-municipal"], "topicos": ["Fato típico", ...]}]
+
+   e usá-las nos blocos como qualquer matéria. O recorte do bloco (`topicos`,
+   com "#id" para questão solta) continua cortando o que o edital não pede.
+   A ordem da lista é a fila de ensino da matéria (cada tópico exige o
+   anterior, indexarRequisitos).
+
+   Cada cartão continua sendo um só: mesmo id, mesmo progresso. Na carga,
+   atribuirMaterias() põe em q.m a matéria em que ele conta para ESTA conta,
+   e o arquivo de onde veio fica em q.arq. Quem segue dois cursos que usam o
+   mesmo tópico vê cada questão uma vez só: ela conta na matéria do curso de
+   prova futura mais próxima (depois os de prova passada ou sem data, na
+   ordem de concursos.json), e por último nas avulsas. O que é do arquivo e
+   não da matéria (a escada dos tópicos, os resumos lidos, o glossário) fica
+   pela chave do arquivo, então trocar de curso não mexe nisso. */
+const MATERIAS_CURSO = {};   // id -> {id, nome, de:[arquivos], topicos:[...], curso, doCurso:true}
+const ARQUIVOS = {};         // arquivo -> cartões como vieram de banco/<arquivo>.json
+const MODO_ARQUIVO = {};     // arquivo pedido -> "proprio" (a matéria dele foi pedida) | "curso" (só por matéria de curso)
+const TOPICO_ARQUIVO = {};   // tópico -> arquivo (o nome do tópico não se repete no banco)
+
+function registrarMateriasDosCursos(){
+  Object.keys(MATERIAS_CURSO).forEach(id=>{ if(MATERIAS[id] === MATERIAS_CURSO[id]) delete MATERIAS[id]; delete MATERIAS_CURSO[id]; });
+  CONCURSOS.forEach(c=> (c.materias || []).forEach(x=>{
+    /* id de matéria do curso não pode ser o de um arquivo nem repetir entre
+       cursos (validar.py barra); aqui só não deixa um estrago passar */
+    if(!x || !x.id || MATERIAS[x.id] || MATERIAS_CURSO[x.id]) return;
+    const def = {id: x.id, nome: x.nome || x.id, curso: c.id, doCurso: true,
+                 de: (x.de || []).filter(a=> MATERIAS[a] && !MATERIAS[a].doCurso),
+                 topicos: (x.topicos || []).slice()};
+    MATERIAS_CURSO[x.id] = def;
+    MATERIAS[x.id] = def;
+  }));
+}
+function ehMateriaDoCurso(m){ return !!MATERIAS_CURSO[m]; }
+/* arquivos do banco de que a matéria tira os cartões */
+function arquivosDe(m){ return MATERIAS_CURSO[m] ? MATERIAS_CURSO[m].de : [m]; }
+function arquivosInscritos(){
+  const r = [];
+  materiasInscritas().forEach(m=> arquivosDe(m).forEach(a=>{ if(r.indexOf(a) < 0) r.push(a); }));
+  return r;
+}
+/* materias.json com cada matéria de curso logo depois do (primeiro) arquivo
+   de onde ela tira os cartões, na ordem em que o curso as declara */
+function ordemDeExibicao(){
+  const r = ORDEM_MATERIAS.slice();
+  const depoisDe = {};
+  Object.keys(MATERIAS_CURSO).forEach(id=>{
+    const a = MATERIAS_CURSO[id].de[0];
+    let i = a in depoisDe ? r.indexOf(depoisDe[a]) : r.indexOf(a);
+    if(i < 0){ r.push(id); return; }
+    r.splice(i + 1, 0, id);
+    depoisDe[a] = id;
+  });
+  return r;
+}
+/* o tópico (ou "Tópico|Subtópico") do cartão está na lista da matéria do curso */
+function cartaoNaMateriaDoCurso(q, def){
+  return def.de.indexOf(q.arq || q.m) >= 0 &&
+    (def.topicos.indexOf(q.t) >= 0 || (!!q.s && def.topicos.indexOf(q.t + "|" + q.s) >= 0));
+}
+/* Em que matéria cada cartão conta para esta conta: a ordem de quem pega
+   primeiro. Curso de prova futura mais próxima primeiro; depois prova
+   passada ou sem data, na ordem de concursos.json; por fim as avulsas. */
+function prioridadeDasMaterias(){
+  const h = hoje();
+  const futura = c => !!c.data && c.data >= h;
+  const cursos = INSCRITOS.slice().sort((a,b)=>{
+    if(futura(a) !== futura(b)) return futura(a) ? -1 : 1;
+    if(futura(a) && a.data !== b.data) return a.data < b.data ? -1 : 1;
+    return CONCURSOS.indexOf(a) - CONCURSOS.indexOf(b);
+  });
+  const r = [];
+  cursos.forEach(c=> (c.blocos || []).forEach(b=> (b.materias || []).forEach(m=>{ if(r.indexOf(m) < 0) r.push(m); })));
+  (E.materiasAvulsas || []).forEach(m=>{ if(r.indexOf(m) < 0) r.push(m); });
+  return r;
+}
+function materiaDoCartao(q, prioridade){
+  const a = q.arq || q.m;
+  for(const m of prioridade){
+    const def = MATERIAS_CURSO[m];
+    if(def ? cartaoNaMateriaDoCurso(q, def) : m === a) return m;
+  }
+  return null;
+}
+/* Monta BANCO e porId a partir dos arquivos pedidos (MODO_ARQUIVO) que já
+   chegaram (ARQUIVOS). Cartão de arquivo pedido só por matéria de curso, e
+   que nenhuma matéria seguida pega, fica de fora: é o mesmo que arquivo não
+   carregado para o resto do app. Pode rodar quantas vezes for preciso. */
+function atribuirMaterias(){
+  const prioridade = prioridadeDasMaterias();
+  const novo = [];
+  Object.keys(porId).forEach(id=>{ delete porId[id]; });
+  ORDEM_MATERIAS.filter(a=> MODO_ARQUIVO[a] && ARQUIVOS[a]).forEach(a=>{
+    CARTOES_CARREGADOS[a] = ARQUIVOS[a].length;
+    ARQUIVOS[a].forEach(q=>{
+      if(!q.arq) q.arq = a;
+      const m = materiaDoCartao(q, prioridade);
+      q.m = m || a;
+      if(!m && MODO_ARQUIVO[a] !== "proprio") return;
+      novo.push(q);
+      porId[q.id] = q;
+    });
+  });
+  BANCO = novo;
+  Object.keys(MATERIAS_CURSO).forEach(id=>{
+    if(MATERIAS_CURSO[id].de.every(a=> ARQUIVOS[a] && MODO_ARQUIVO[a]))
+      CARTOES_CARREGADOS[id] = novo.filter(q=> q.m === id).length;
+    else delete CARTOES_CARREGADOS[id];
+  });
+  limparCacheGrau();
+  _cacheHistoria = {};
+  if(typeof limparCacheCronograma === "function") limparCacheCronograma();
+}
+/* Esquece o que foi pedido (o teste começa do zero; o app só poda pela
+   união, em podarArquivos). Os arquivos já baixados ficam guardados. */
+function esquecerArquivosPedidos(){ Object.keys(MODO_ARQUIVO).forEach(a=>{ delete MODO_ARQUIVO[a]; }); }
+function pedirArquivos(lista){
+  lista.forEach(m=> arquivosDe(m).forEach(a=>{
+    if(!ehMateriaDoCurso(m)) MODO_ARQUIVO[a] = "proprio";
+    else if(!MODO_ARQUIVO[a]) MODO_ARQUIVO[a] = "curso";
+  }));
+}
+/* Deixa pedido só o que as matérias da lista usam */
+function podarArquivos(lista){
+  esquecerArquivosPedidos();
+  pedirArquivos(lista);
 }
 
 /* ACESSO POR PESSOA (pedido do Francisco, 19/12: "eu como administrador
@@ -939,19 +1102,19 @@ function exibicao(q){
   if(_cacheExibicao[q.id] && _cacheExibicao[q.id].src === q) return _cacheExibicao[q.id].v;
   const vistos = new Set();
   const alt = q.o || [];
-  const v = {q: completarTexto(q.q, q.m, vistos, alt)};
+  const v = {q: completarTexto(q.q, q.arq || q.m, vistos, alt)};
   /* alternativas ficam como estão: completar só uma delas a deixaria mais
      longa ou diferente das outras, e a forma passaria a apontar a resposta
      (PADRAO-DOS-CARTOES 1.3.1) */
   v.o = alt.slice();
-  v.eo = Array.isArray(q.eo) ? q.eo.map(x=> typeof x === "string" ? completarTexto(x, q.m, vistos, alt) : x) : q.eo;
-  v.e = completarTexto(q.e, q.m, vistos, alt);
+  v.eo = Array.isArray(q.eo) ? q.eo.map(x=> typeof x === "string" ? completarTexto(x, q.arq || q.m, vistos, alt) : x) : q.eo;
+  v.e = completarTexto(q.e, q.arq || q.m, vistos, alt);
   /* certo e errado: cada afirmativa ocupa o lugar do enunciado quando é
      mostrada, então a norma e a sigla se completam na primeira menção DELA
      (um conjunto de vistos por afirmativa), e a explicação segue o mesmo. */
   if(temCertoErrado(q)) v.ce = q.ce.map(x=>{
     const vs = new Set();
-    return Object.assign({}, x, {a: completarTexto(x.a, q.m, vs, []), e: completarTexto(x.e, q.m, vs, [])});
+    return Object.assign({}, x, {a: completarTexto(x.a, q.arq || q.m, vs, []), e: completarTexto(x.e, q.arq || q.m, vs, [])});
   });
   const r = Object.assign({}, q, v);
   _cacheExibicao[q.id] = {src: q, v: r};
@@ -1017,7 +1180,10 @@ function contagemCertoErrado(){
    entrada, a recordação continua sendo dos cartões. O do tópico vem antes do
    do subtópico: primeiro o mapa, depois o detalhe. Nunca trava nada: quem
    pula segue estudando, e o texto continua na tela Matérias. */
-const chaveResumo = (m, t, s) => m + "|" + t + (s ? "|" + s : "");
+/* pela chave do arquivo do tópico (TOPICO_ARQUIVO), qualquer que seja a
+   matéria em que ele aparece: o texto vem de banco/resumos/<arquivo>.json, e
+   o "já li" não muda quando a pessoa troca de curso */
+const chaveResumo = (m, t, s) => (TOPICO_ARQUIVO[t] || m) + "|" + t + (s ? "|" + s : "");
 function resumoPendente(q){
   if(!q || E.cartoes[q.id]) return null;
   const lidos = E.resumosLidos || {};
@@ -1634,15 +1800,26 @@ function cronFimDaMateria(m){
 function cronOrdem(){
   const ordem = cronCfg().ordem;
   const lista = cronMaterias().filter(b=> !b.porFora).map(b=> b.m);
-  const pos = m => { const i = ordem.indexOf(m); return i < 0 ? ordem.length + lista.indexOf(m) : i; };
-  return lista.slice().sort((a,b)=> pos(a) - pos(b));
+  return lista.slice().sort((a,b)=> posNaOrdem(ordem, lista, a) - posNaOrdem(ordem, lista, b));
+}
+/* posição de uma matéria na ordem gravada. A que não está nela vai para o
+   fim, menos a matéria de curso cujo arquivo está (a ordem foi gravada quando
+   o curso usava o arquivo direto): essa fica logo depois dele */
+function posNaOrdem(ordem, lista, m){
+  const i = ordem.indexOf(m);
+  if(i >= 0) return i;
+  const def = MATERIAS_CURSO[m];
+  const o = def ? ordem.indexOf(def.de[0]) : -1;
+  if(o >= 0) return o + (lista.indexOf(m) + 1) / (lista.length + 2);
+  return ordem.length + lista.indexOf(m);
 }
 /* matérias da ordem que a pessoa ainda não arrumou (curso ou avulsa nova):
    entram no fim, e a tela marca como "nova". Sem ordem gravada, nenhuma. */
 function cronMateriasNovasNaOrdem(){
   const ordem = cronCfg().ordem;
   if(!ordem.length) return [];
-  return cronOrdem().filter(m=> ordem.indexOf(m) < 0);
+  return cronOrdem().filter(m=> ordem.indexOf(m) < 0 &&
+    !(MATERIAS_CURSO[m] && ordem.indexOf(MATERIAS_CURSO[m].de[0]) >= 0));
 }
 /* o n-ésimo dia de estudo (1 = o primeiro) a partir de `desde`, pulando os
    dias marcados como sem estudo */
@@ -1816,6 +1993,15 @@ function materiasVistasNovas(){
   const vistas = cr.linhas.filter(l=> l.total > 0 && l.falta === 0).map(l=> l.m);
   const noPlano = new Set(cr.linhas.map(l=> l.m));
   if(!Array.isArray(E.materiasVistas)){ E.materiasVistas = vistas; return []; }
+  /* matéria de curso que entra no plano pela primeira vez (a PRF ganhou as
+     dela em 27/12) não avisa o que a pessoa já tinha visto quando ela era
+     parte de outra matéria: entra anotada como já estava */
+  E.materiasDoCursoNoPlano = Array.isArray(E.materiasDoCursoNoPlano) ? E.materiasDoCursoNoPlano : [];
+  cr.linhas.forEach(l=>{
+    if(!MATERIAS_CURSO[l.m] || E.materiasDoCursoNoPlano.indexOf(l.m) >= 0) return;
+    E.materiasDoCursoNoPlano.push(l.m);
+    if(vistas.indexOf(l.m) >= 0 && E.materiasVistas.indexOf(l.m) < 0) E.materiasVistas.push(l.m);
+  });
   const antes = new Set(E.materiasVistas);
   const novas = vistas.filter(m=> !antes.has(m));
   E.materiasVistas = E.materiasVistas.filter(m=> !noPlano.has(m)).concat(vistas);

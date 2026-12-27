@@ -415,6 +415,50 @@
       "edital": "PRÉ-EDITAL: ainda não há edital publicado nem banca definida. As matérias seguem o último concurso, recortadas pelo conteúdo programático dele (item 24), só com cartões que o app já tem: Edital nº 1/2021 – PRF (Cebraspe, 18/01/2021), em que a prova objetiva teve 120 itens de julgar certo ou errado (+1 acerto, −1 erro), em três blocos; Português fica no Bloco I (55 itens, junto com RLM, Informática, Física, Ética, Geopolítica e língua estrangeira), e a prova discursiva é um texto dissertativo de até 30 linhas (20 pontos, NPD = NC − 4 × NE/TL). A quantidade de questões de cada bloco abaixo vem do caderno de 2021, não de edital novo: língua estrangeira 8 (itens 1 a 8), Português 18 (9 a 26: 13 de texto e gramática e 5 de redação oficial), RLM 6, Informática 7, Física 5, Ética 6 e Geopolítica 5 (Bloco I, 55); Legislação de Trânsito 30 (Bloco II); Direito Administrativo 5 e carreira de PRF 2, Constitucional 7, Penal e Processual Penal 10, Legislação Especial 6 e Direitos Humanos 5 (Bloco III, 35). Ética e Cidadania e Geopolítica ainda não têm matéria no app. Sem duração nem regra de aprovação até sair o edital, o simulado fica desligado. Data abaixo é PROVISÓRIA: estimativa do Francisco para a prova (meados de 2027), não vem de fonte oficial.",
       "data": "2027-06-30",
       "inicio": "2026-12-22",
+      "_materias": "Matérias do curso (regra do CLAUDE.md, \"Matérias do curso\"): a PRF tem as disciplinas do edital de 2021, montadas com os tópicos que o banco já tem. Os cartões moram no arquivo guarda-municipal, que a GCM usa inteiro; aqui só se escolhe quais tópicos entram em cada disciplina e em que ordem (a da fila de ensino que esses tópicos já seguiam). Pedido do Francisco, 27/12/2026: \"Não usa a matéria, crie as matérias cobradas no edital da prf e pode aproveitar os tópicos que coincidam\".",
+      "materias": [
+        {
+          "id": "legislacao-transito",
+          "nome": "Legislação de Trânsito",
+          "de": ["guarda-municipal"],
+          "topicos": [
+            "Trânsito"
+          ]
+        },
+        {
+          "id": "direito-penal",
+          "nome": "Direito Penal",
+          "de": ["guarda-municipal"],
+          "topicos": [
+            "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Imputabilidade e concurso de pessoas", "Crimes contra a pessoa", "Crimes contra o patrimônio",
+            "Crimes contra a Administração Pública"
+          ]
+        },
+        {
+          "id": "direito-processual-penal",
+          "nome": "Direito Processual Penal",
+          "de": ["guarda-municipal"],
+          "topicos": [
+            "Inquérito policial", "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas"
+          ]
+        },
+        {
+          "id": "legislacao-especial",
+          "nome": "Legislação Especial",
+          "de": ["guarda-municipal"],
+          "topicos": [
+            "Estatuto da Criança e do Adolescente", "Estatuto do Desarmamento", "Abuso de autoridade", "Crimes ambientais", "Juizados Especiais", "Proibição da tortura"
+          ]
+        },
+        {
+          "id": "direitos-humanos",
+          "nome": "Direitos Humanos e Cidadania",
+          "de": ["guarda-municipal"],
+          "topicos": [
+            "Teoria geral dos direitos humanos", "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica"
+          ]
+        }
+      ],
       "blocos": [
         {
           "id": "lp",
@@ -520,27 +564,53 @@
           "_topicos": "Edital nº 1/2021 – PRF, Física: cinemática, movimento circular, leis de Newton, trabalho, potência, energias, atrito, conservação de energia, quantidade de movimento, impulso e colisões. Entra só Dinâmica (Newton, atrito, força centrípeta, trabalho, potência e energia). O resto da Física do banco (estática, fluidos, termodinâmica, ondas, eletricidade) fica de fora. Cinemática, quantidade de movimento e colisões ainda não têm cartões. As 5 questões são as do caderno de 2021 (itens 40 a 44)."
         },
         {
-          "id": "leg",
-          "nome": "Trânsito, Penal, Processo Penal e Direitos Humanos",
-          "questoes": 51,
-          "materias": [
-            "guarda-municipal"
-          ],
+          "id": "trn",
+          "nome": "Legislação de Trânsito",
+          "questoes": 30,
+          "materias": ["legislacao-transito"],
           "topicos": [
-            "Abuso de autoridade", "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Crimes contra a pessoa", "Crimes contra o patrimônio",
-            "Crimes contra a Administração Pública", "Cadeia de custódia", "Busca pessoal e domiciliar", "Prisão em flagrante", "Uso de algemas", "Estatuto da Criança e do Adolescente",
-            "Juizados Especiais", "Proibição da tortura", "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica", "#b882e6b4b3", "#b4dc8665a0",
-            "#9977e460f6", "#d06ea01482", "#2263457c48", "#b118edb9b0", "#74ced1c7be", "#24cd98cf68",
-            "#05221b0cc3", "#f28e056362", "#e384e3ebbe", "#845ff0b20d", "#c9d7120236", "#74d0b44f8c",
-            "#b2d4ac6480", "#74f054b451", "#38faa7c807", "#e5b93e5482", "#0ee71d19e8", "#dbface5214",
-            "#e34c54e4b5", "#0c2dfeb30d", "#b8d0b60553", "#81e0a7571f", "#bdbe33784e", "#246119993f",
-            "#b9473f4905", "#89cae660ce", "#3fc8275515", "#7ecb469cb4", "#d207af7562", "#eae9252ae9",
+            "#b882e6b4b3", "#b4dc8665a0", "#9977e460f6", "#d06ea01482", "#2263457c48", "#b118edb9b0",
+            "#74ced1c7be", "#24cd98cf68", "#05221b0cc3", "#f28e056362", "#e384e3ebbe", "#845ff0b20d",
+            "#c9d7120236", "#74d0b44f8c", "#b2d4ac6480", "#74f054b451", "#38faa7c807", "#e5b93e5482",
+            "#0ee71d19e8", "#dbface5214", "#e34c54e4b5", "#0c2dfeb30d", "#b8d0b60553"
+          ],
+          "_topicos": "Bloco II de 2021 (Legislação de Trânsito, 30 itens, 56 a 85). Entra o CTB que o banco tem, sem a Resolução CONTRAN 996/2023, que não está na lista de resoluções de 2021, nem as 3 questões do art. 24 (competências do Município), escritas para a GCM. Sem cartões ainda: Lei 5.970/1973 e as resoluções do CONTRAN de 2021."
+        },
+        {
+          "id": "pen",
+          "nome": "Direito Penal e Direito Processual Penal",
+          "questoes": 10,
+          "materias": ["direito-penal", "direito-processual-penal"],
+          "topicos": [
+            "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Crimes contra a pessoa", "Crimes contra o patrimônio", "Crimes contra a Administração Pública",
+            "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas", "#81e0a7571f", "#bdbe33784e",
+            "#246119993f", "#b9473f4905", "#89cae660ce", "#3fc8275515", "#7ecb469cb4"
+          ],
+          "_topicos": "Bloco III de 2021: Noções de Direito Penal e Direito Processual Penal, cobrados juntos no caderno (10 itens, 100 a 109). Penal: aplicação da lei penal, fato típico, ilicitude, imputabilidade e crimes contra a pessoa, o patrimônio e a Administração Pública (concurso de pessoas fica de fora). Processual: diligências do art. 6º do CPP, cadeia de custódia (preservação do local), busca, prisão em flagrante e algemas. Sem cartões ainda: crimes contra a dignidade sexual, a incolumidade e a fé pública, erro de tipo e de proibição, ação penal, provas em geral."
+        },
+        {
+          "id": "lesp",
+          "nome": "Legislação Especial",
+          "questoes": 6,
+          "materias": ["legislacao-especial"],
+          "topicos": [
+            "Estatuto da Criança e do Adolescente", "Abuso de autoridade", "Juizados Especiais", "Proibição da tortura", "#d207af7562", "#eae9252ae9",
             "#87eee7b582", "#962f64adab", "#28e54339b6", "#4db7ba348a", "#10de582c36", "#75d71ac90c",
             "#f68101ba64", "#e0f623ddb4", "#bce2721aa1", "#2ac1c3479e", "#dfd90b0fd6", "#3b9e48bd3e",
             "#60c4f96297", "#fb39387609", "#c6bd96f9c7", "#d2cf29c56c", "#0cbdc50127", "#b140c59141",
-            "#1dc2e16beb", "#7ff45b8060", "#0457dbde62", "#321469e958", "#52a516ea8d", "#dd4b800322"
+            "#1dc2e16beb", "#7ff45b8060"
           ],
-          "_topicos": "Junta o Bloco II (Legislação de Trânsito, 30 itens em 2021, 56 a 85) e, do Bloco III, Direito Penal e Processual Penal (10 itens, 100 a 109), Legislação Especial (6, 110 a 115) e Direitos Humanos (5, 116 a 120), porque os cartões deles moram todos na matéria guarda-municipal e uma matéria não pode estar em dois blocos. Entram: CTB (sem a Resolução CONTRAN 996/2023, que não está na lista de resoluções de 2021); aplicação da lei penal, fato típico, ilicitude, imputabilidade e crimes contra a pessoa, o patrimônio e a Administração Pública; diligências do art. 6º do CPP, cadeia de custódia (preservação do local), busca, prisão em flagrante e algemas; ECA, Juizados Especiais (TCO), tortura, abuso de autoridade, crimes do Estatuto do Desarmamento (cap. IV) e da Lei 9.605/1998 (sem a infração administrativa do cap. VI); DH na Constituição e tratados, Declaração Universal e Pacto de São José. Ficam fora o que é só da GCM (Estatuto das Guardas, lei de Angra, uso da força, porte funcional, Maria da Penha, racismo, população de rua, Regras de Bangkok, parâmetros internacionais, inquérito e concurso de pessoas). Sem cartões ainda: Lei 5.970/1973 e as resoluções do CONTRAN de 2021, crimes contra a dignidade sexual, incolumidade e fé pública, erro de tipo e de proibição, ação penal, provas em geral, identificação criminal, crimes hediondos, drogas, organização criminosa e as normas da PRF."
+          "_topicos": "Bloco III de 2021 (Legislação Especial, 6 itens, 110 a 115): ECA, Juizados Especiais (TCO), tortura, abuso de autoridade, crimes do Estatuto do Desarmamento (cap. IV) e da Lei 9.605/1998 (sem a infração administrativa do cap. VI). O SUSP (Lei 13.675/2018) também é daqui, mas os cartões dele moram em Direito Constitucional. Sem cartões ainda: identificação criminal, crimes hediondos, drogas e organização criminosa."
+        },
+        {
+          "id": "dh",
+          "nome": "Direitos Humanos e Cidadania",
+          "questoes": 5,
+          "materias": ["direitos-humanos"],
+          "topicos": [
+            "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica", "#0457dbde62", "#321469e958", "#52a516ea8d", "#dd4b800322"
+          ],
+          "_topicos": "Bloco III de 2021 (Direitos Humanos e Cidadania, 5 itens, 116 a 120): direitos humanos na Constituição e nos tratados, Declaração Universal e Pacto de São José da Costa Rica."
         },
         {
           "id": "dir",

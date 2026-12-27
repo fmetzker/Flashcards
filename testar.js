@@ -49,6 +49,7 @@ const GLOBAIS_CONST = [
   'porId', 'MATERIAS', 'blocoDaMateria', 'INTERVALOS', 'CAIXA_MAX',
   'CAIXA_DOMINADO', 'META_MATERIA_AVULSA', 'META_DIARIA', 'FUSO_BRASILIA',
   'CHAVE', 'MAX_EVENTOS_PROPRIOS', 'CARTOES_CARREGADOS', 'RESUMOS',
+  'MATERIAS_CURSO', 'ARQUIVOS', 'MODO_ARQUIVO', 'TOPICO_ARQUIVO',
 ];
 /* As funções puras do motor — nenhuma toca DOM nem localStorage. */
 const FUNCOES = [
@@ -70,7 +71,7 @@ const FUNCOES = [
   'sorteia', 'disponivel', 'resumoPendente', 'chaveResumo',
   'prepararReleituras', 'agendarPrimeiraLeitura', 'caixaDaReleitura', 'previsaoReleitura',
   'registrarReleitura', 'resumosParaReler', 'resumosVencidos', 'relidosHoje', 'RELEITURAS_POR_DIA', 'nomeNaTela',
-  'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'receberGlossario', 'completarTexto', 'exibicao', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
+  'concursosLiberados', 'materiasLiberadas', 'receberAcesso', 'podarPorAcesso', 'migrarModeloRedacao', 'migrarDireitoSeparado', 'registrarMateriasDosCursos', 'esquecerArquivosPedidos', 'atribuirMaterias', 'arquivosDe', 'arquivosInscritos', 'ordemDeExibicao', 'prioridadeDasMaterias', 'posNaOrdem', 'ehMateriaDoCurso', 'receberGlossario', 'completarTexto', 'exibicao', 'cronPesada', 'cronFimDaMateria', 'pontosDoBloco',
   'PADROES_CARTAO', 'temCertoErrado', 'padraoCartao', 'usaCertoErrado', 'afirmativaDoCartao', 'mudarPadraoCartao', 'contagemCertoErrado',
   /* não são motor puro (tocam localStorage), mas o teste precisa alcançá-las */
   'salvar', 'podarEventosProprios', 'renovarSessao', 'chamarAuth',
@@ -234,6 +235,7 @@ function carregarApp(opcoes = {}) {
        inofensivo: a função relê window.DADOS e reatribui. */
     if (!APP.CONCURSOS.length) await APP.carregarConfig();
     APP.BANCO = [];
+    APP.esquecerArquivosPedidos();
     for (const k of Object.keys(APP.porId)) delete APP.porId[k];
     for (const k of Object.keys(APP.CARTOES_CARREGADOS)) delete APP.CARTOES_CARREGADOS[k];
     APP.E.cartoes = cartoes;

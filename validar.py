@@ -70,6 +70,13 @@ def materias_ativas():
         ativas |= {mid for c in cfg.get('concursos', [])
                    for bl in c.get('blocos', [])
                    for mid in bl.get('materias', [])}
+        # matéria de curso (concursos[].materias) tira cartões de arquivos do
+        # banco: são esses arquivos que alguém estuda, e onde se escreve
+        for c in cfg.get('concursos', []):
+            usados = {mid for bl in c.get('blocos', []) for mid in bl.get('materias', [])}
+            for mc in c.get('materias', []) or []:
+                if mc.get('id') in usados:
+                    ativas |= set(mc.get('de') or [])
     caminho = os.path.join(BANCO_DIR, 'materias.json')
     if os.path.exists(caminho):
         mats = json.load(open(caminho, encoding='utf-8'))
@@ -119,6 +126,98 @@ def carrega_banco():
     return B, fonte
 
 
+def valida_materias_dos_cursos(B, cfg):
+    """MODELO DAS MATÉRIAS (pedido do Francisco, 27/12/2026: "Crie regras para
+    aplicar sempre esse modelo"; ver CLAUDE.md, "Matérias do curso").
+
+    A questão pertence a um TÓPICO (e a um subtópico, quando há) e mora num
+    arquivo do banco. O nome do tópico não se repete no banco inteiro: é ele que
+    liga a questão às matérias dos cursos. Um curso pode montar as matérias do
+    edital dele em concursos[].materias como lista ORDENADA de tópicos
+    ("Tópico" ou "Tópico|Subtópico") tirados de arquivos do banco; a ordem é a
+    fila de ensino. Curso novo reaproveita tópico que já existe: não copia
+    questão (o id se repetiria) e não usa direto o arquivo que é próprio de
+    outro curso (`exclusivaDe` em materias.json).
+
+    Devolve {concurso: {matéria do curso: [cartões]}}."""
+    r = {}
+    # 1. tópico com o mesmo nome em dois arquivos: a matéria do curso não
+    # saberia de qual é, e a escada e os resumos (pela chave do arquivo) se
+    # misturariam
+    arq_do_topico = {}
+    for q in B:
+        arq_do_topico.setdefault(q['t'], set()).add(q['m'])
+    for t, arqs in sorted(arq_do_topico.items()):
+        if len(arqs) > 1:
+            erros.append(f"tópico '{t}' existe em mais de um arquivo do banco ({', '.join(sorted(arqs))}): "
+                         "o nome do tópico não pode se repetir — dê a cada um um nome próprio")
+    exclusiva = {m['id']: m.get('exclusivaDe') for m in materias if m.get('exclusivaDe')}
+    ids_vistos = {}
+    for c in cfg.get('concursos', []):
+        rot = c.get('id', '(sem id)')
+        r[rot] = {}
+        de_curso = {}
+        for mc in c.get('materias', []) or []:
+            mid = mc.get('id')
+            onde = f"concurso [{rot}], matéria do curso '{mid}'"
+            if not mid or not mc.get('nome'):
+                erros.append(f"concurso [{rot}]: matéria do curso sem id ou nome")
+                continue
+            if mid in nome_materia:
+                erros.append(f"{onde}: o id já é de um arquivo do banco (materias.json) — use outro")
+                continue
+            if mid in ids_vistos:
+                erros.append(f"{onde}: id repetido (também em [{ids_vistos[mid]}]) — cada matéria de curso tem id próprio")
+                continue
+            ids_vistos[mid] = rot
+            de = mc.get('de') or []
+            if not de:
+                erros.append(f"{onde}: sem 'de' (de quais arquivos do banco vêm os tópicos)")
+            for a in de:
+                if a not in nome_materia:
+                    erros.append(f"{onde}: arquivo '{a}' de 'de' não existe em materias.json")
+            ts = mc.get('topicos') or []
+            if not ts:
+                erros.append(f"{onde}: lista de tópicos vazia")
+            if len(set(ts)) != len(ts):
+                erros.append(f"{onde}: tópico repetido na lista")
+            dos_arquivos = [q for q in B if q['m'] in de]
+            existentes = {q['t'] for q in dos_arquivos} | {f"{q['t']}|{q['s']}" for q in dos_arquivos if q.get('s')}
+            for t in ts:
+                if t.startswith('#'):
+                    erros.append(f"{onde}: '{t}' — a lista é de tópicos e subtópicos; questão solta vai no "
+                                 "recorte do bloco ('topicos' do bloco)")
+                elif t not in existentes:
+                    erros.append(f"{onde}: tópico/subtópico '{t}' não existe nos arquivos de 'de'")
+                elif '|' in t and t.split('|')[0] in ts:
+                    avisos.append(f"{onde}: '{t}' é redundante — o tópico inteiro já está na lista")
+            cs = [q for q in dos_arquivos if q['t'] in ts or (q.get('s') and f"{q['t']}|{q['s']}" in ts)]
+            r[rot][mid] = cs
+            de_curso[mid] = {q['id'] for q in cs}
+        # 2. no mesmo curso, uma questão fica numa matéria só
+        usadas = [mid for bl in c.get('blocos', []) for mid in bl.get('materias', [])]
+        dono = {}
+        for mid in usadas:
+            ids = de_curso.get(mid) or {q['id'] for q in B if q['m'] == mid}
+            for i in ids:
+                if i in dono and dono[i] != mid:
+                    erros.append(f"concurso [{rot}]: a questão [{i}] está em duas matérias do curso "
+                                 f"('{dono[i]}' e '{mid}') — tire o tópico de uma das listas")
+                    break
+                dono[i] = mid
+        for mid in de_curso:
+            if mid not in usadas:
+                avisos.append(f"concurso [{rot}]: matéria do curso '{mid}' não está em nenhum bloco")
+        # 3. arquivo próprio de outro curso não entra direto num bloco: monte a
+        # matéria do curso com os tópicos dele
+        for mid in usadas:
+            if mid in exclusiva and exclusiva[mid] != rot:
+                erros.append(f"concurso [{rot}]: usa direto '{mid}', que é a matéria própria de "
+                             f"[{exclusiva[mid]}] (exclusivaDe em materias.json) — monte uma matéria do curso "
+                             "em 'materias' com os tópicos que este edital pede")
+    return r
+
+
 def valida_concursos(B):
     """O concurso é uma receita: composição da prova e regra de aprovação.
     A questão pertence a uma matéria, nunca a um concurso."""
@@ -131,8 +230,17 @@ def valida_concursos(B):
         erros.append("concursos.json não tem nenhum concurso")
         return
     por_materia = collections.Counter(q['m'] for q in B)
+    cartoes_de = valida_materias_dos_cursos(B, cfg)
     for c in cfg['concursos']:
         rot = c.get('id', '(sem id)')
+        # cartões de cada matéria do bloco: o arquivo inteiro, ou, na matéria do
+        # curso, os tópicos da lista dela (MODELO: questão no tópico, matéria
+        # do curso = lista ordenada de tópicos)
+        doc = cartoes_de.get(rot, {})
+        def cartoes(mid):
+            return doc[mid] if mid in doc else [q for q in B if q['m'] == mid]
+        def existe(mid):
+            return mid in nome_materia or mid in doc
         for campo in ('id', 'cargo', 'data', 'blocos', 'aprovacao'):
             if campo not in c:
                 erros.append(f"concurso [{rot}]: campo '{campo}' ausente")
@@ -160,7 +268,7 @@ def valida_concursos(B):
                     erros.append(f"concurso [{rot}]: bloco discursivo sem nenhum bloco objetivo "
                                  "para lhe dar o peso")
                 for mid in bl.get('materias', []):
-                    if mid not in nome_materia:
+                    if not existe(mid):
                         erros.append(f"concurso [{rot}], bloco '{bl.get('id')}': matéria inexistente '{mid}'")
                     elif mid in usadas:
                         erros.append(f"concurso [{rot}]: matéria '{mid}' aparece em mais de um bloco")
@@ -171,17 +279,17 @@ def valida_concursos(B):
                 continue
             disp = 0
             for mid in bl.get('materias', []):
-                if mid not in nome_materia:
+                if not existe(mid):
                     erros.append(f"concurso [{rot}], bloco '{bl['id']}': matéria inexistente '{mid}'")
                     continue
                 if mid in usadas:
                     erros.append(f"concurso [{rot}]: matéria '{mid}' aparece em mais de um bloco")
                 usadas.add(mid)
-                disp += por_materia[mid]
+                disp += len(cartoes(mid))
             # Recorte só do simulado (opcional): a prova cobra menos do que é preciso
             # estudar para chegar nela. Grafia errada esvaziaria o simulado em silêncio.
             for t in bl.get('topicosSimulado') or []:
-                if t not in {q['t'] for q in B if q['m'] in bl.get('materias', [])}:
+                if t not in {q['t'] for mid in bl.get('materias', []) if existe(mid) for q in cartoes(mid)}:
                     erros.append(f"concurso [{rot}], bloco '{bl['id']}': tópico '{t}' de "
                                  "topicosSimulado não existe no banco das matérias deste bloco")
             # Escopo de tópicos do bloco (opcional): restringe quais tópicos da
@@ -189,7 +297,7 @@ def valida_concursos(B):
             # erro visível — só sumiria em silêncio da sessão de estudo, que é
             # pior que um erro. Mesma checagem que o validar.ps1 já fazia.
             if bl.get('topicos'):
-                do_bloco = [q for q in B if q['m'] in bl.get('materias', [])]
+                do_bloco = [q for mid in bl.get('materias', []) if existe(mid) for q in cartoes(mid)]
                 # Cada entrada é um tópico inteiro ("Álgebra"), um subtópico
                 # só ("Álgebra|Equações do 2º grau") ou um cartão só ("#<id>")
                 # — mesma regra de noEscopo() no motor.js; as duas precisam

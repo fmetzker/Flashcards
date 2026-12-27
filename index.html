@@ -1106,6 +1106,9 @@ async function pega(caminho){
      regressiva, cartela, simulado, alerta de bloco fraco. Trocar o foco não
      recarrega banco nenhum, só repinta. */
 function aplicarFoco(id){
+  /* em que matéria cada cartão conta depende do que a conta segue (matérias
+     do curso, motor.js) */
+  atribuirMaterias();
   const escolhido = id ? INSCRITOS.find(c=>c.id === id) : null;
   E.escopoEstudo = escolhido ? escolhido.id : null;
   /* CONCURSO é quem responde "qual prova?" — simulado, regra de aprovação,
@@ -1149,6 +1152,8 @@ async function carregarConfig(){
   const mats = await pega("banco/materias.json");
   mats.forEach(m=>{ MATERIAS[m.id] = m; });
   ORDEM_MATERIAS = mats.map(m=>m.id);
+  /* matérias que os cursos montam com tópicos dos arquivos (27/12, motor.js) */
+  registrarMateriasDosCursos();
 
   // descarta matéria avulsa que não existe mais em materias.json (mesma
   // rede de segurança que já existe para E.concursos acima)
@@ -1263,8 +1268,9 @@ async function carregarConfig(){
 function materiasDoFoco(){
   const usadas = {};
   (CONCURSO ? CONCURSO.blocos : []).forEach(b=> b.materias.forEach(m=>{ usadas[m] = true; }));
-  const doFoco = ORDEM_MATERIAS.filter(m=>usadas[m]);
-  return doFoco.length ? doFoco : ORDEM_MATERIAS.filter(m=>E.materiasAvulsas.indexOf(m)>=0);
+  const ordem = ordemDeExibicao();
+  const doFoco = ordem.filter(m=>usadas[m]);
+  return doFoco.length ? doFoco : ordem.filter(m=>E.materiasAvulsas.indexOf(m)>=0);
 }
 
 /* o resto: matérias de outros concursos inscritos, que não a do foco —
@@ -1289,23 +1295,35 @@ function materiasFora(materiasJaCarregadas){
    para "Estudar agora" liberar: se Português demorasse, dava pra estudar
    nem SUS, que já tinha chegado minutos antes. Cada fetch já mistura a
    matéria em BANCO/porId assim que resolve, sem esperar as outras. */
-const BANCO_EM_CARGA = {};   // matéria -> promessa da busca em andamento
+const BANCO_EM_CARGA = {};   // arquivo -> promessa da busca em andamento
 async function carregarBancoParcial(lista, aoCadaUma){
   if(!lista.length) return;
+  /* matéria de curso (motor.js) tira cartões de um ou mais arquivos do
+     banco: o que se busca é sempre o arquivo, guardado em ARQUIVOS; BANCO e
+     porId são montados de lá por atribuirMaterias() */
+  pedirArquivos(lista);
   await Promise.all(lista.map(m => {
-    if(BANCO.some(q => q.m === m)){ if(aoCadaUma) aoCadaUma(m); return null; }
-    if(!BANCO_EM_CARGA[m]) BANCO_EM_CARGA[m] = pega("banco/"+m+".json").then(qs=>{
-      BANCO = BANCO.concat(qs);
-      CARTOES_CARREGADOS[m] = qs.length;
-      qs.forEach(q=>{ porId[q.id] = q; if(q.img) aquecerFigura(q.img); });
-    }).finally(()=>{ delete BANCO_EM_CARGA[m]; });
-    return BANCO_EM_CARGA[m].then(()=>{ if(aoCadaUma) aoCadaUma(m); });
+    const falta = arquivosDe(m).filter(a => !ARQUIVOS[a]);
+    if(!falta.length){ atribuirMaterias(); if(aoCadaUma) aoCadaUma(m); return null; }
+    return Promise.all(falta.map(a => {
+      if(!BANCO_EM_CARGA[a]) BANCO_EM_CARGA[a] = pega("banco/"+a+".json").then(qs=>{
+        qs.forEach(q=>{
+          q.arq = a;
+          if(!(q.t in TOPICO_ARQUIVO)) TOPICO_ARQUIVO[q.t] = a;
+          if(q.img) aquecerFigura(q.img);
+        });
+        ARQUIVOS[a] = qs;
+      }).finally(()=>{ delete BANCO_EM_CARGA[a]; });
+      return BANCO_EM_CARGA[a];
+    })).then(()=>{ atribuirMaterias(); if(aoCadaUma) aoCadaUma(m); });
   }));
   /* resumos são opcionais: matéria sem arquivo de resumo segue igual, e a
      falta dele nunca atrasa nem derruba o banco */
-  await Promise.all(lista.filter(m => !window.DADOS || DADOS["banco/resumos/"+m+".json"])
-                         .map(m => pega("banco/resumos/"+m+".json").then(rs=>{
-    (rs||[]).forEach(r=>{ RESUMOS[chaveResumo(m, r.t, r.s)] = Object.assign({m}, r); });
+  const arquivos = [];
+  lista.forEach(m=> arquivosDe(m).forEach(a=>{ if(arquivos.indexOf(a) < 0) arquivos.push(a); }));
+  await Promise.all(arquivos.filter(a => !window.DADOS || DADOS["banco/resumos/"+a+".json"])
+                         .map(a => pega("banco/resumos/"+a+".json").then(rs=>{
+    (rs||[]).forEach(r=>{ RESUMOS[chaveResumo(a, r.t, r.s)] = Object.assign({m: a}, r); });
   }).catch(()=>{})));
 }
 
@@ -1381,12 +1399,11 @@ async function atualizarUniaoDeMaterias(){
   if(INSCRITOS.map(c=>c.id).indexOf(E.escopoEstudo) < 0) E.escopoEstudo = null;
 
   const uniao = new Set(materiasInscritas());
-  if(BANCO.some(q=>!uniao.has(q.m))){
-    BANCO = BANCO.filter(q=>uniao.has(q.m));
-    Object.keys(porId).forEach(id=>{ if(!uniao.has(porId[id].m)) delete porId[id]; });
-  }
-  const jaCarregadas = new Set(BANCO.map(q=>q.m));
-  const faltando = [...uniao].filter(m=>!jaCarregadas.has(m));
+  /* fica pedido só o arquivo que alguma matéria da união usa; BANCO e porId
+     saem de novo dos arquivos (matérias do curso, motor.js) */
+  podarArquivos([...uniao]);
+  atribuirMaterias();
+  const faltando = [...uniao].filter(m=>arquivosDe(m).some(a=>!ARQUIVOS[a]));
 
   faltando.forEach(m=>MATERIAS_CARREGANDO.add(m));
   repintarTelasQueDependemDoBanco();
@@ -1447,7 +1464,10 @@ async function sincronizarMateriasAtivas(){
        Ninguém perde nada por não mandar: quem de fato parou de seguir tudo
        não tem o que estudar, e a lista volta a ser mandada assim que
        escolher alguma coisa. */
-    const ativas = materiasInscritas();
+    /* os ARQUIVOS do banco que a conta segue: o Painel acha a matéria de cada
+       questão pelo arquivo dela (indiceBancoCompleto), e matéria de curso
+       (motor.js) não tem arquivo próprio */
+    const ativas = arquivosInscritos();
     const corpo = {};
     if(ativas.length) corpo.materias_ativas = ativas;
     if(E.progressoZeradoEm) corpo.progresso_zerado_em = E.progressoZeradoEm;
@@ -2298,7 +2318,11 @@ function montarEstadoReconstruido(eventos, simulados, mapa, materiaDe){
     novo.diasMateria[dia] = novo.diasMateria[dia] || {};
     const m = materiaDe(id);
     if(m) novo.diasMateria[dia][m] = (novo.diasMateria[dia][m]||0) + 1;
-    const marcoMat = m ? instante(zeradas[m]) : null;
+    /* marco da matéria em que o cartão conta e, se for matéria de curso, o
+       do arquivo dele também: zerar um ou outro apaga o mesmo cartão */
+    const arq = porId[id] && porId[id].arq;
+    const marcos = [m ? instante(zeradas[m]) : null, arq && arq !== m ? instante(zeradas[arq]) : null].filter(x=> x !== null);
+    const marcoMat = marcos.length ? Math.max.apply(null, marcos) : null;
     if(marcoMat !== null && t < marcoMat) return;
     const c = novo.cartoes[id] || {caixa:1, acertos:0, erros:0, prox:hoje(), ts:null};
     if(ev.resultado === "sabia") c.acertos++; else c.erros++;
@@ -2331,7 +2355,7 @@ async function reconstruirDoProprioLog(){
   const simulados = await buscarTudo("simulados?select=id,data,acertos,total,concurso,criado_em"+conta+"&order=criado_em.asc,id.asc");
   const mapa = await mapaReescritas();
   const indice = await indiceBancoCompleto();
-  const materiaDe = id => indice[id] || (porId[id] && porId[id].m) || null;
+  const materiaDe = id => (porId[id] && porId[id].m) || indice[id] || null;
   const novo = montarEstadoReconstruido(eventos, simulados, mapa, materiaDe);
   E.cartoes = novo.cartoes;
   E.dias = novo.dias; E.diasTotal = novo.diasTotal; E.diasCertas = novo.diasCertas;
@@ -2806,7 +2830,10 @@ function pintarGraficos(){
      Estatísticas mostram o que a pessoa segue. O recorte dentro da matéria
      não dá para separar aqui, porque o dia guarda só a contagem por matéria
      (E.diasMateria); dia de antes dela fica com o número bruto. */
+  /* com os arquivos das matérias de curso: dia de antes de 27/12 guardou a
+     contagem pelo arquivo (a PRF usava guarda-municipal direto) */
   const inscritas = materiasInscritas();
+  arquivosInscritos().forEach(a=>{ if(inscritas.indexOf(a) < 0) inscritas.push(a); });
   const valores = dias.map(k => {
     const pm = E.diasMateria && E.diasMateria[k];
     if(!pm) return E.dias[k]||0;
@@ -3043,14 +3070,15 @@ function pintarMaterias(){
   }
   const dados = resumoDoBanco();
   c.innerHTML = "";
-  const mats = ORDEM_MATERIAS.filter(m=>dados[m]);
+  const ordem = ordemDeExibicao();
+  const mats = ordem.filter(m=>dados[m]);
   /* matéria recém-marcada (concurso novo, ou avulsa nova em Ajustes) cujo
      banco.json ainda está a caminho — ver atualizarUniaoDeMaterias(). Ela
      ainda não tem entrada em `dados` (resumoDoBanco só enxerga o que já
      chegou em BANCO), então ganha uma linha à parte, só com o nome e
      "carregando…", sem travar a aba inteira feito o BANCO_PRONTO acima:
      o resto das matérias já carregadas continua navegável normalmente. */
-  const carregando = ORDEM_MATERIAS.filter(m=>MATERIAS_CARREGANDO.has(m) && !dados[m]);
+  const carregando = ordem.filter(m=>MATERIAS_CARREGANDO.has(m) && !dados[m]);
   let nTopicos = 0, nSubs = 0, nQuestoes = 0;
   mats.forEach(m=>{
     const ts = dados[m].topicos;
@@ -3690,7 +3718,11 @@ function mostrarResumo(k, rotulo, depois, releitura){
   const r = RESUMOS[k]; if(!r){ depois(); return; }
   RES_CTX = {k, rotulo, depois, releitura: !!releitura};
   document.getElementById("res-chip").textContent = releitura ? "Releitura" : "Estudo";
-  document.getElementById("res-materia").textContent = (MATERIAS[r.m] && MATERIAS[r.m].nome) || r.m;
+  /* a matéria em que o tópico conta para a conta (pode ser de curso, motor.js),
+     não o arquivo de onde o resumo veio */
+  const qDoTopico = BANCO.find(q=> q.t === r.t);
+  const mRes = qDoTopico ? qDoTopico.m : r.m;
+  document.getElementById("res-materia").textContent = (MATERIAS[mRes] && MATERIAS[mRes].nome) || mRes;
   document.getElementById("res-titulo").textContent = r.s || r.t;
   document.getElementById("res-sub").textContent = r.s ? r.t : "";
   pintarTextoResumo(document.getElementById("res-texto"), r.texto);
@@ -5257,7 +5289,7 @@ async function pintarReportes(){
     btCorrigir.className = "pequeno"; btCorrigir.textContent = "Corrigir";
     /* rp.materia vem do índice do banco quando a questão não está carregada
        aqui — o editor usa isso pra buscar a matéria dela sob demanda */
-    btCorrigir.onclick = ()=>abrirEditor(rp.questao_id, q ? q.m : rp.materia, rp.id, rp.motivo);
+    btCorrigir.onclick = ()=>abrirEditor(rp.questao_id, q ? (q.arq || q.m) : rp.materia, rp.id, rp.motivo);
     const btResolver = document.createElement("button");
     btResolver.className = "pequeno verde"; btResolver.textContent = "Marcar resolvido";
     btResolver.onclick = ()=>decidirReporte(rp.id, "resolvido");
@@ -6628,6 +6660,9 @@ function zerarMateria(m){
   if(!m) return;
   const nome = (MATERIAS[m] && MATERIAS[m].nome) || m;
   if(!confirm("Apagar o progresso de "+nome+"? As questões dela voltam a \"nunca vista\". Não tem volta.")) return;
+  /* a escada é pela chave do arquivo (chaveEscada, motor.js): sai a de cada
+     trecho desta matéria, que pode ser de curso e tirar cartões de outro arquivo */
+  const trechos = new Set(BANCO.filter(q=> q.m === m).map(q=> chaveEscada(q)));
   Object.keys(E.cartoes).forEach(id=>{
     const q = porId[id];
     if(q && q.m === m) delete E.cartoes[id];
@@ -6639,7 +6674,7 @@ function zerarMateria(m){
      número volta a crescer sozinho quando a pessoa recomeçar a matéria. */
   E.materiasZeradas = E.materiasZeradas || {};
   E.materiasZeradas[m] = new Date().toISOString();
-  Object.keys(E.escada || {}).forEach(k=>{ if(k.indexOf(m+"|") === 0) delete E.escada[k]; });
+  Object.keys(E.escada || {}).forEach(k=>{ if(k.indexOf(m+"|") === 0 || trechos.has(k)) delete E.escada[k]; });
   salvar();
   sincronizar();   // manda o marco pro servidor (com retentativa — ver sincronizarMateriasAtivas)
   ir("inicio");

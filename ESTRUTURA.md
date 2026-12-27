@@ -52,6 +52,7 @@ corrigir `q` exige `reescrever-questoes.ps1` (regra 5 do `CLAUDE.md`).
 | `requisitos_conceituais` (+`_subtopicos`) | `banco/requisitos.json` | **não trava nada** — o grafo de dependência real, contra o qual `validar.py` prova que a fila não contraria o conteúdo |
 | `trava_externa` | `banco/requisitos.json` | **trava** a matéria inteira até a base de um tópico de outra matéria estar dominada |
 | `n` | no cartão | **trava** degrau dentro do tópico |
+| `concursos[].materias` | `concursos.json` | **matéria do curso**: lista ordenada de tópicos (`"Tópico"` ou `"Tópico\|Subtópico"`) de arquivos do banco, com o nome do edital; a ordem é a fila dela. A questão é do tópico, não do curso (`CLAUDE.md`, "Matérias do curso") |
 
 ---
 
@@ -61,7 +62,7 @@ corrigir `q` exige `reescrever-questoes.ps1` (regra 5 do `CLAUDE.md`).
 |---|---|
 | `index.html` | Telas: HTML, CSS, e o JS de tela/conta/sincronismo. O banco **não** vive aqui |
 | `motor.js` | Motor de estudo: Leitner, pré-requisito, nível, meta, sessão, datas. **Não toca DOM nem rede** (regra 13) |
-| `concursos.json` | Receitas de prova: data, composição, regra de aprovação |
+| `concursos.json` | Receitas de prova: data, composição, regra de aprovação, e as matérias de cada curso montadas com tópicos do banco (`materias`) |
 | `banco/materias.json` | Lista de matérias, na ordem de exibição |
 | `banco/<matéria>.json` | Questões daquela matéria, uma por linha |
 | `banco/topicos.json` | Árvore oficial do edital — mostra tópico que a prova cobra e o banco não cobre |

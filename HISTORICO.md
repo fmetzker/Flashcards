@@ -17,6 +17,29 @@ que o código já diz não vem: some.
 
 ---
 
+## Matérias do curso montadas por tópicos (27/12, v375)
+
+- A PRF usava a matéria da GCM (`guarda-municipal`, "Guarda Civil Municipal
+  de Angra dos Reis") num bloco só, "Trânsito, Penal, Processo Penal e
+  Direitos Humanos", porque cartão era de uma matéria só e uma matéria não
+  pode estar em dois blocos. Francisco (27/12): "Não usa a matéria, crie as
+  matérias cobradas no edital da prf e pode aproveitar os tópicos que
+  coincidam" e "Não deixa quem já estuda perder o progresso".
+- Primeiro foi montada uma divisão do arquivo (os tópicos da PRF saindo de
+  `guarda-municipal` para cinco arquivos, mesmo id). Não foi publicada: ela
+  partia a matéria da GCM em seis nos Conhecimentos Específicos. Francisco
+  perguntou então: "Não tem como deixar uma questão vinculada a um tópico e a
+  matéria ser apenas o conjunto de tópicos ordenados?" e, comparando tópico e
+  subtópico, ficou o tópico com subtópico opcional ("Pode ser agora. Faça com
+  muito cuidado"; "Crie regras para aplicar sempre esse modelo").
+- Ficou assim: os arquivos do banco não mudaram (nenhum cartão mudou de lugar
+  nem de id). A PRF declara em `concursos.json` Legislação de Trânsito, Direito
+  Penal, Direito Processual Penal, Legislação Especial e Direitos Humanos e
+  Cidadania, montadas com 22 tópicos de `guarda-municipal`, e os blocos dela
+  cobram os mesmos 243 cartões de antes. A GCM não mudou.
+- Subtópico só como regra foi descartado: 2.796 das 6.084 questões não têm
+  subtópico, a GCM inteira entre elas.
+
 ## Cronograma: uma matéria por vez (27/12, v371)
 
 - Francisco (27/12): "Seria bom se desse para escolher a forma convencional

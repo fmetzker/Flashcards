@@ -733,6 +733,23 @@ quem escolheu certo e errado, até um cartão ganhar o `ce` por patch
 decisão do Francisco, não limpeza por iniciativa de quem mantém o banco. O
 simulado segue o formato da prova e é sempre múltipla escolha.
 
+### 1.12 O cartão é do tópico; a matéria é do edital
+
+Regra de 27/12/2026 (pedido do Francisco: "Crie regras para aplicar sempre
+esse modelo"; detalhes em `CLAUDE.md`, "Matérias do curso"):
+
+- Todo cartão tem tópico (`t`), e subtópico (`s`) quando o tópico tem. O nome
+  do tópico não se repete em outro arquivo do banco.
+- O cartão entra no arquivo do assunto, não do curso. A matéria de cada curso
+  é a lista ordenada de tópicos que o edital dele pede, em
+  `concursos[].materias`, com o nome do edital.
+- Curso novo reaproveita o tópico que já existe: não copia o cartão (o id
+  seria outro, e o progresso também) nem cita direto o arquivo próprio de
+  outro curso (`exclusivaDe`).
+- Cartão que só um curso cobra entra no tópico desse assunto; se o assunto é
+  novo, ganha tópico novo, com nome próprio.
+- O id não muda para o cartão trocar de matéria: muda a lista do curso.
+
 ## 2. O que não fazer
 
 | Padrão | Por quê |

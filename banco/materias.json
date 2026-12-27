@@ -71,7 +71,8 @@
   },
   {
     "id": "guarda-municipal",
-    "nome": "Guarda Civil Municipal de Angra dos Reis"
+    "nome": "Guarda Civil Municipal de Angra dos Reis",
+    "exclusivaDe": "angra-gcm-2026"
   },
   {
     "id": "redacao",
