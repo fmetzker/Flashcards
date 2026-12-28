@@ -1173,6 +1173,8 @@ async function carregarConfig(){
   migrarModeloRedacao();
   // Direito Administrativo e Constitucional viraram duas matérias (19/12, motor.js)
   migrarDireitoSeparado();
+  // Redação oficial foi da matéria Redação para Português (28/12, motor.js)
+  migrarRedacaoOficial();
 
   /* ORDEM_MATERIAS precisa existir ANTES de aplicarFoco: blocosDaMeta() usa
      ela para ordenar, e com a lista vazia devolvia [] — a meta caía no

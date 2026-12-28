@@ -24,11 +24,19 @@ está ajudando em nada". Em vez de apagar os arquivos (regra 12: excluir de vez
 é decisão dele, e ele pode querer voltar), as duas ganharam `"guardada": true`
 em materias.json, um flag novo que tira a matéria do app inteiro. Saíram com
 elas o bloco discursivo `red` do GCM (a prova de redação do edital continua,
-só não é estudada aqui) e a Redação oficial do recorte de Português da PRF,
-que morava no arquivo `redacao` (24 questões). Sem o bloco `red`, a média de
+só não é estudada aqui). A Redação oficial (24 questões), que morava no
+arquivo `redacao` mas é item de Português no edital da GCM e no programa da
+PRF, ele preferiu manter ("Manter Redação oficial"): foi para `portugues` com
+os mesmos ids, no fim da fila. Para não entrar em edital que não a cita, VR,
+CAAQ e ASON, que usavam Português inteiro, passaram a listar os 32 tópicos que
+o arquivo tinha. O cenário de teste da Transpetro citava ainda o tópico antigo
+"Interpretação de texto", que só aparecia como erro quando nenhum curso abria
+Português inteiro; saiu da lista. Sem o bloco `red`, a média de
 pontos do GCM cai de 18,3 para 16, e as matérias "de mais peso" do
 cronograma continuam as mesmas (Específicos e os dois Direitos). Ninguém
 tinha acesso por matéria a elas na tabela `acessos`, então o banco não mudou.
+No ranking, as questões guardadas deixam de contar: o Francisco perde cerca
+de 84 pontos (de 1.787); ninguém mais tinha ponto nelas.
 
 ## Ordem das matérias em página própria e setas no ranking (27/12, v377)
 

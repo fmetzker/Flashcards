@@ -245,7 +245,16 @@ no Safari do iPhone sem nenhuma etapa de compilação.
     flag (e devolver a matéria aos blocos do curso) traz tudo de volta. O
     validador barra curso que use matéria guardada e guardada que seja
     avulsa, e segue conferindo enunciado e id repetidos contra ela. Hoje:
-    `redacao` e `modelo-redacao`, a pedido do Francisco.
+    `redacao` (19 cartões: regras da prova, critérios e texto
+    dissertativo-argumentativo) e `modelo-redacao`, a pedido do Francisco.
+    As 24 de Redação oficial ele quis manter ("Manter Redação oficial"):
+    mudaram de arquivo para `portugues`, com o mesmo id (só o campo `m`
+    mudou), o resumo foi junto e o tópico fecha a fila de Português.
+    `migrarRedacaoOficial()` (motor.js) leva, uma vez, a escada, o resumo
+    lido e agendado e o tópico desligado no cronograma para a chave nova.
+    Entra no recorte da GCM e da PRF; os cursos que usavam Português inteiro
+    sem citar Redação oficial (VR, CAAQ, ASON) ganharam a lista dos 32
+    tópicos de antes, para não passarem a cobrá-la (regra 11).
 
     **Guardar é uma coisa, escrever é outra: cartão novo só entra em matéria
     ativa.** O que já existe fica intacto — corrigir alternativa, explicação,

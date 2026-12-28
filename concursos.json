@@ -15,7 +15,17 @@
           "id": "lp",
           "nome": "Português",
           "questoes": 10,
-          "materias": ["portugues"]
+          "materias": ["portugues"],
+          "topicos": [
+            "Interpretação 1: ideia central", "Semântica", "Interpretação 2: inferências", "Classes de palavras",
+            "Sintaxe", "Flexão verbal", "Concordância", "Pronomes", "Coordenação", "Subordinação",
+            "Coordenação e subordinação", "Coesão", "Coerência", "Interpretação 3: pressupostos e subentendidos",
+            "Regência", "Crase", "Ortografia", "Fonética", "Acentuação", "Colocação pronominal", "Pontuação",
+            "Figuras de linguagem", "Reescrita", "Tipologia textual", "Gêneros textuais",
+            "Interpretação 4: tese e gênero", "Flexão nominal", "Ambiguidade", "Formação de palavras",
+            "Variação linguística", "Gramática", "Intertextualidade"
+          ],
+          "_topicos": "Português inteiro, menos a Redação oficial: ela entrou no arquivo portugues em 28/12/2026, vinda da matéria redacao (guardada a pedido do Francisco), e este edital não a cita. A lista é a dos tópicos que o arquivo já tinha."
         },
         {
           "id": "sus",
@@ -51,7 +61,17 @@
           "id": "port",
           "nome": "Português",
           "questoes": 10,
-          "materias": ["portugues"]
+          "materias": ["portugues"],
+          "topicos": [
+            "Interpretação 1: ideia central", "Semântica", "Interpretação 2: inferências", "Classes de palavras",
+            "Sintaxe", "Flexão verbal", "Concordância", "Pronomes", "Coordenação", "Subordinação",
+            "Coordenação e subordinação", "Coesão", "Coerência", "Interpretação 3: pressupostos e subentendidos",
+            "Regência", "Crase", "Ortografia", "Fonética", "Acentuação", "Colocação pronominal", "Pontuação",
+            "Figuras de linguagem", "Reescrita", "Tipologia textual", "Gêneros textuais",
+            "Interpretação 4: tese e gênero", "Flexão nominal", "Ambiguidade", "Formação de palavras",
+            "Variação linguística", "Gramática", "Intertextualidade"
+          ],
+          "_topicos": "Português inteiro, menos a Redação oficial: ela entrou no arquivo portugues em 28/12/2026, vinda da matéria redacao (guardada a pedido do Francisco), e este edital não a cita. A lista é a dos tópicos que o arquivo já tinha."
         },
         {
           "id": "mat",
@@ -95,7 +115,17 @@
           "id": "port",
           "nome": "Português",
           "questoes": 10,
-          "materias": ["portugues"]
+          "materias": ["portugues"],
+          "topicos": [
+            "Interpretação 1: ideia central", "Semântica", "Interpretação 2: inferências", "Classes de palavras",
+            "Sintaxe", "Flexão verbal", "Concordância", "Pronomes", "Coordenação", "Subordinação",
+            "Coordenação e subordinação", "Coesão", "Coerência", "Interpretação 3: pressupostos e subentendidos",
+            "Regência", "Crase", "Ortografia", "Fonética", "Acentuação", "Colocação pronominal", "Pontuação",
+            "Figuras de linguagem", "Reescrita", "Tipologia textual", "Gêneros textuais",
+            "Interpretação 4: tese e gênero", "Flexão nominal", "Ambiguidade", "Formação de palavras",
+            "Variação linguística", "Gramática", "Intertextualidade"
+          ],
+          "_topicos": "Português inteiro, menos a Redação oficial: ela entrou no arquivo portugues em 28/12/2026, vinda da matéria redacao (guardada a pedido do Francisco), e este edital não a cita. A lista é a dos tópicos que o arquivo já tinha."
         },
         {
           "id": "mat",
@@ -141,7 +171,17 @@
           "questoes": 10,
           "materias": [
             "portugues"
-          ]
+          ],
+          "topicos": [
+            "Interpretação 1: ideia central", "Semântica", "Interpretação 2: inferências", "Classes de palavras",
+            "Sintaxe", "Flexão verbal", "Concordância", "Pronomes", "Coordenação", "Subordinação",
+            "Coordenação e subordinação", "Coesão", "Coerência", "Interpretação 3: pressupostos e subentendidos",
+            "Regência", "Crase", "Ortografia", "Fonética", "Acentuação", "Colocação pronominal", "Pontuação",
+            "Figuras de linguagem", "Reescrita", "Tipologia textual", "Gêneros textuais",
+            "Interpretação 4: tese e gênero", "Flexão nominal", "Ambiguidade", "Formação de palavras",
+            "Variação linguística", "Gramática", "Intertextualidade"
+          ],
+          "_topicos": "Português inteiro, menos a Redação oficial: ela entrou no arquivo portugues em 28/12/2026, vinda da matéria redacao (guardada a pedido do Francisco), e este edital não a cita. A lista é a dos tópicos que o arquivo já tinha."
         },
         {
           "id": "ing",
@@ -316,6 +356,7 @@
           "questoes": 10,
           "materias": ["portugues"],
           "topicos": [
+            "Redação oficial",
             "#2663ebeb82", "#4220e9437e", "#4230f69ede", "#436810060e", "#4bfe17e7a3", "#6f73bfc0ac", "#8505354b20", "#9e3691864b",
             "#a09354a669", "#a443c0f65b", "#bacf3a2092", "#bbecb9e390", "#c26bbce981", "#cf90493482", "#0c72014662", "#544f1a67e3",
             "#743f054782", "#7de1f2ff1e", "#e2036ec0c2", "#ea8a4b4cb0", "#463da27c76", "#42862e830b", "#981834c2d0", "#a3a878caa9",
@@ -361,7 +402,7 @@
             "#dac4377611", "#49fc77bea4", "#e89d0de083", "#12dc55a3b0", "#936e2e2e41",
             "#70eb79b1bb", "#f07010b835", "#7ea0311201", "#aa924bce1a", "#6a25f4f955"
           ],
-          "_topicos": "Anexo II, Língua Portuguesa, inteiro, só com o essencial de cada item, a pedido do dono do projeto: a prova tem 10 questões e o banco tem mais de mil cartões. Ficam as definições de cada assunto e uma ou duas aplicações das regras que mais variam (crase, concordância, regência, colocação, pontuação), e saem os exercícios repetidos de identificar a classe da palavra numa frase. Itens do edital: compreensão e interpretação (ideia central, inferências, pressupostos e subentendidos), tipologia e gêneros, ortografia e acentuação, classes de palavras, emprego e colocação de pronomes, tempos, modos e vozes verbais, sintaxe com coordenação e subordinação, concordância, regência, crase, pontuação, semântica, coesão, coerência e reescrita. Flexão nominal entra por classes de palavras, Figuras de linguagem pelo sentido conotativo e Ambiguidade pela reescrita sem alteração de sentido. Ficam fora o que o edital não cita: Fonética, Gramática (tipos e divisões), Variação linguística, Intertextualidade e Formação de palavras. Redação oficial ficava na matéria redacao, que saiu do app em 28/12/2026 (ver _redacao abaixo). Em 20/12/2026 entraram 30 questões de interpretação com texto curto original, a pedido do Francisco (\"Gostaria que fizesse mais questões também\"), distribuídas pelos quatro níveis de Interpretação da fila."
+          "_topicos": "Anexo II, Língua Portuguesa, inteiro, só com o essencial de cada item, a pedido do dono do projeto: a prova tem 10 questões e o banco tem mais de mil cartões. Ficam as definições de cada assunto e uma ou duas aplicações das regras que mais variam (crase, concordância, regência, colocação, pontuação), e saem os exercícios repetidos de identificar a classe da palavra numa frase. Itens do edital: compreensão e interpretação (ideia central, inferências, pressupostos e subentendidos), tipologia e gêneros, ortografia e acentuação, classes de palavras, emprego e colocação de pronomes, tempos, modos e vozes verbais, sintaxe com coordenação e subordinação, concordância, regência, crase, pontuação, semântica, coesão, coerência e reescrita. Flexão nominal entra por classes de palavras, Figuras de linguagem pelo sentido conotativo e Ambiguidade pela reescrita sem alteração de sentido. Ficam fora o que o edital não cita: Fonética, Gramática (tipos e divisões), Variação linguística, Intertextualidade e Formação de palavras. Redação oficial entra pelo tópico inteiro (24 questões): morava na matéria redacao e passou para portugues em 28/12/2026, quando o Francisco pediu para excluir Redação e Modelo de redação e escolheu \"Manter Redação oficial\" (ver _redacao abaixo). Em 20/12/2026 entraram 30 questões de interpretação com texto curto original, a pedido do Francisco (\"Gostaria que fizesse mais questões também\"), distribuídas pelos quatro níveis de Interpretação da fila."
         },
         {
           "id": "rlm",
@@ -399,7 +440,7 @@
           "materias": ["guarda-municipal"]
         }
       ],
-      "_redacao": "A prova de redação do item 15 do edital (texto dissertativo-argumentativo de 20 a 30 linhas, nota 0 a 30) continua existindo, mas o bloco discursivo e a matéria redacao saíram do app em 28/12/2026, a pedido do Francisco: \"Exclua as matérias de redação e modelo de redação. Não está ajudando em nada\". As questões ficam guardadas em banco/redacao.json (\"guardada\" em materias.json). Para voltar: tirar \"guardada\" e devolver aqui o bloco {\"id\": \"red\", \"nome\": \"Prova de Redação\", \"discursiva\": true, \"notaMaxima\": 30, \"materias\": [\"redacao\"]} (o texto antigo está no git, commit e1141db).",
+      "_redacao": "A prova de redação do item 15 do edital (texto dissertativo-argumentativo de 20 a 30 linhas, nota 0 a 30) continua existindo, mas o bloco discursivo e a matéria redacao saíram do app em 28/12/2026, a pedido do Francisco: \"Exclua as matérias de redação e modelo de redação. Não está ajudando em nada\". As questões ficam guardadas em banco/redacao.json (\"guardada\" em materias.json), menos as 24 de Redação oficial, que ele escolheu manter (\"Manter Redação oficial\") e foram para portugues, com os mesmos ids. Para voltar: tirar \"guardada\" e devolver aqui o bloco {\"id\": \"red\", \"nome\": \"Prova de Redação\", \"discursiva\": true, \"notaMaxima\": 30, \"materias\": [\"redacao\"]} (o texto antigo está no git, commit e1141db).",
       "aprovacao": {
         "minimoTotal": 40,
         "nenhumBlocoZerado": true,
@@ -469,7 +510,7 @@
           ],
           "topicos": [
             "Reescrita", "Coesão", "Colocação pronominal", "Pontuação", "Concordância", "Regência", "Crase", "Flexão verbal|Tempo e modo",
-            "Sintaxe", "#2663ebeb82", "#4220e9437e", "#4230f69ede", "#436810060e", "#4bfe17e7a3", "#6f73bfc0ac",
+            "Sintaxe", "Redação oficial", "#2663ebeb82", "#4220e9437e", "#4230f69ede", "#436810060e", "#4bfe17e7a3", "#6f73bfc0ac",
             "#8505354b20", "#9e3691864b", "#a09354a669", "#a443c0f65b", "#bacf3a2092", "#bbecb9e390", "#c26bbce981", "#cf90493482",
             "#0c72014662", "#544f1a67e3", "#743f054782", "#7de1f2ff1e", "#e2036ec0c2", "#ea8a4b4cb0", "#463da27c76", "#42862e830b",
             "#981834c2d0", "#a3a878caa9", "#ca86bd667a", "#d31e11b685", "#38b30454d1", "#5d4484e4da", "#63ba4f957d", "#74022ec980",
@@ -507,7 +548,7 @@
             "#5389b0f132", "#f877809745", "#988df9c9b4", "#090796b38c", "#d74d0bb813", "#20f12b5480", "#6a128a0750", "#4f1052d52a",
             "#1e022069c5", "#16cbcc8ae8", "#46e1987bb3"
           ],
-          "_topicos": "Recorte pré-edital, conteúdo de Língua Portuguesa do Edital nº 1/2021 – PRF (Cebraspe): compreensão e interpretação, tipos e gêneros, ortografia oficial, coesão (referenciação, conectores, tempos e modos verbais), morfossintaxe (classes de palavras, coordenação e subordinação, pontuação, concordância, regência, crase, colocação pronominal), reescrita (significação, substituição, reorganização, formalidade) e correspondência oficial pelo Manual de Redação da Presidência. Tópicos inteiros onde o Cebraspe mais cobra (reescrita, coesão, colocação, pontuação, concordância, regência, crase, tempos e modos, sintaxe dos termos da oração; a redação oficial ficava na matéria redacao, que saiu do app em 28/12/2026 a pedido do Francisco: \"Exclua as matérias de redação e modelo de redação. Não está ajudando em nada\"); no resto, os cartões que a GCM já usa (menos figuras de linguagem, fora do programa) e os 122 escritos para a PRF em 22 e 23/12 (material Português para PRF, da Estratégia, e caderno de 2021). Ficam de fora fonética, formação de palavras, figuras de linguagem, intertextualidade, variação linguística e divisões da gramática: o programa de 2021 não os cita."
+          "_topicos": "Recorte pré-edital, conteúdo de Língua Portuguesa do Edital nº 1/2021 – PRF (Cebraspe): compreensão e interpretação, tipos e gêneros, ortografia oficial, coesão (referenciação, conectores, tempos e modos verbais), morfossintaxe (classes de palavras, coordenação e subordinação, pontuação, concordância, regência, crase, colocação pronominal), reescrita (significação, substituição, reorganização, formalidade) e correspondência oficial pelo Manual de Redação da Presidência. Tópicos inteiros onde o Cebraspe mais cobra (reescrita, coesão, colocação, pontuação, concordância, regência, crase, tempos e modos, sintaxe dos termos da oração e redação oficial, que desde 28/12/2026 mora no arquivo portugues); no resto, os cartões que a GCM já usa (menos figuras de linguagem, fora do programa) e os 122 escritos para a PRF em 22 e 23/12 (material Português para PRF, da Estratégia, e caderno de 2021). Ficam de fora fonética, formação de palavras, figuras de linguagem, intertextualidade, variação linguística e divisões da gramática: o programa de 2021 não os cita."
         },
         {
           "id": "le",

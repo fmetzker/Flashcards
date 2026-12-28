@@ -1024,6 +1024,37 @@ function migrarDireitoSeparado(){
   E.cronDia = null;
   return true;
 }
+/* Redação oficial saiu da matéria Redação para Português (28/12, pedido do
+   Francisco: "Exclua as matérias de redação e modelo de redação" e, sobre as
+   24 questões de Redação oficial, "Manter Redação oficial"). Os cartões têm o
+   mesmo id, então caixa e histórico ficam; aqui só mudam as chaves que levam
+   o arquivo na frente: a escada do tópico, o resumo lido e agendado e o
+   tópico desligado no cronograma. Uma vez só. */
+const REDACAO_OFICIAL = "Redação oficial";
+function migrarRedacaoOficial(){
+  if(E.redacaoOficialMovida) return false;
+  E.redacaoOficialMovida = true;
+  const velho = "redacao|" + REDACAO_OFICIAL, novo = "portugues|" + REDACAO_OFICIAL;
+  let mudou = false;
+  const renomear = obj => {
+    if(!obj) return;
+    Object.keys(obj).forEach(k=>{
+      if(k !== velho && k.indexOf(velho + "|") !== 0) return;
+      const nova = novo + k.slice(velho.length);
+      if(!(nova in obj)) obj[nova] = obj[k];
+      delete obj[k];
+      mudou = true;
+    });
+  };
+  renomear(E.escada); renomear(E.resumosLidos); renomear(E.resumosRevisao);
+  const fora = E.cronograma && E.cronograma.fora;
+  if(fora && Array.isArray(fora.redacao) && fora.redacao.indexOf(REDACAO_OFICIAL) >= 0){
+    fora.redacao = fora.redacao.filter(t=> t !== REDACAO_OFICIAL);
+    (fora.portugues = fora.portugues || []).push(REDACAO_OFICIAL);
+    mudou = true;
+  }
+  return mudou;
+}
 /* tira do que a conta segue o que não está liberado */
 function podarPorAcesso(acesso){
   if(!acesso) return;
