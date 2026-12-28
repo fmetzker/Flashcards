@@ -76,12 +76,15 @@
   },
   {
     "id": "redacao",
-    "nome": "Redação"
+    "nome": "Redação",
+    "guardada": true,
+    "_guardada": "Fora do app desde 28/12/2026, a pedido do Francisco: \"Exclua as matérias de redação e modelo de redação. Não está ajudando em nada\". O arquivo, a fila e os resumos ficam para poder voltar; nenhum id mudou. Ver CLAUDE.md, \"Matéria guardada\"."
   },
   {
     "id": "modelo-redacao",
     "nome": "Modelo de redação",
-    "avulsa": true
+    "guardada": true,
+    "_guardada": "Fora do app desde 28/12/2026, mesmo pedido da matéria redacao (era avulsa)."
   },
   {
     "id": "morfo-endocrino-renal",

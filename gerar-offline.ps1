@@ -27,7 +27,7 @@ $html = Join-Path $raiz 'index.html'
 # sequer olhar para ele — não há rede em file:// para autenticar.
 $arquivos = @('concursos.json', 'banco/materias.json', 'banco/indice-legado.json', 'supabase.json',
                 'banco/reescritas.json', 'banco/topicos.json', 'banco/requisitos.json', 'banco/glossario.json')
-$materias = [System.IO.File]::ReadAllText((Join-Path $dir 'materias.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+$materias = [System.IO.File]::ReadAllText((Join-Path $dir 'materias.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json | Where-Object { -not $_.guardada }
 foreach ($m in $materias) { $arquivos += "banco/$($m.id).json" }
 # resumos de estudo são opcionais: entra só o arquivo que existir
 foreach ($m in $materias) { if (Test-Path (Join-Path $dir "resumos\$($m.id).json")) { $arquivos += "banco/resumos/$($m.id).json" } }

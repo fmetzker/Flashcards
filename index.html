@@ -1156,7 +1156,11 @@ async function carregarConfig(){
   // só há uma opção no total: não há o que escolher, entra direto nela
   if(!E.concursos.length && CONCURSOS.length === 1) E.concursos = [CONCURSOS[0].id];
 
-  const mats = await pega("banco/materias.json");
+  /* "guardada": true tira a matéria do app inteiro (pedido do Francisco,
+     28/12: "Exclua as matérias de redação e modelo de redação"): some das
+     listas, da conta que a seguia como avulsa, do cronograma e do ranking,
+     mas o arquivo e o progresso dos cartões ficam para poder voltar */
+  const mats = (await pega("banco/materias.json")).filter(m=>!m.guardada);
   mats.forEach(m=>{ MATERIAS[m.id] = m; });
   ORDEM_MATERIAS = mats.map(m=>m.id);
   /* matérias que os cursos montam com tópicos dos arquivos (27/12, motor.js) */

@@ -234,6 +234,19 @@ no Safari do iPhone sem nenhuma etapa de compilação.
     (`testar.js`), que escolhe do `materias.json` na hora — escrever o nome
     de uma matéria no teste faz a exclusão dela travar o commit.
 
+    **Matéria guardada** (desde 28/12/2026, v378): `"guardada": true` em
+    `banco/materias.json` tira a matéria do app sem apagar nada. O boot
+    (`carregarConfig`), o `sw.js` e o `gerar-offline.ps1` pulam a entrada,
+    então ela some das listas (avulsas, Pessoas, painel), de quem a seguia
+    como avulsa, do cronograma e da ordem do modo uma por vez, e as questões
+    dela não contam no ranking (não estão em `porId` nem no índice do banco).
+    O arquivo, a fila em `requisitos.json`, `topicos.json`, os resumos e o
+    progresso de cada cartão no aparelho ficam, e nenhum id muda: tirar o
+    flag (e devolver a matéria aos blocos do curso) traz tudo de volta. O
+    validador barra curso que use matéria guardada e guardada que seja
+    avulsa, e segue conferindo enunciado e id repetidos contra ela. Hoje:
+    `redacao` e `modelo-redacao`, a pedido do Francisco.
+
     **Guardar é uma coisa, escrever é outra: cartão novo só entra em matéria
     ativa.** O que já existe fica intacto — corrigir alternativa, explicação,
     fonte ou `eo` de cartão de matéria inativa continua livre, é manutenção do
@@ -380,14 +393,11 @@ prova discursiva não tem questão objetiva e inventar uma quantidade violaria a
 regra 11. Na meta, `blocosDaMeta()` dá a ele o peso do MENOR bloco objetivo do
 mesmo concurso (a regra da avulsa). Fora dela, não existe: `aplicarFoco()`
 tira o bloco de `BLOCOS`, então ele não entra no simulado, na regra de
-aprovação nem no alerta de bloco fraco. Quem usa hoje é o GCM de Angra, com a
-matéria `redacao` (regras e critérios do item 15 do edital, texto
-dissertativo-argumentativo e Redação oficial, que o edital cobra em
-Português mas mora aqui para reunir a escrita formal num lugar só).
-O modelo de redação decorado (texto fixo, lacunas e curingas) **não** fica
-em `redacao`: desde 19/12 é a matéria avulsa `modelo-redacao`, a pedido dele.
-`migrarModeloRedacao()` (motor.js) faz, uma vez, quem estudava Redação passar
-a seguir a avulsa; os ids dos cartões não mudaram.
+aprovação nem no alerta de bloco fraco. Hoje nenhum curso tem: o GCM de Angra
+tinha o bloco `red` com a matéria `redacao`, e os dois saíram do app em
+28/12/2026, junto com a avulsa `modelo-redacao`, a pedido do Francisco
+("Exclua as matérias de redação e modelo de redação. Não está ajudando em
+nada"). Ver "Matéria guardada" e `_redacao` no GCM, que diz como voltar.
 
 **Uma conta pode seguir mais de um concurso ao mesmo tempo.** Duas noções
 que não podem ser confundidas:
@@ -821,8 +831,9 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   que vale MAIS que a média dos blocos da prova que dá a data dela
   (`cronPesada`; pontos = questões × `pontos`, e o bloco discursivo vale
   `notaMaxima`, no GCM a redação de 0 a 30) termina as novas `antecipa` dias
-  antes (padrão 10, ajustável): `cronFimDaMateria(m)`. No GCM: Específicos,
-  os dois Direitos e Redação terminam em 15/01; o resto em 25/01. Cada
+  antes (padrão 10, ajustável): `cronFimDaMateria(m)`. No GCM: Específicos
+  e os dois Direitos terminam em 15/01 (Redação também, até sair do app em
+  28/12); o resto em 25/01. Cada
   matéria segue no mesmo ritmo todo dia. Não dividir o dia pelo peso: isso
   jogava Raciocínio todo para a última semana.
 - **Um total só por dia (19/12).** A parte de cada matéria é sugestão; o dia

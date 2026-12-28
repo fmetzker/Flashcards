@@ -3,7 +3,7 @@
    mais questões), troque o número da VERSAO abaixo. É isso que faz o
    aparelho baixar o arquivo novo em vez de continuar servindo o antigo. */
 
-const VERSAO = "v377-ordem-e-ranking";
+const VERSAO = "v378-sem-redacao";
 const CACHE = "prova-enf-" + VERSAO;
 
 /* Cache do BANCO (tudo debaixo de ./banco/) é separado do cache do APP, e
@@ -69,7 +69,7 @@ self.addEventListener("install", evento => {
         .then(() => fetch("./banco/materias.json", { cache: "no-store" })
           .then(r => r.ok ? r.json() : Promise.reject(new Error("materias.json")))
           .catch(() => cache.match("./banco/materias.json").then(r => r.json())))
-        .then(materias => guardarSeFaltar(cache, materias.map(m => "./banco/" + m.id + ".json"))))
+        .then(materias => guardarSeFaltar(cache, materias.filter(m => !m.guardada).map(m => "./banco/" + m.id + ".json"))))
     ]).then(() => self.skipWaiting())
   );
 });

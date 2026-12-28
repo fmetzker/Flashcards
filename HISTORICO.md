@@ -17,6 +17,19 @@ que o código já diz não vem: some.
 
 ---
 
+## Redação e Modelo de redação saem do app (28/12, v378)
+
+Pedido do Francisco: "Exclua as matérias de redação e modelo de redação. Não
+está ajudando em nada". Em vez de apagar os arquivos (regra 12: excluir de vez
+é decisão dele, e ele pode querer voltar), as duas ganharam `"guardada": true`
+em materias.json, um flag novo que tira a matéria do app inteiro. Saíram com
+elas o bloco discursivo `red` do GCM (a prova de redação do edital continua,
+só não é estudada aqui) e a Redação oficial do recorte de Português da PRF,
+que morava no arquivo `redacao` (24 questões). Sem o bloco `red`, a média de
+pontos do GCM cai de 18,3 para 16, e as matérias "de mais peso" do
+cronograma continuam as mesmas (Específicos e os dois Direitos). Ninguém
+tinha acesso por matéria a elas na tabela `acessos`, então o banco não mudou.
+
 ## Ordem das matérias em página própria e setas no ranking (27/12, v377)
 
 Quatro pedidos do Francisco num recado: a ordem do modo uma matéria por vez

@@ -10,13 +10,13 @@ module.exports = function (APP, t) {
 
   t.grupo('cronograma — peso da prova (opção A)');
 
-  t.teste('pontos do bloco: questões × pontos, redação pela nota máxima do edital', async () => {
+  t.teste('pontos do bloco: questões × pontos', async () => {
     const c = gcm(); if (!c) return;
     const pts = id => APP.pontosDoBloco(c.blocos.find(b => b.id === id), c);
     t.igual(pts('esp'), 40, 'Específicos: 20 questões de 2 pontos');
     t.igual(pts('dir'), 20);
     t.igual(pts('lp'), 10);
-    t.igual(pts('red'), 30, 'redação de 0 a 30 (item 15.4)');
+    t.ok(!c.blocos.some(b => b.id === 'red'), 'redação saiu do app em 28/12 (pedido dele)');
   });
 
   t.teste('matéria de mais peso termina as novas antes; as outras até a data de sempre', async () => {
@@ -25,7 +25,7 @@ module.exports = function (APP, t) {
     cfg({});
     const cr = APP.cronogramaHoje();
     const fim = m => cr.linhas.find(l => l.m === m).fim;
-    ['guarda-municipal', 'direito-administrativo', 'direito-constitucional', 'redacao'].forEach(m => {
+    ['guarda-municipal', 'direito-administrativo', 'direito-constitucional'].forEach(m => {
       t.ok(APP.cronPesada(m), m + ' devia ser de mais peso');
       t.igual(fim(m), APP.somarDias(cr.fim, -10), m + ' termina 10 dias antes');
     });

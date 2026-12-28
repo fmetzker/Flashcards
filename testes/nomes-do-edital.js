@@ -19,7 +19,6 @@ module.exports = function (APP, t) {
     Object.keys(DO_EDITAL).forEach(m => t.igual(nome(m), DO_EDITAL[m], m));
     t.igual(nome('portugues'), 'Língua Portuguesa');
     t.igual(nome('guarda-municipal'), 'Guarda Civil Municipal de Angra dos Reis');
-    t.igual(nome('redacao'), 'Redação');
     t.ok(APP.BANCO.some(q => q.m === 'matematica'), 'o id da matéria não muda');
     t.ok(!APP.BANCO.some(q => q.m === 'Raciocínio Lógico-Matemático'));
   });

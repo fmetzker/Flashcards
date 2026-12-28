@@ -81,6 +81,8 @@ def materias_ativas():
     if os.path.exists(caminho):
         mats = json.load(open(caminho, encoding='utf-8'))
         ativas |= {m['id'] for m in mats if m.get('avulsa')}
+        # guardada (28/12): fora do app, mesmo que algo ainda a cite
+        ativas -= {m['id'] for m in mats if m.get('guardada')}
     return ativas
 
 
@@ -96,6 +98,21 @@ def carrega_banco():
         return None, fonte
     materias = json.load(open(caminho, encoding='utf-8'))
     nome_materia = {m['id']: m['nome'] for m in materias}
+
+    # Matéria guardada (pedido do Francisco, 28/12: "Exclua as matérias de
+    # redação e modelo de redação"): o app nem lê a entrada, então nenhum curso
+    # pode usar o arquivo e ela não pode ser avulsa ao mesmo tempo.
+    guardadas = {m['id'] for m in materias if m.get('guardada')}
+    for m in materias:
+        if m.get('guardada') and m.get('avulsa'):
+            erros.append(f"materias.json: '{m['id']}' está guardada e avulsa ao mesmo tempo")
+    if guardadas and os.path.exists(CONCURSOS):
+        for c in json.load(open(CONCURSOS, encoding='utf-8')).get('concursos', []):
+            usados = {mid for bl in c.get('blocos', []) for mid in bl.get('materias', [])}
+            usados |= {a for mc in (c.get('materias') or []) for a in (mc.get('de') or [])}
+            for mid in sorted(usados & guardadas):
+                erros.append(f"concurso [{c.get('id')}]: usa a matéria guardada '{mid}' "
+                             f"(guardada em materias.json tira a matéria do app)")
 
     B = []
     for m in materias:
@@ -361,7 +378,11 @@ def valida_concursos(B):
     # tudo que não cai naquela prova — o que interessa é quem não cai em prova
     # NENHUMA e não é avulsa declarada: é a matéria em que não se escreve
     # cartão novo (regra 12).
-    inativas = [m for m in nome_materia if m not in materias_ativas()]
+    guardadas = [m['id'] for m in materias if m.get('guardada')]
+    if guardadas:
+        avisos.append("matéria(s) guardada(s), fora do app (materias.json): " +
+                      ', '.join(f"{m} ({por_materia[m]} cartões)" for m in guardadas))
+    inativas = [m for m in nome_materia if m not in materias_ativas() and m not in guardadas]
     if inativas:
         detalhe = ', '.join(f"{m} ({por_materia[m]} cartões)" for m in inativas)
         avisos.append(f"{len(inativas)} matéria(s) sem concurso ativo nem avulsa declarada, mantidas "
