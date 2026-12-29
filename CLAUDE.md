@@ -897,7 +897,9 @@ tópicos para avançar"). Código: seção CRONOGRAMA do `motor.js`
   atual, também no "continuar estudando": se a trava dos tópicos segura a
   atual, as novas do dia param ali e a próxima não completa (v372, ele: "Está
   aparecendo questões novas de redação antes de concluir guarda municipal");
-  `novasQueFaltamHoje` conta só o que a trava abriu na atual.
+  o número de novas na tela (`novasQueFaltamHoje`) é a parte do dia INTEIRA,
+  não só o que já abriu (29/12, ele: "Estão muito poucas": no começo de Direito
+  Administrativo aparecia 3 num dia de 31; os outros abrem conforme acerta).
   **Aviso de matéria vista** (v373, ele: "Deixe um aviso quando visualizar
   uma matéria toda"): `materiasVistasNovas()` compara com `E.materiasVistas`
   (null = primeira olhada, só anota, no boot) e `checarMateriaVista()` mostra

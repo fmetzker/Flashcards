@@ -154,4 +154,20 @@ module.exports = function (APP, t) {
     cr = APP.cronogramaHoje();
     cr.linhas.filter(l => l.modo === 'prazo').forEach(l => t.ok(!l.naoFecha, `${l.m} não devia avisar na ordem das datas`));
   });
+  t.teste('a tela mostra as novas do dia inteiro, não só o que a trava já abriu (29/12)', async () => {
+    await APP.montar({ concursos: ['angra-gcm-2026'] });
+    cfg({ dataAlvo: daqui(33), modo: 'uma', ordem: ['direito-administrativo'] });
+    const cr = APP.cronogramaHoje();
+    const aberto = APP.montarLoteSessao('normal', null, new Set()).length;
+    t.ok(aberto < cr.resta, 'no começo da matéria só o primeiro degrau está aberto');
+    t.igual(APP.__ctx.novasQueFaltamHoje(), cr.resta);
+    /* acertando, a sessão se reabastece até a parte do dia */
+    const ja = new Set();
+    while (APP.cronogramaHoje().resta > 0) {
+      const lote = APP.montarLoteSessao('normal', null, ja).filter(id => !APP.E.cartoes[id]);
+      if (!lote.length) break;
+      lote.forEach(id => { ja.add(id); ver([id]); });
+    }
+    t.igual(ja.size, cr.cota, 'as novas anunciadas cabem no mesmo dia');
+  });
 };

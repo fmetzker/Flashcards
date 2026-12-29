@@ -2652,8 +2652,7 @@ function rodape(nome){
         x.onclick = ()=>iniciarSessao("normal");
         alvo.appendChild(x);
       } else {
-        /* a mesma conta do card: no modo uma matéria por vez, só o que a trava
-           já abriu na matéria atual (antes o botão dizia o total do dia) */
+        /* a mesma conta do card: a parte do dia inteira */
         const resta = novasQueFaltamHoje();
         b(resta>0 ? "Estudar "+resta+(resta === 1 ? " nova questão" : " novas questões")
           : (total>0 ? "Estudar" : "Estudar mesmo assim"), ()=>iniciarSessao("normal"), "verde");
@@ -3299,17 +3298,20 @@ function baseQueSegura(m){
 
 /* Novas questões que ainda faltam hoje pelo cronograma: a mesma conta do
    cartão "Cronograma de hoje" (0 em dia de folga ou depois do fim das novas).
-   Usada no cartão e no canto da tela de questão (pedido dele, 20/12). */
+   Usada no cartão, no botão e no canto da tela de questão (20/12).
+   É a parte do dia INTEIRA, não só o que a trava já abriu: os tópicos abrem
+   conforme a pessoa acerta, e a sessão se reabastece sozinha. Contar só o
+   aberto mostrava "3 novas" num dia de 31, no começo de uma matéria (29/12,
+   "Estão muito poucas"). Zera no modo uma por vez só quando não há nada
+   aberto na matéria atual nem revisão que possa abrir. */
 function novasQueFaltamHoje(cr){
   cr = cr || cronogramaHoje();
   if(cr.modo === "fim" || cr.folgaHoje) return 0;
-  /* uma matéria por vez: só a matéria atual dá cartão novo (a próxima não
-     completa o dia), então conta só o que a trava já abriu nela */
   if(cr.modoEstudo === "uma"){
     if(!cr.atual) return 0;
-    const plano = cronIdsNoPlano();
-    const abertas = fila().novas.filter(id=> plano.has(id) && porId[id] && porId[id].m === cr.atual).length;
-    return Math.max(0, Math.min(cr.resta, abertas));
+    const f = fila(), plano = cronIdsNoPlano();
+    const aberta = f.novas.some(id=> plano.has(id) && porId[id] && porId[id].m === cr.atual);
+    if(!aberta && !f.revisar.length) return 0;
   }
   return Math.max(0, cr.resta);
 }

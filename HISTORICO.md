@@ -17,6 +17,17 @@ que o código já diz não vem: some.
 
 ---
 
+## A tela mostra as novas do dia inteiro (29/12, v379)
+
+Pedido do Francisco: "Tem algo errado com a quantidade de questões novas de
+hoje. Estão muito poucas". No modo uma matéria por vez, no começo de Direito
+Administrativo, a tela mostrava 3 num dia de 31: desde a v372 o número contava
+só o que a trava dos tópicos já tinha aberto. A sessão já se reabastecia
+conforme ele acertava (3, 12, 16); só o número enganava. Agora ele é a parte
+do dia inteira.
+
+---
+
 ## Redação e Modelo de redação saem do app (28/12, v378)
 
 Pedido do Francisco: "Exclua as matérias de redação e modelo de redação. Não
