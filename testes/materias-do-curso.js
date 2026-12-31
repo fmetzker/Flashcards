@@ -35,12 +35,12 @@ module.exports = function (APP, t) {
     t.igual(APP.arquivosDe('portugues').join(), 'portugues');
   });
 
-  t.teste('só a PRF: os cartões contam nas matérias do edital, os mesmos 243 de antes mais 5 novos', async () => {
+  t.teste('só a PRF: os cartões contam nas matérias do edital, os mesmos 243 de antes mais 7 novos', async () => {
     await APP.montar({ concursos: ['prf'] });
     t.ok(!APP.BANCO.some(q => q.m === 'guarda-municipal'), 'nada fica na matéria da GCM');
     t.ok(APP.BANCO.filter(q => q.arq === 'guarda-municipal').every(q => DA_PRF.indexOf(q.m) >= 0), 'todo cartão do arquivo que entrou está numa matéria da PRF');
-    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 278, 'os 278 cartões dos tópicos da PRF');
-    t.igual(recortePrf().size, 248, 'mesmo recorte mais os 2 de homicídio culposo, os 2 de omissão e o de competência privativa');
+    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 280, 'os 280 cartões dos tópicos da PRF');
+    t.igual(recortePrf().size, 250, 'mesmo recorte mais os 2 de homicídio culposo, os 2 de omissão, o de competência privativa e os 2 de art. 310 x art. 309');
     t.igual(APP.porId['535a5348dd'], undefined, 'Estatuto Geral das Guardas, que a PRF não cobra, fica de fora');
     t.igual(APP.porId['b882e6b4b3'].m, 'legislacao-transito');
     t.igual(APP.porId['b882e6b4b3'].arq, 'guarda-municipal');
