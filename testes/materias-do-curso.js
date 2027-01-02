@@ -39,8 +39,8 @@ module.exports = function (APP, t) {
     await APP.montar({ concursos: ['prf'] });
     t.ok(!APP.BANCO.some(q => q.m === 'guarda-municipal'), 'nada fica na matéria da GCM');
     t.ok(APP.BANCO.filter(q => q.arq === 'guarda-municipal').every(q => DA_PRF.indexOf(q.m) >= 0), 'todo cartão do arquivo que entrou está numa matéria da PRF');
-    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 377, 'os cartões dos tópicos da PRF');
-    t.igual(recortePrf().size, 314, 'o recorte dos blocos da PRF');
+    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 398, 'os cartões dos tópicos da PRF');
+    t.igual(recortePrf().size, 328, 'o recorte dos blocos da PRF');
     t.igual(APP.porId['535a5348dd'], undefined, 'Estatuto Geral das Guardas, que a PRF não cobra, fica de fora');
     t.igual(APP.porId['b882e6b4b3'].m, 'legislacao-transito');
     t.igual(APP.porId['b882e6b4b3'].arq, 'guarda-municipal');
