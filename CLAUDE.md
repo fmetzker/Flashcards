@@ -694,6 +694,21 @@ são os mesmos: caixa, revisão, domínio, ranking, estatísticas e eventos são
 por `id`, e não sabem em que padrão a resposta saiu. O simulado é sempre
 múltipla escolha, porque reproduz a prova.
 
+## Modo gamer (desde a v381)
+
+Pedido do Francisco, 02/01/2027: um jogo em que, para continuar jogando, é
+preciso responder questões. "Siri no Cais" (seção MODO GAMER do
+`index.html`, arte desenhada no canvas): um toque pula o obstáculo; bateu,
+vêm 3 questões e o jogo só continua de onde parou com 2 certas (Sabia ou
+Chutei com a alternativa certa). As questões saem da fila do Estudar
+(`jogoLote`: revisão vencida, depois as novas do dia) e passam por
+`mostrarQuestao()`/`registrar()` no modo `"jogo"`, então contam no
+progresso. A dívida e o recorde ficam em `E.jogo`, só no aparelho.
+
+**Só o administrador vê** (`jogoLiberado()`: `SOU_APROVADOR`, guardado em
+`E.jogoLiberado` para valer sem internet). É corte de tela, como o resto do
+acesso: o código é público.
+
 ## Painel de desempenho
 
 Tela só para `aprovador` (`SOU_APROVADOR`, mesmo gate da tela Pessoas),
