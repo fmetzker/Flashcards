@@ -78,7 +78,7 @@ module.exports = function (APP, t) {
   t.teste('os cartões de Direito estão nas duas matérias novas, com o mesmo id', async () => {
     await APP.montar({ materias: ['direito-administrativo', 'direito-constitucional'] });
     t.ok(APP.BANCO.filter(q => q.m === 'direito-administrativo').length >= 119, 'nenhum cartão de Administrativo se perdeu');
-    t.igual(APP.BANCO.filter(q => q.m === 'direito-constitucional').length, 117);
+    t.igual(APP.BANCO.filter(q => q.m === 'direito-constitucional').length, 132);
     t.igual(APP.porId['190a9895a8'] && APP.porId['190a9895a8'].m, 'direito-constitucional', 'princípios fundamentais ficam em Constitucional');
     t.ok(!APP.BANCO.some(q => q.m === 'direito-adm-const'), 'nenhum ficou na matéria antiga');
   });

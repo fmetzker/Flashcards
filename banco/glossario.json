@@ -10,6 +10,12 @@
     "portugues"
   ],
   "siglas": {
+    "RHC": {
+      "nome": "Recurso em Habeas Corpus"
+    },
+    "ADC": {
+      "nome": "Ação Declaratória de Constitucionalidade"
+    },
     "Sisnama": {
       "nome": "Sistema Nacional do Meio Ambiente"
     },
@@ -479,6 +485,15 @@
       "esfera": "federal",
       "nome": "Lei Barbara Penna, tortura contra a mulher em violência doméstica",
       "ano": 2026
+    },
+    "Emenda Constitucional 142": {
+      "nome": "reforma da segurança pública",
+      "ano": 2026
+    },
+    "Decreto 3.551": {
+      "esfera": "federal",
+      "nome": "Registro de Bens Culturais de Natureza Imaterial",
+      "ano": 2000
     },
     "Lei 15.358": {
       "esfera": "federal",
