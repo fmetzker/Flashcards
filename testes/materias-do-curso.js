@@ -31,7 +31,7 @@ module.exports = function (APP, t) {
     t.ok(!prf.blocos.some(b => b.materias.indexOf('guarda-municipal') >= 0), 'nenhum bloco com guarda-municipal');
     DA_PRF.forEach(m => t.ok(APP.ehMateriaDoCurso(m), m + ' registrada'));
     t.igual(APP.MATERIAS['direito-penal'].nome, 'Direito Penal');
-    t.igual(APP.arquivosDe('direito-penal').join(), 'guarda-municipal');
+    t.igual(APP.arquivosDe('direito-penal').join(), (conc('prf').materias.find(m => m.id === 'direito-penal').de).join());
     t.igual(APP.arquivosDe('portugues').join(), 'portugues');
   });
 
@@ -39,8 +39,8 @@ module.exports = function (APP, t) {
     await APP.montar({ concursos: ['prf'] });
     t.ok(!APP.BANCO.some(q => q.m === 'guarda-municipal'), 'nada fica na matéria da GCM');
     t.ok(APP.BANCO.filter(q => q.arq === 'guarda-municipal').every(q => DA_PRF.indexOf(q.m) >= 0), 'todo cartão do arquivo que entrou está numa matéria da PRF');
-    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 398, 'os cartões dos tópicos da PRF');
-    t.igual(recortePrf().size, 328, 'o recorte dos blocos da PRF');
+    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 576, 'os cartões dos tópicos da PRF');
+    t.igual(recortePrf().size, 506, 'o recorte dos blocos da PRF');
     t.igual(APP.porId['535a5348dd'], undefined, 'Estatuto Geral das Guardas, que a PRF não cobra, fica de fora');
     t.igual(APP.porId['b882e6b4b3'].m, 'legislacao-transito');
     t.igual(APP.porId['b882e6b4b3'].arq, 'guarda-municipal');
@@ -64,7 +64,7 @@ module.exports = function (APP, t) {
     t.igual(new Set(ids).size, ids.length, 'nenhum cartão duas vezes no banco');
     if (gcm.data >= APP.hoje() && gcm.data < conc('prf').data) {
       t.ok(APP.BANCO.filter(q => q.arq === 'guarda-municipal').every(q => q.m === 'guarda-municipal'), 'a GCM, de prova antes, fica com eles');
-      t.ok(!APP.cronMaterias().some(b => DA_PRF.indexOf(b.m) >= 0), 'as da PRF ficam sem cartão e saem do plano');
+      t.ok(!APP.BANCO.some(q => DA_PRF.indexOf(q.m) >= 0 && ['guarda-municipal', 'direito-administrativo', 'direito-constitucional', 'informatica'].indexOf(q.arq) >= 0), 'nenhum cartão que a GCM também tem fica na matéria da PRF');
     }
     /* passada a prova da GCM, a PRF passa a pegar os tópicos dela */
     const data = gcm.data;

@@ -75,13 +75,22 @@ module.exports = function (APP, t) {
     /* "tópico com grafia errada some silenciosamente da sessão, que é pior
        que um erro" */
     await APP.montar({ concursos: APP.CONCURSOS.map(c => c.id) });
+    /* a meta parte o bloco por matéria mas guarda o recorte do bloco inteiro, e a
+       matéria do curso divide os tópicos do arquivo com o curso de prova antes */
+    const doBloco = (b, q) => {
+      const ms = new Set(b.materias);
+      APP.CONCURSOS.forEach(c => c.blocos.forEach(bl => {
+        if (bl.id === b.id.split('@')[0] && bl.materias.includes(b.materias[0])) bl.materias.forEach(m => ms.add(m));
+      }));
+      return [...ms].some(m => q.m === m || (APP.ehMateriaDoCurso(m) && APP.arquivosDe(m).includes(q.arq)));
+    };
     for (const b of APP.BLOCOS_META) {
       if (!b.topicos) continue;
       for (const tt of b.topicos) {
         const [tt0, ss] = tt.split('|');
         const existe = tt[0] === '#'
-          ? APP.BANCO.some(q => b.materias.includes(q.m) && q.id === tt.slice(1))
-          : APP.BANCO.some(q => b.materias.includes(q.m) && q.t === tt0
+          ? APP.BANCO.some(q => doBloco(b, q) && q.id === tt.slice(1))
+          : APP.BANCO.some(q => doBloco(b, q) && q.t === tt0
                                          && (ss === undefined || q.s === ss));
         t.ok(existe, `escopo de "${b.nome}" cita tópico/subtópico inexistente: "${tt}"`);
       }

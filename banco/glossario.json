@@ -7,9 +7,25 @@
     "informatica",
     "redacao",
     "modelo-redacao",
-    "portugues"
+    "portugues",
+    "prf"
   ],
   "siglas": {
+    "PBTC": {
+      "nome": "peso bruto total combinado"
+    },
+    "PBT": {
+      "nome": "peso bruto total"
+    },
+    "AET": {
+      "nome": "Autorização Especial de Trânsito"
+    },
+    "JARI": {
+      "nome": "Junta Administrativa de Recursos de Infrações"
+    },
+    "DNA": {
+      "nome": "ácido desoxirribonucleico"
+    },
     "RHC": {
       "nome": "Recurso em Habeas Corpus"
     },
@@ -500,6 +516,191 @@
       "local": "Angra dos Reis",
       "nome": "mudou o prazo de posse do estatuto dos servidores",
       "ano": 2009
+    },
+    "Lei 5.970": {
+      "esfera": "federal",
+      "nome": "remoção em acidente de trânsito",
+      "ano": 1973
+    },
+    "Lei 14.599": {
+      "esfera": "federal",
+      "nome": "mudanças no Código de Trânsito Brasileiro",
+      "ano": 2023
+    },
+    "Lei 15.153": {
+      "esfera": "federal",
+      "nome": "mudanças no Código de Trânsito Brasileiro",
+      "ano": 2025
+    },
+    "Lei 15.428": {
+      "esfera": "federal",
+      "nome": "renovação automática da habilitação",
+      "ano": 2026
+    },
+    "Lei 15.503": {
+      "esfera": "federal",
+      "nome": "mudanças no Código de Trânsito Brasileiro",
+      "ano": 2026
+    },
+    "Lei 12.037": {
+      "esfera": "federal",
+      "nome": "Lei da Identificação Criminal",
+      "ano": 2009
+    },
+    "Lei 13.718": {
+      "esfera": "federal",
+      "nome": "importunação sexual e outros crimes sexuais",
+      "ano": 2018
+    },
+    "Lei 14.562": {
+      "esfera": "federal",
+      "nome": "adulteração de sinal identificador de veículo",
+      "ano": 2023
+    },
+    "Lei 15.160": {
+      "esfera": "federal",
+      "nome": "violência sexual contra a mulher: atenuante e prescrição",
+      "ano": 2025
+    },
+    "Lei 15.295": {
+      "esfera": "federal",
+      "nome": "coleta de perfil genético",
+      "ano": 2025
+    },
+    "Lei 15.353": {
+      "esfera": "federal",
+      "nome": "estupro de vulnerável",
+      "ano": 2026
+    },
+    "Lei 15.438": {
+      "esfera": "federal",
+      "nome": "prazo de queixa e representação na violência doméstica",
+      "ano": 2026
+    },
+    "Lei 5.553": {
+      "esfera": "federal",
+      "nome": "retenção de documentos de identificação",
+      "ano": 1968
+    },
+    "Lei 12.850": {
+      "esfera": "federal",
+      "nome": "Lei das Organizações Criminosas",
+      "ano": 2013
+    },
+    "Lei 15.245": {
+      "esfera": "federal",
+      "nome": "obstrução de ações contra o crime organizado",
+      "ano": 2025
+    },
+    "Decreto 1.655": {
+      "esfera": "federal",
+      "nome": "competências da Polícia Rodoviária Federal",
+      "ano": 1995
+    },
+    "Lei 8.072": {
+      "esfera": "federal",
+      "nome": "Lei dos Crimes Hediondos",
+      "ano": 1990
+    },
+    "Lei 11.343": {
+      "esfera": "federal",
+      "nome": "Lei de Drogas",
+      "ano": 2006
+    },
+    "Lei 7.210": {
+      "esfera": "federal",
+      "nome": "Lei de Execução Penal",
+      "ano": 1984
+    },
+    "Lei 7.960": {
+      "esfera": "federal",
+      "nome": "Lei da Prisão Temporária",
+      "ano": 1989
+    },
+    "Decreto 11.348": {
+      "esfera": "federal",
+      "nome": "estrutura do Ministério da Justiça",
+      "ano": 2023
+    },
+    "Resolução CONTRAN 36": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 1998
+    },
+    "Resolução CONTRAN 508": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2014
+    },
+    "Resolução CONTRAN 525": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2015
+    },
+    "Resolução CONTRAN 723": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2018
+    },
+    "Resolução CONTRAN 798": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2020
+    },
+    "Resolução CONTRAN 810": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2020
+    },
+    "Resolução CONTRAN 882": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2021
+    },
+    "Resolução CONTRAN 909": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 938": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 945": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 946": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 955": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 960": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 969": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 970": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 985": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 989": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 994": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2023
+    },
+    "Resolução CONTRAN 1.020": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2025
+    },
+    "Resolução CONTRAN 1.031": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2026
     },
     "Lei 15.358": {
       "esfera": "federal",

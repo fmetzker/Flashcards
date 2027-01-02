@@ -461,42 +461,47 @@
         {
           "id": "legislacao-transito",
           "nome": "Legislação de Trânsito",
-          "de": ["guarda-municipal"],
+          "de": ["guarda-municipal", "prf"],
           "topicos": [
-            "Trânsito"
+            "Trânsito",
+            "Sistema Nacional de Trânsito", "Normas gerais de circulação e conduta", "Veículos, registro e licenciamento", "Habilitação de condutores", "Infrações, penalidades e medidas administrativas", "Crimes de trânsito", "Acidentes e Lei 5.970", "Resoluções do CONTRAN"
           ]
         },
         {
           "id": "direito-penal",
           "nome": "Direito Penal",
-          "de": ["guarda-municipal"],
+          "de": ["guarda-municipal", "prf"],
           "topicos": [
             "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Imputabilidade e concurso de pessoas", "Crimes contra a pessoa", "Crimes contra o patrimônio",
-            "Crimes contra a Administração Pública"
+            "Crimes contra a Administração Pública",
+            "Princípios penais", "Erro de tipo e de proibição", "Punibilidade", "Crimes contra a dignidade sexual", "Crimes contra a incolumidade pública", "Crimes contra a fé pública"
           ]
         },
         {
           "id": "direito-processual-penal",
           "nome": "Direito Processual Penal",
-          "de": ["guarda-municipal"],
+          "de": ["guarda-municipal", "prf"],
           "topicos": [
-            "Inquérito policial", "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas"
+            "Inquérito policial", "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas",
+            "Ação penal", "Provas no processo penal", "Identificação criminal"
           ]
         },
         {
           "id": "legislacao-especial",
           "nome": "Legislação Especial",
-          "de": ["guarda-municipal"],
+          "de": ["guarda-municipal", "prf"],
           "topicos": [
-            "Estatuto da Criança e do Adolescente", "Estatuto do Desarmamento", "Abuso de autoridade", "Crimes ambientais", "Juizados Especiais", "Proibição da tortura"
+            "Estatuto da Criança e do Adolescente", "Estatuto do Desarmamento", "Abuso de autoridade", "Crimes ambientais", "Juizados Especiais", "Proibição da tortura",
+            "Lei de Drogas", "Crimes hediondos", "Organização criminosa", "Documento de identificação", "Competências da PRF"
           ]
         },
         {
           "id": "direitos-humanos",
           "nome": "Direitos Humanos e Cidadania",
-          "de": ["guarda-municipal"],
+          "de": ["guarda-municipal", "prf"],
           "topicos": [
-            "Teoria geral dos direitos humanos", "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica"
+            "Teoria geral dos direitos humanos", "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica",
+            "Direitos humanos na Constituição"
           ]
         }
       ],
@@ -612,7 +617,8 @@
             "#b882e6b4b3", "#b4dc8665a0", "#0a3dadbbb9", "#9977e460f6", "#d06ea01482", "#2263457c48", "#b118edb9b0",
             "#74ced1c7be", "#24cd98cf68", "#05221b0cc3", "#f28e056362", "#e384e3ebbe", "#845ff0b20d",
             "#c9d7120236", "#74d0b44f8c", "#b2d4ac6480", "#74f054b451", "#38faa7c807", "#e5b93e5482",
-            "#0ee71d19e8", "#a2fe84739f", "#a6adae065c", "#dbface5214", "#e34c54e4b5", "#0c2dfeb30d", "#b8d0b60553"
+            "#0ee71d19e8", "#a2fe84739f", "#a6adae065c", "#dbface5214", "#e34c54e4b5", "#0c2dfeb30d", "#b8d0b60553",
+            "Sistema Nacional de Trânsito", "Normas gerais de circulação e conduta", "Veículos, registro e licenciamento", "Habilitação de condutores", "Infrações, penalidades e medidas administrativas", "Crimes de trânsito", "Acidentes e Lei 5.970", "Resoluções do CONTRAN"
           ],
           "_topicos": "Bloco II de 2021 (Legislação de Trânsito, 30 itens, 56 a 85). Entra o CTB que o banco tem, sem a Resolução CONTRAN 996/2023, que não está na lista de resoluções de 2021, nem as 3 questões do art. 24 (competências do Município), escritas para a GCM. Sem cartões ainda: Lei 5.970/1973 e as resoluções do CONTRAN de 2021."
         },
@@ -624,7 +630,9 @@
           "topicos": [
             "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Crimes contra a pessoa", "Crimes contra o patrimônio", "Crimes contra a Administração Pública",
             "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas", "#81e0a7571f", "#bdbe33784e",
-            "#246119993f", "#b9473f4905", "#89cae660ce", "#3fc8275515", "#7ecb469cb4"
+            "#246119993f", "#b9473f4905", "#89cae660ce", "#3fc8275515", "#7ecb469cb4",
+            "Princípios penais", "Erro de tipo e de proibição", "Punibilidade", "Crimes contra a dignidade sexual", "Crimes contra a incolumidade pública", "Crimes contra a fé pública",
+            "Ação penal", "Provas no processo penal", "Identificação criminal"
           ],
           "_topicos": "Bloco III de 2021: Noções de Direito Penal e Direito Processual Penal, cobrados juntos no caderno (10 itens, 100 a 109). Penal: aplicação da lei penal, fato típico, ilicitude, imputabilidade e crimes contra a pessoa, o patrimônio e a Administração Pública (concurso de pessoas fica de fora). Processual: diligências do art. 6º do CPP, cadeia de custódia (preservação do local), busca, prisão em flagrante e algemas. Sem cartões ainda: crimes contra a dignidade sexual, a incolumidade e a fé pública, erro de tipo e de proibição, ação penal, provas em geral."
         },
@@ -638,7 +646,8 @@
             "#87eee7b582", "#962f64adab", "#28e54339b6", "#4db7ba348a", "#10de582c36", "#75d71ac90c",
             "#f68101ba64", "#e0f623ddb4", "#bce2721aa1", "#2ac1c3479e", "#dfd90b0fd6", "#3b9e48bd3e",
             "#60c4f96297", "#fb39387609", "#c6bd96f9c7", "#d2cf29c56c", "#0cbdc50127", "#b140c59141",
-            "#1dc2e16beb", "#7ff45b8060"
+            "#1dc2e16beb", "#7ff45b8060",
+            "Lei de Drogas", "Crimes hediondos", "Organização criminosa", "Documento de identificação", "Competências da PRF"
           ],
           "_topicos": "Bloco III de 2021 (Legislação Especial, 6 itens, 110 a 115): ECA, Juizados Especiais (TCO), tortura, abuso de autoridade, crimes do Estatuto do Desarmamento (cap. IV) e da Lei 9.605/1998 (sem a infração administrativa do cap. VI). O SUSP (Lei 13.675/2018) também é daqui, mas os cartões dele moram em Direito Constitucional. Sem cartões ainda: identificação criminal, crimes hediondos, drogas e organização criminosa."
         },
@@ -648,7 +657,8 @@
           "questoes": 5,
           "materias": ["direitos-humanos"],
           "topicos": [
-            "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica", "#0457dbde62", "#321469e958", "#52a516ea8d", "#dd4b800322"
+            "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica", "#0457dbde62", "#321469e958", "#52a516ea8d", "#dd4b800322",
+            "Direitos humanos na Constituição"
           ],
           "_topicos": "Bloco III de 2021 (Direitos Humanos e Cidadania, 5 itens, 116 a 120): direitos humanos na Constituição e nos tratados, Declaração Universal e Pacto de São José da Costa Rica."
         },
