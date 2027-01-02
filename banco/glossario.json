@@ -702,6 +702,251 @@
       "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
       "ano": 2026
     },
+    "Decreto 1.171": {
+      "esfera": "federal",
+      "nome": "Código de Ética do Servidor Público Civil Federal",
+      "ano": 1994
+    },
+    "Decreto 6.029": {
+      "esfera": "federal",
+      "nome": "Sistema de Gestão da Ética",
+      "ano": 2007
+    },
+    "Decreto 7.203": {
+      "esfera": "federal",
+      "nome": "proibição do nepotismo",
+      "ano": 2010
+    },
+    "Decreto 9.203": {
+      "esfera": "federal",
+      "nome": "política de governança pública",
+      "ano": 2017
+    },
+    "Lei 12.527": {
+      "esfera": "federal",
+      "nome": "Lei de Acesso à Informação",
+      "ano": 2011
+    },
+    "Lei 12.813": {
+      "esfera": "federal",
+      "nome": "Lei de Conflito de Interesses",
+      "ano": 2013
+    },
+    "Lei 9.985": {
+      "esfera": "federal",
+      "nome": "Sistema Nacional de Unidades de Conservação",
+      "ano": 2000
+    },
+    "Decreto 10.889": {
+      "esfera": "federal",
+      "nome": "transparência de agendas e conflito de interesses",
+      "ano": 2021
+    },
+    "Lei 15.190": {
+      "esfera": "federal",
+      "nome": "Lei Geral do Licenciamento Ambiental",
+      "ano": 2025
+    },
+    "Lei 13.089": {
+      "esfera": "federal",
+      "nome": "Estatuto da Metrópole",
+      "ano": 2015
+    },
+    "Lei 6.634": {
+      "esfera": "federal",
+      "nome": "faixa de fronteira",
+      "ano": 1979
+    },
+    "Lei 14.133": {
+      "esfera": "federal",
+      "nome": "Lei de Licitações e Contratos",
+      "ano": 2021
+    },
+    "Lei 9.654": {
+      "esfera": "federal",
+      "nome": "carreira de Policial Rodoviário Federal",
+      "ano": 1998
+    },
+    "Lei 12.855": {
+      "esfera": "federal",
+      "nome": "indenização por localidade estratégica",
+      "ano": 2013
+    },
+    "Lei 13.712": {
+      "esfera": "federal",
+      "nome": "indenização por flexibilização do repouso",
+      "ano": 2018
+    },
+    "Lei 10.741": {
+      "esfera": "federal",
+      "nome": "Estatuto da Pessoa Idosa",
+      "ano": 2003
+    },
+    "Decreto 8.282": {
+      "esfera": "federal",
+      "nome": "estrutura da carreira de Policial Rodoviário Federal",
+      "ano": 2014
+    },
+    "Emenda Constitucional 131": {
+      "nome": "dupla nacionalidade",
+      "ano": 2023
+    },
+    "Emenda Constitucional 141": {
+      "nome": "redução da jornada de trabalho",
+      "ano": 2026
+    },
+    "Lei 8.080": {
+      "esfera": "federal",
+      "nome": "Lei Orgânica da Saúde",
+      "apelido": "organização do Sistema Único de Saúde",
+      "ano": 1990
+    },
+    "Lei 8.142": {
+      "esfera": "federal",
+      "nome": "participação da comunidade na gestão do SUS",
+      "apelido": "participação da comunidade",
+      "ano": 1990
+    },
+    "Lei 8.213": {
+      "esfera": "federal",
+      "nome": "benefícios da Previdência Social",
+      "ano": 1991
+    },
+    "Lei 7.498": {
+      "esfera": "federal",
+      "nome": "exercício da enfermagem",
+      "ano": 1986
+    },
+    "Lei 10.216": {
+      "esfera": "federal",
+      "nome": "proteção e direitos das pessoas com transtornos mentais",
+      "apelido": "saúde mental",
+      "ano": 2001
+    },
+    "Lei 11.350": {
+      "esfera": "federal",
+      "nome": "agentes comunitários de saúde e de combate às endemias",
+      "apelido": "Agente Comunitário de Saúde",
+      "ano": 2006
+    },
+    "Lei 11.634": {
+      "esfera": "federal",
+      "nome": "direito da gestante à vinculação à maternidade",
+      "apelido": "vinculação prévia à maternidade",
+      "ano": 2007
+    },
+    "Lei 6.259": {
+      "esfera": "federal",
+      "nome": "vigilância epidemiológica e Programa Nacional de Imunizações",
+      "apelido": "vigilância epidemiológica",
+      "ano": 1975
+    },
+    "Lei 8.689": {
+      "esfera": "federal",
+      "nome": "extinção do INAMPS",
+      "apelido": "INAMPS",
+      "ano": 1993
+    },
+    "Lei 9.263": {
+      "esfera": "federal",
+      "nome": "planejamento familiar",
+      "ano": 1996
+    },
+    "Lei 9.656": {
+      "esfera": "federal",
+      "nome": "Lei dos Planos de Saúde",
+      "apelido": "saúde suplementar",
+      "ano": 1998
+    },
+    "Lei 9.961": {
+      "esfera": "federal",
+      "nome": "criação da Agência Nacional de Saúde Suplementar",
+      "apelido": "ANS",
+      "ano": 2000
+    },
+    "Lei 9.966": {
+      "esfera": "federal",
+      "nome": "Lei do Óleo",
+      "ano": 2000
+    },
+    "Lei 9.537": {
+      "esfera": "federal",
+      "nome": "Lei de Segurança do Tráfego Aquaviário",
+      "apelido": "LESTA",
+      "ano": 1997
+    },
+    "Lei 2.180": {
+      "esfera": "federal",
+      "nome": "Lei do Tribunal Marítimo",
+      "apelido": "Tribunal Marítimo",
+      "ano": 1954
+    },
+    "Lei 8.617": {
+      "esfera": "federal",
+      "nome": "mar territorial, zona econômica exclusiva e plataforma continental",
+      "apelido": "Águas Jurisdicionais",
+      "ano": 1993
+    },
+    "Decreto 7.508": {
+      "esfera": "federal",
+      "nome": "regulamenta a Lei 8.080/1990",
+      "apelido": "regiões de saúde",
+      "ano": 2011
+    },
+    "Decreto 9.758": {
+      "esfera": "federal",
+      "nome": "formas de tratamento na administração pública federal",
+      "apelido": "formas de tratamento",
+      "ano": 2019
+    },
+    "Emenda Constitucional 29": {
+      "nome": "recursos mínimos para a saúde",
+      "ano": 2000
+    },
+    "Portaria 122": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2011
+    },
+    "Portaria 198": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2004
+    },
+    "Portaria 2.436": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2017
+    },
+    "Portaria 2.761": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2013
+    },
+    "Portaria 4.279": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2010
+    },
+    "Portaria 5.350": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2024
+    },
+    "Portaria GM/MS 5.350": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2024
+    },
+    "Portaria GM/MS 1.944": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2009
+    },
+    "Portaria GM/MS 2.048": {
+      "modelo": "Portaria federal nº {n} do Ministério da Saúde",
+      "ano": 2002
+    },
+    "Resolução CNS 453": {
+      "modelo": "Resolução federal nº {n} do Conselho Nacional de Saúde",
+      "ano": 2012
+    },
+    "Resolução COFEN 736": {
+      "modelo": "Resolução federal nº {n} do Conselho Federal de Enfermagem",
+      "ano": 2024
+    },
     "Lei 15.358": {
       "esfera": "federal",
       "nome": "marco legal do combate ao crime organizado",

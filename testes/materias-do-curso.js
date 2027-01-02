@@ -8,7 +8,7 @@
    a fila da matéria do curso e as chaves pelo arquivo. */
 module.exports = function (APP, t) {
 
-  const DA_PRF = ['legislacao-transito', 'direito-penal', 'direito-processual-penal', 'legislacao-especial', 'direitos-humanos'];
+  const DA_PRF = ['legislacao-transito', 'direito-penal', 'direito-processual-penal', 'legislacao-especial', 'direitos-humanos', 'etica-cidadania', 'geopolitica', 'informatica-prf', 'fisica-prf', 'direito-administrativo-prf', 'direito-constitucional-prf'];
   const conc = id => APP.CONCURSOS.find(c => c.id === id);
   /* os 243 cartões que a PRF cobrava pelo bloco antigo (recorte de
      guarda-municipal), contados pelo recorte dos blocos novos, mais os 2 de
@@ -39,8 +39,8 @@ module.exports = function (APP, t) {
     await APP.montar({ concursos: ['prf'] });
     t.ok(!APP.BANCO.some(q => q.m === 'guarda-municipal'), 'nada fica na matéria da GCM');
     t.ok(APP.BANCO.filter(q => q.arq === 'guarda-municipal').every(q => DA_PRF.indexOf(q.m) >= 0), 'todo cartão do arquivo que entrou está numa matéria da PRF');
-    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 576, 'os cartões dos tópicos da PRF');
-    t.igual(recortePrf().size, 506, 'o recorte dos blocos da PRF');
+    t.igual(APP.BANCO.filter(q => DA_PRF.indexOf(q.m) >= 0).length, 1004, 'os cartões dos tópicos da PRF');
+    t.igual(recortePrf().size, 907, 'o recorte dos blocos da PRF');
     t.igual(APP.porId['535a5348dd'], undefined, 'Estatuto Geral das Guardas, que a PRF não cobra, fica de fora');
     t.igual(APP.porId['b882e6b4b3'].m, 'legislacao-transito');
     t.igual(APP.porId['b882e6b4b3'].arq, 'guarda-municipal');

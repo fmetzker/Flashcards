@@ -503,6 +503,54 @@
             "Teoria geral dos direitos humanos", "Declaração Universal dos Direitos Humanos", "Pacto de São José da Costa Rica",
             "Direitos humanos na Constituição"
           ]
+        },
+        {
+          "id": "etica-cidadania",
+          "nome": "Ética e Cidadania",
+          "de": ["prf"],
+          "topicos": [
+            "Ética e moral", "Ética no serviço público federal", "Transparência, conflito de interesses e nepotismo"
+          ]
+        },
+        {
+          "id": "geopolitica",
+          "nome": "Geopolítica",
+          "de": ["prf"],
+          "topicos": [
+            "Território e organização do Brasil", "População e urbanização", "Economia, indústria e agronegócio", "Transportes e infraestrutura", "Biomas e gestão ambiental"
+          ]
+        },
+        {
+          "id": "informatica-prf",
+          "nome": "Informática (PRF)",
+          "de": ["informatica", "prf"],
+          "topicos": [
+            "Internet, correio eletrônico e nuvem", "Hardware, software e armazenamento", "Windows 10 e 11", "Segurança da informação", "Redes sociais, colaboração e acesso remoto", "Transformação digital"
+          ]
+        },
+        {
+          "id": "fisica-prf",
+          "nome": "Física (PRF)",
+          "de": ["fisica", "prf"],
+          "topicos": [
+            "Dinâmica", "Cinemática", "Movimento circular", "Quantidade de movimento e colisões"
+          ]
+        },
+        {
+          "id": "direito-administrativo-prf",
+          "nome": "Direito Administrativo (PRF)",
+          "de": ["direito-administrativo", "prf"],
+          "topicos": [
+            "Agentes públicos", "Princípios da Administração Pública", "Poderes administrativos", "Atos administrativos", "Poder de polícia", "Abuso de poder", "Organização da Administração Pública", "Responsabilidade civil do Estado", "Licitações", "Controle da Administração Pública", "Servidores federais (Lei 8.112)", "Carreira de Policial Rodoviário Federal"
+          ]
+        },
+        {
+          "id": "direito-constitucional-prf",
+          "nome": "Direito Constitucional (PRF)",
+          "de": ["direito-constitucional", "prf"],
+          "topicos": [
+            "Direitos e deveres individuais e coletivos", "Organização político-administrativa", "Segurança pública na Constituição", "Atividades nucleares", "Patrimônio cultural e meio ambiente", "Sistema Único de Segurança Pública", "Poder constituinte", "Direitos sociais, nacionalidade e direitos políticos", "Poder Executivo", "Competências da União", "Ordem social"
+          ]
         }
       ],
       "blocos": [
@@ -589,10 +637,11 @@
           "nome": "Informática",
           "questoes": 7,
           "materias": [
-            "informatica"
+            "informatica-prf"
           ],
           "topicos": [
-            "Windows 10 e 11", "Internet, correio eletrônico e nuvem", "Segurança da informação", "#6e28b43451"
+            "Windows 10 e 11", "Internet, correio eletrônico e nuvem", "Segurança da informação", "#6e28b43451",
+            "Redes sociais, colaboração e acesso remoto", "Transformação digital"
           ],
           "_topicos": "Edital nº 1/2021 – PRF, Informática: internet e intranet, navegação, correio, busca, redes sociais e ferramentas colaborativas, noções de sistema operacional (Windows), transformação digital, segurança (vírus, worms, phishing, antivírus, firewall, VPN) e computação na nuvem. Entram Windows, Internet/correio/nuvem, Segurança da informação e o cartão que diferencia sistema operacional de aplicativo. Ficam fora editor de texto e planilha, hardware e LGPD, que o programa não cita. Transformação digital (IoT, big data, IA) ainda não tem cartões. As 7 questões são as do caderno de 2021 (itens 33 a 39)."
         },
@@ -601,12 +650,25 @@
           "nome": "Física",
           "questoes": 5,
           "materias": [
-            "fisica"
+            "fisica-prf"
           ],
           "topicos": [
-            "Dinâmica"
+            "Dinâmica",
+            "Cinemática", "Movimento circular", "Quantidade de movimento e colisões"
           ],
           "_topicos": "Edital nº 1/2021 – PRF, Física: cinemática, movimento circular, leis de Newton, trabalho, potência, energias, atrito, conservação de energia, quantidade de movimento, impulso e colisões. Entra só Dinâmica (Newton, atrito, força centrípeta, trabalho, potência e energia). O resto da Física do banco (estática, fluidos, termodinâmica, ondas, eletricidade) fica de fora. Cinemática, quantidade de movimento e colisões ainda não têm cartões. As 5 questões são as do caderno de 2021 (itens 40 a 44)."
+        },
+        {
+          "id": "eti",
+          "nome": "Ética e Cidadania",
+          "questoes": 6,
+          "materias": ["etica-cidadania"]
+        },
+        {
+          "id": "geo",
+          "nome": "Geopolítica",
+          "questoes": 5,
+          "materias": ["geopolitica"]
         },
         {
           "id": "trn",
@@ -667,14 +729,16 @@
           "nome": "Direito Administrativo e Constitucional",
           "questoes": 14,
           "materias": [
-            "direito-administrativo",
-            "direito-constitucional"
+            "direito-administrativo-prf",
+            "direito-constitucional-prf"
           ],
           "topicos": [
             "Organização da Administração Pública", "Princípios da Administração Pública", "Poderes administrativos", "Poder de polícia", "Abuso de poder", "Atos administrativos",
             "Agentes públicos", "Responsabilidade civil do Estado", "Direitos e deveres individuais e coletivos", "Segurança pública na Constituição", "Sistema Único de Segurança Pública", "#990c5191b8",
             "#2b6b492f5f", "#ae37ede783", "#031f5ba25a", "#e9841f0cb7", "#f55a813bbd", "#247ff1dfd8",
-            "#9f0f49f2aa", "#cf12d559f4", "#0a6a80992b", "#e6bb5d0e9f", "#e1c2d9dc18", "#e3d817a8b2"
+            "#9f0f49f2aa", "#cf12d559f4", "#0a6a80992b", "#e6bb5d0e9f", "#e1c2d9dc18", "#e3d817a8b2",
+            "Licitações", "Controle da Administração Pública", "Servidores federais (Lei 8.112)", "Carreira de Policial Rodoviário Federal",
+            "Poder constituinte", "Direitos sociais, nacionalidade e direitos políticos", "Poder Executivo", "Competências da União", "Ordem social"
           ],
           "_topicos": "Bloco III de 2021: Direito Administrativo (5 itens, 86 a 90, mais 2 da carreira de PRF, 91 e 92) e Direito Constitucional (7, 93 a 99). Administrativo: organização (centralização, desconcentração, direta e indireta), atos, agentes públicos, poderes e abuso de poder, responsabilidade civil e regime jurídico-administrativo (princípios). Constitucional: direitos e deveres fundamentais, competências da União (arts. 21 a 23), defesa do Estado e segurança pública (art. 144) e meio ambiente (art. 225). O SUSP (Lei 13.675/2018) é da Legislação Especial, mas os cartões dele moram aqui. Ficam fora o que é só da GCM (regime jurídico de Angra, Livro Azul, legislação nuclear, Município) e o que o programa não cita (bens públicos, improbidade, princípios fundamentais, patrimônio cultural). Sem cartões ainda: licitação, controle da Administração, Lei 8.112/1990, carreira de PRF, poder constituinte, Poder Executivo, Forças Armadas e o resto da ordem social. Ética e Cidadania (6 itens) e Geopolítica (5) não têm matéria no app."
         }
