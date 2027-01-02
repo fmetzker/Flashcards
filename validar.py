@@ -133,7 +133,7 @@ def carrega_banco():
     # arquivo de matéria que não está no materias.json passaria despercebido
     for nome in sorted(os.listdir(BANCO_DIR)):
         base = os.path.splitext(nome)[0]
-        if not nome.endswith('.json') or base in ('materias', 'indice-legado', 'reescritas', 'topicos', 'requisitos', 'glossario'):
+        if not nome.endswith('.json') or base in ('materias', 'indice-legado', 'reescritas', 'topicos', 'requisitos', 'glossario', 'versao'):
             continue
         if base not in nome_materia:
             erros.append(f"banco/{nome} não corresponde a nenhuma matéria de materias.json")
@@ -1666,6 +1666,34 @@ def carrega_patches(B, caminho):
     return B
 
 
+def grava_versao():
+    """banco/versao.json: impressão de cada arquivo de dados. O app compara com
+    o que leu e avisa quando chega questão nova (index.html, AVISO DE QUESTÕES
+    NOVAS). É SHA-1 do texto sem \\r, 10 hex, igual ao impressao() de lá."""
+    with open(os.path.join(BANCO_DIR, 'materias.json'), encoding='utf-8-sig') as f:
+        guardadas = {m['id'] + '.json' for m in json.load(f) if m.get('guardada')}
+    nomes = ['concursos.json']
+    for pasta in ('banco', 'banco/resumos'):
+        for nome in os.listdir(os.path.join(os.path.dirname(BANCO_DIR), pasta)):
+            if nome.endswith('.json') and nome not in guardadas and nome != 'versao.json':
+                nomes.append(pasta + '/' + nome)
+    arquivos = {}
+    for nome in sorted(nomes):
+        with open(os.path.join(os.path.dirname(BANCO_DIR), nome), 'rb') as f:
+            texto = f.read().decode('utf-8-sig').replace('\r', '')
+        arquivos[nome] = hashlib.sha1(texto.encode('utf-8')).hexdigest()[:10]
+    novo = json.dumps({'arquivos': arquivos}, indent=1) + '\n'
+    destino = os.path.join(BANCO_DIR, 'versao.json')
+    antigo = None
+    if os.path.exists(destino):
+        with open(destino, encoding='utf-8') as f:
+            antigo = f.read().replace('\r', '')
+    if novo != antigo:
+        with open(destino, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(novo)
+        print("banco/versao.json atualizado: inclua no mesmo commit.")
+
+
 def main():
     B, fonte = carrega_banco()
     if B is None:
@@ -1729,6 +1757,9 @@ def main():
             print(f"... e mais {len(erros)-40} erros")
         print(f"\n{len(erros)} erro(s). Não publicar.")
         sys.exit(1)
+    # rascunho e patches só existem em memória: a impressão é do que está no disco
+    if '--rascunho' not in sys.argv and '--patches' not in sys.argv:
+        grava_versao()
     print("Sem erros. Pode publicar.")
 
 

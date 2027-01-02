@@ -108,6 +108,12 @@ no Safari do iPhone sem nenhuma etapa de compilação.
    silêncio quando `CACHE_BANCO` foi criado, e isso atrasou o diagnóstico
    de um bug real no Painel de desempenho porque a versão exibida não
    dizia se o aparelho já tinha o código novo.
+
+   **`banco/versao.json` vai no mesmo commit de qualquer mudança em dado.** O
+   `validar.py` o regrava sozinho quando passa. É por ele que o app aberto
+   descobre que há questão nova e mostra "Reabrir agora" (mudança só em
+   `banco/` não troca o `sw.js`). Arquivo desatualizado não quebra nada, mas
+   o aviso não aparece.
 3. **Rodar `validar.py` antes de qualquer commit.** Falha se houver
    questão malformada, duplicada, sem fonte ou com viés estatístico
    piorando (ver seção de viés, abaixo).

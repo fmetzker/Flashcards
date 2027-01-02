@@ -492,6 +492,10 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
   <span>Versão nova pronta</span>
   <button onclick="aplicarAtualizacao(true)">Atualizar</button>
 </div>
+<div class="aviso-versao" id="aviso-questoes" role="status">
+  <span id="aviso-questoes-txt"></span>
+  <button onclick="aplicarAtualizacao(true)">Reabrir agora</button>
+</div>
 
 <!-- ============ CARREGANDO ============
      Nasce ativa no HTML estático, antes de qualquer JS rodar: cobre o
@@ -1095,11 +1099,24 @@ function aquecerFigura(img){
   caches.match(url).then(r => r || fetch(url)).catch(()=>{});
 }
 
+/* Impressão de cada arquivo de dados que a tela leu, para comparar com
+   banco/versao.json (ver AVISO DE QUESTÕES NOVAS). O validar.py calcula a
+   mesma: SHA-1 do texto sem \r, 10 hex. */
+const VERSOES_LIDAS = {};
+async function impressao(texto){
+  if(!(window.crypto && crypto.subtle && window.TextEncoder)) return null;
+  const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(texto.replace(/\r/g, "")));
+  return Array.from(new Uint8Array(b), x=>x.toString(16).padStart(2, "0")).join("").slice(0, 10);
+}
+
 async function pega(caminho){
   if(window.DADOS && DADOS[caminho]) return DADOS[caminho];
   const r = await fetchComPrazo(caminho);
   if(!r.ok) throw new Error(caminho+" respondeu "+r.status);
-  return r.json();
+  const texto = await r.text();
+  const dados = JSON.parse(texto);
+  VERSOES_LIDAS[caminho] = impressao(texto).catch(()=>null);
+  return dados;
 }
 
 /* O perfil pode seguir mais de um concurso ao mesmo tempo. Duas noções
@@ -1385,6 +1402,9 @@ async function carregarBancoEmFases(){
   if(document.getElementById("tela-inicio").classList.contains("ativa")) pintarInicio();
   const pendentes = AGUARDANDO_BANCO_PRONTO.splice(0);
   pendentes.forEach(fn=>fn());
+  /* com internet lenta o service worker entrega o banco guardado e baixa o
+     novo por trás: a folga deixa esse download terminar antes de conferir */
+  setTimeout(()=>conferirQuestoesNovas(true), FOLGA_APOS_ABRIR_MS);
 }
 
 /* Repinta só as telas que dependem do BANCO/META e estão de pé agora — usada
@@ -2558,6 +2578,9 @@ async function migrarReescritas(){
    NAVEGAÇÃO
    ======================================================================= */
 let TELA = "carregando";   // tela visível agora — a atualização olha isto (emFoco)
+/* texto do aviso de questões novas; "" = nada novo guardado no aparelho */
+let QUESTOES_NOVAS = "";
+const FOLGA_APOS_ABRIR_MS = 20000;
 function ir(nome){
   /* saindo da tela de uma pessoa com mudança não salva (ver pintarPessoa) */
   if(TELA === "aprovar" && nome !== "aprovar"){
@@ -2589,6 +2612,7 @@ function ir(nome){
   if(nome==="reportes") pintarReportes();
   if(nome==="correcoes") pintarCorrecoes();
   rodape(nome);
+  pintarAvisoQuestoes();
 }
 /* telas sem navegação: as de foco (responder questão, fazer simulado), onde
    sair no meio perde trabalho, e as de portão (login, espera, escolha do
@@ -6552,6 +6576,7 @@ function pintarAjustes(){
     btChecar.textContent = ATUALIZACAO.pronta ? "Atualizar para a versão nova" : "Verificar atualização";
     btChecar.onclick = ()=>{
       btChecar.disabled = true; btChecar.textContent = "Verificando…";
+      conferirQuestoesNovas(true);
       checarAtualizacao().then(()=>{
         // achou versão nova: a tela "Atualizando" já está na frente
         setTimeout(()=>{
@@ -6834,6 +6859,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
         if(ATUALIZACAO.esperando && aplicarAtualizacao(false)) return;
         esconderAtualizando();
         document.getElementById("aviso-versao").classList.add("ativo");
+        pintarAvisoQuestoes();
       });
 
       /* Um PWA standalone raramente "recarrega a página" sozinho — reabrir
@@ -6851,6 +6877,111 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     }).catch(()=>{});
   });
 }
+
+/* =======================================================================
+   AVISO DE QUESTÕES NOVAS
+   Mudança só em banco/ não troca o sw.js, então o aviso de versão nova não
+   aparece, e voltar do segundo plano não relê o banco. Aqui o app compara o
+   que leu com banco/versao.json (arquivo pequeno, gerado pelo validar.py):
+   ao abrir, ao voltar para a frente, quando a internet volta e a pedido.
+   O aviso SÓ aparece depois que os arquivos novos foram baixados, conferidos
+   pela impressão e guardados no cache: assim "Reabrir agora" traz as
+   questões novas mesmo que a internet caia antes do toque. Com internet
+   fraca ou sem ela, nada aparece e tenta de novo depois. Não aparece em
+   sessão de estudo nem em simulado (emFoco).
+   ======================================================================= */
+const PRAZO_INDICE_MS = 15000;
+const PRAZO_ARQUIVO_MS = 180000;        // arquivo grande em internet de navio
+const ENTRE_CONFERENCIAS_MS = 60000;
+const APOS_INCOMPLETO_MS = 600000;      // servidor ainda com o arquivo antigo: não insistir
+let conferencia = null, proximaConferencia = 0;
+
+/* "?conferir": o service worker deixa passar direto para a rede (sw.js) */
+async function lerDaRede(caminho, prazo){
+  const ctrl = new AbortController();
+  const alarme = setTimeout(()=>ctrl.abort(), prazo);
+  try{
+    const r = await fetch(caminho+"?conferir", {cache: "no-store", signal: ctrl.signal});
+    if(!r.ok) throw new Error(caminho+" respondeu "+r.status);
+    return await r.text();
+  } finally { clearTimeout(alarme); }
+}
+
+function conferirQuestoesNovas(forcar){
+  if(conferencia) return conferencia;
+  /* sem service worker no controle não há como prometer que o recarregar traz
+     o que foi baixado (e na primeira visita o banco já veio da rede) */
+  if(window.DADOS || QUESTOES_NOVAS || !BANCO_PRONTO || !("caches" in window)
+     || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return Promise.resolve();
+  if(!forcar && Date.now() < proximaConferencia) return Promise.resolve();
+  proximaConferencia = Date.now() + ENTRE_CONFERENCIAS_MS;
+  conferencia = procurarQuestoesNovas()
+    .catch(e=>{ console.warn("conferência de questões novas: "+e.message); })
+    .finally(()=>{ conferencia = null; });
+  return conferencia;
+}
+
+async function procurarQuestoesNovas(){
+  const indice = JSON.parse(await lerDaRede("banco/versao.json", PRAZO_INDICE_MS)).arquivos;
+  const lidas = {};
+  for(const c of Object.keys(VERSOES_LIDAS)) lidas[c] = await VERSOES_LIDAS[c];
+  /* o arquivo do banco que está em uso na tela, ou null */
+  const emUso = c => { const m = /^banco\/([^\/]+)\.json$/.exec(c); return m && ARQUIVOS[m[1]] ? m[1] : null; };
+  const mudou = Object.keys(indice).filter(c=>lidas[c] && indice[c] !== lidas[c]);
+  /* só avisa por causa de questão, ou das listas que dizem quais arquivos
+     entram; glossário, resumo e requisitos vão junto, sem aviso próprio */
+  if(!mudou.some(c=>emUso(c) || c === "concursos.json" || c === "banco/materias.json")) return;
+
+  const banco = await caches.open("prova-enf-banco");
+  /* matéria nova (arquivo que o aparelho nunca teve): só existe quando o
+     materias.json muda */
+  const ineditos = [];
+  if(mudou.indexOf("banco/materias.json") >= 0){
+    for(const c of Object.keys(indice)){
+      if(/^banco\/[^\/]+\.json$/.test(c) && !lidas[c] && !(await banco.match(c, {ignoreVary: true}))) ineditos.push(c);
+    }
+  }
+
+  /* tudo ou nada: só guarda depois que todos chegaram iguais ao índice */
+  const novos = {};
+  for(const c of mudou.concat(ineditos)){
+    const guardado = await banco.match(c, {ignoreVary: true});
+    let texto = guardado ? await guardado.text() : null;
+    if(texto === null || await impressao(texto) !== indice[c]){
+      texto = await lerDaRede(c, PRAZO_ARQUIVO_MS);
+      if(await impressao(texto) !== indice[c]){
+        proximaConferencia = Date.now() + APOS_INCOMPLETO_MS;
+        throw new Error(c+" ainda não está atualizado no servidor");
+      }
+    }
+    novos[c] = texto;
+  }
+  const doApp = (await caches.keys()).find(n=>n.indexOf("prova-enf-") === 0 && n !== "prova-enf-banco");
+  for(const c of Object.keys(novos)){
+    const destino = c.indexOf("banco/") === 0 ? banco : doApp && await caches.open(doApp);
+    if(destino) await destino.put(c, new Response(novos[c], {headers: {"Content-Type": "application/json"}}));
+  }
+
+  const haNova = ineditos.length > 0 || mudou.some(c=>{
+    const a = emUso(c); if(!a) return false;
+    const antes = new Set(ARQUIVOS[a].map(q=>q.id));
+    return JSON.parse(novos[c]).some(q=>!antes.has(q.id));
+  });
+  QUESTOES_NOVAS = (haNova ? "Chegaram questões novas." : "As questões foram atualizadas.")
+    + " Reabra o app para usar.";
+  pintarAvisoQuestoes();
+}
+
+/* com versão nova do app também pronta, fica só o aviso dela: o mesmo toque
+   traz as duas coisas */
+function pintarAvisoQuestoes(){
+  if(!QUESTOES_NOVAS) return;
+  document.getElementById("aviso-questoes-txt").textContent = QUESTOES_NOVAS;
+  document.getElementById("aviso-questoes").classList.toggle("ativo", !ATUALIZACAO.pronta && !emFoco());
+}
+
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") conferirQuestoesNovas(); });
+window.addEventListener("online", ()=>conferirQuestoesNovas(true));
 
 /* Puxar a tela pra baixo, no topo da página, dispara uma checagem de
    atualização — o gesto que qualquer app de lista já tem. Só dispara com a
@@ -6896,6 +7027,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       // por conta própria; só reg.update() pode, indiretamente, acionar o
       // controllerchange lá em cima, que aí sim recarrega de verdade
       sincronizar();
+      conferirQuestoesNovas(true);
       checarAtualizacao().catch(()=>{}).finally(()=>{
         // chegou até aqui sem o controllerchange ter disparado um reload:
         // não havia versão nova do app, só some a barra

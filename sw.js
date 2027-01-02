@@ -3,7 +3,7 @@
    mais questões), troque o número da VERSAO abaixo. É isso que faz o
    aparelho baixar o arquivo novo em vez de continuar servindo o antigo. */
 
-const VERSAO = "v379-novas-do-dia";
+const VERSAO = "v380-aviso-questoes-novas";
 const CACHE = "prova-enf-" + VERSAO;
 
 /* Cache do BANCO (tudo debaixo de ./banco/) é separado do cache do APP, e
@@ -127,6 +127,9 @@ function comPrazo(promessa, ms){
 
 self.addEventListener("fetch", evento => {
   if (evento.request.method !== "GET") return;
+  /* conferência de questões novas (index.html) vai direto à rede e não é
+     guardada: vinda do cache, diria "nada mudou" com a internet lenta */
+  if (evento.request.url.indexOf("?conferir") !== -1) return;
 
   // grava no cache do BANCO ou do APP conforme a URL — é isso que mantém
   // CACHE_BANCO sempre fresco sozinho, sem precisar de lógica de "matéria

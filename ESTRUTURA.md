@@ -72,6 +72,7 @@ corrigir `q` exige `reescrever-questoes.ps1` (regra 5 do `CLAUDE.md`).
 | `desenho.py` + `figuras/*.py` → `desenhar-figuras.py` | Figuras dos cartões geradas por código, um arquivo por matéria. Diagramas elétricos: cada circuito desenhado uma vez (`@circuito`), cada figura de cartão uma linha `vista()` — destaque, recorte, acionados, energizado, pontos de medição, falha. Nas demais matérias, `simbolo()` com geradores paramétricos: instrumentos de medição, válvulas ISO 1219, geometria em escala, gráficos, traçados de ECG e esquemas de célula. `--alt` sugere o texto alternativo; `--conferir` roda dentro do `validar.py`. SVG gerado **não se edita à mão** |
 | `banco/indice-legado.json` | Ids na ordem antiga do array — migra progresso pré-id estável |
 | `banco/reescritas.json` | Mapa id antigo→novo de enunciados corrigidos — preserva progresso |
+| `banco/versao.json` | Impressão de cada arquivo de dados, gerada pelo `validar.py`; o app compara e avisa quando chegam questões novas |
 | `sw.js` | Service worker, rede-primeiro. `VERSAO` sobe a cada mudança no app |
 | `manifest.json`, `icone-*.png`, `apple-touch-icon.png` | PWA |
 | `validar.py` | Integridade do banco **e** conduta do motor (roda o `testar.js`). `--rascunho` valida candidato, `--patches` valida `eo`/`n`/`o`/`s`/`c`/`e`/`t`/`f`/`img`/`alt`, nenhum dos dois grava |
