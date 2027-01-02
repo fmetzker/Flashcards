@@ -10,6 +10,9 @@
     "portugues"
   ],
   "siglas": {
+    "STJ": {
+      "nome": "Superior Tribunal de Justiça"
+    },
     "GCMAR": {
       "nome": "Guarda Civil Municipal de Angra dos Reis"
     },
@@ -447,6 +450,11 @@
       "esfera": "federal",
       "nome": "proteção ao trabalho doméstico",
       "ano": 2026
+    },
+    "Lei 15.272": {
+      "esfera": "federal",
+      "nome": "mudou regras da prisão em flagrante e da preventiva",
+      "ano": 2025
     },
     "Lei 15.358": {
       "esfera": "federal",
