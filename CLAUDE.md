@@ -698,11 +698,13 @@ múltipla escolha, porque reproduz a prova.
 
 Pedido do Francisco, 02/01/2027: um jogo em que, para continuar jogando, é
 preciso responder questões. "Siri no Cais" (seção MODO GAMER do
-`index.html`, arte desenhada no canvas): um toque pula o obstáculo; bateu,
-vêm 3 questões e o jogo só continua de onde parou com 2 certas (Sabia ou
-Chutei com a alternativa certa). As questões saem da fila do Estudar
-(`jogoLote`: revisão vencida, depois as novas do dia) e passam por
-`mostrarQuestao()`/`registrar()` no modo `"jogo"`, então contam no
+`index.html`, arte desenhada no canvas), em tela cheia até embaixo. Um toque
+pula o obstáculo; bateu, vem 1 questão (v382, pedido dele: "apenas uma
+questão por vez", com bônus e ônus) e o jogo continua: acertando (Sabia ou
+Chutei com a alternativa certa), +50 m e um escudo, que gasta na próxima
+batida no lugar da questão; errando, −50 m. A questão sai da fila do Estudar
+(`jogoLote`: revisão vencida, depois as novas do dia) e passa por
+`mostrarQuestao()`/`registrar()` no modo `"jogo"`, então conta no
 progresso. A dívida e o recorde ficam em `E.jogo`, só no aparelho.
 
 **Só o administrador vê** (`jogoLiberado()`: `SOU_APROVADOR`, guardado em

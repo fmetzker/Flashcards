@@ -227,10 +227,15 @@ button.fechar{flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;
 .alt.errada .bolha{background:var(--coral-forte);border-color:var(--coral-forte);color:var(--sobre)}
 .alt.morta{opacity:.5}
 /* modo gamer */
-.jogo-area{position:relative;margin:10px 0;border:1px solid var(--traco);border-radius:16px;overflow:hidden}
-#jogo-canvas{display:block;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;
-  -webkit-touch-callout:none;cursor:pointer}
-.jogo-painel{position:absolute;left:18px;right:18px;top:16%;background:var(--card);
+#tela-jogo.ativa{display:flex;flex-direction:column;position:fixed;inset:0;max-width:560px;
+  margin:0 auto;padding:0;touch-action:none;overscroll-behavior:none}
+.jogo-topo{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px}
+.jogo-topo b{flex:1;font-family:var(--display);font-size:18px}
+.jogo-topo span{font-size:12px;color:var(--tinta2)}
+.jogo-area{position:relative;flex:1;min-height:0;overflow:hidden}
+#jogo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.jogo-painel{position:absolute;left:18px;right:18px;top:24%;background:var(--card);
   border:1px solid var(--traco);border-radius:14px;padding:16px;text-align:center;
   box-shadow:0 8px 24px var(--sombra)}
 .jogo-painel button{width:100%;margin-top:12px}
@@ -975,17 +980,15 @@ textarea{resize:vertical;min-height:64px;font-size:16px;line-height:1.4;font-fam
 
 <!-- ============ MODO GAMER ============ -->
 <div class="tela" id="tela-jogo">
-  <div class="cabQ">
+  <div class="jogo-topo">
     <button class="fechar" aria-label="Voltar ao início" onclick="ir('inicio')">✕</button>
-    <span class="chips"><span class="tag">Modo gamer</span></span>
-    <span class="cantoQ"><span class="dado" id="jogo-recorde"></span></span>
+    <b>Siri no Cais</b>
+    <span class="dado" id="jogo-recorde"></span>
   </div>
-  <h1>Siri no Cais</h1>
   <div class="jogo-area">
     <canvas id="jogo-canvas" aria-label="Jogo: toque para pular os obstáculos"></canvas>
     <div class="jogo-painel" id="jogo-painel"></div>
   </div>
-  <div class="sub">Toque no jogo para pular. As questões contam no seu estudo.</div>
 </div>
 
 <!-- ============ NAVEGAÇÃO ============ -->
@@ -3935,11 +3938,7 @@ function mostrarQuestao(){
   document.getElementById("q-id").textContent = q.id;
   const faixa = document.getElementById("q-jogo");
   faixa.style.display = S.modo === "jogo" ? "" : "none";
-  if(S.modo === "jogo"){
-    const certas = S.placar.sabia + S.placar.chutei;
-    faixa.textContent = "Para voltar ao jogo: questão "+(S.pos+1)+" de "+S.lista.length+
-      " · "+certas+(certas === 1 ? " certa" : " certas")+", precisa de "+Math.min(JOGO_MINIMO, S.lista.length);
-  }
+  if(S.modo === "jogo") faixa.textContent = jogoRegra();
   document.getElementById("q-expl").innerHTML = "";
   const box = document.getElementById("q-alts"); box.innerHTML="";
   /* padrão certo e errado (motor.js, CERTO E ERRADO): uma das duas
@@ -7090,9 +7089,10 @@ window.addEventListener("online", ()=>conferirQuestoesNovas(true));
    MODO GAMER — "Siri no Cais" (pedido do Francisco, 02/01)
 
    Jogo de um toque: o siri corre no cais e pula obstáculos. Bateu, responde
-   3 questões e só continua de onde parou se acertar 2. As questões são as da
-   sessão de estudo (revisão vencida primeiro) e passam pela mesma tela e
-   pelo mesmo registrar(): contam no progresso como no Estudar.
+   1 questão e continua: acertando, ganha metros e um escudo; errando, perde
+   metros. A questão é a da sessão de estudo (revisão vencida primeiro) e
+   passa pela mesma tela e pelo mesmo registrar(): conta no progresso como no
+   Estudar.
 
    Aparece só para o administrador (jogoLiberado). É corte de tela, como o
    resto do acesso: o código é público.
@@ -7107,14 +7107,16 @@ const JG_TIPOS = [
   {tipo:"boia",    w:34, h:34},
   {tipo:"pilha",   w:34, h:48}
 ];
-function jogoNovo(w, h, metros){
+const jogoChao = h => h - Math.round(Math.max(76, h * 0.13));
+function jogoNovo(w, h, metros, escudo){
   const dist = (metros || 0) * 20;
-  return {w, h, chao: h - 70, y: 0, vy: 0, dist, obst: [], prox: dist + w * 1.2, t: 0};
+  return {w, h, chao: jogoChao(h), y: 0, vy: 0, dist, obst: [], prox: dist + w * 1.2, t: 0, escudo: !!escudo};
 }
 const jogoMetros = g => Math.floor(g.dist / 20);
 const jogoVelocidade = g => Math.min(430, 220 + jogoMetros(g) * 0.5);
 function jogoPular(g){ if(g.y === 0) g.vy = JG_PULO; }
-/* avança dt segundos; devolve true quando bate */
+/* avança dt segundos; devolve true quando bate. Com escudo, a batida só
+   gasta o escudo e tira o obstáculo da frente */
 function jogoAvancar(g, dt, sorteio){
   const r = sorteio || Math.random, v = jogoVelocidade(g);
   g.t += dt;
@@ -7132,7 +7134,11 @@ function jogoAvancar(g, dt, sorteio){
   g.obst.forEach(o => o.x -= v * dt);
   g.obst = g.obst.filter(o => o.x + o.w > -10);
   /* área de batida um pouco menor que o desenho, para não bater "de raspão" */
-  return g.obst.some(o => o.x + 3 < JG_X + 15 && o.x + o.w - 3 > JG_X - 15 && g.y < o.h - 5);
+  const i = g.obst.findIndex(o => o.x + 3 < JG_X + 15 && o.x + o.w - 3 > JG_X - 15 && g.y < o.h - 5);
+  if(i < 0) return false;
+  if(!g.escudo) return true;
+  g.escudo = false; g.obst.splice(i, 1);
+  return false;
 }
 function jogoDesenhar(c, g, noite){
   const w = g.w, h = g.h, chao = g.chao;
@@ -7142,6 +7148,16 @@ function jogoDesenhar(c, g, noite){
   c.fillStyle = ceu; c.fillRect(0, 0, w, h);
   c.fillStyle = noite ? "#E8E4C9" : "#FFE08A";
   c.beginPath(); c.arc(w - 48, 74, 20, 0, Math.PI * 2); c.fill();
+  /* nuvens */
+  c.fillStyle = noite ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.75)";
+  [[0.10, 0.20, 1], [0.62, 0.34, 0.75], [0.36, 0.50, 0.55]].forEach(([fx, fy, k]) => {
+    const largura = w + 120, x = (((fx * w - g.dist * 0.03 * k) % largura) + largura) % largura - 60, y = chao * fy;
+    c.beginPath();
+    c.ellipse(x, y, 34 * k, 13 * k, 0, 0, Math.PI * 2);
+    c.ellipse(x + 22 * k, y - 8 * k, 24 * k, 16 * k, 0, 0, Math.PI * 2);
+    c.ellipse(x + 46 * k, y + 1, 28 * k, 11 * k, 0, 0, Math.PI * 2);
+    c.fill();
+  });
   /* morros ao fundo, andando devagar */
   const morros = (desl, alt, cor) => {
     c.fillStyle = cor; c.beginPath(); c.moveTo(0, chao);
@@ -7151,8 +7167,9 @@ function jogoDesenhar(c, g, noite){
     }
     c.lineTo(w, chao); c.fill();
   };
-  morros(g.dist * 0.08, 74, noite ? "#0E2A2C" : "#79B99B");
-  morros(g.dist * 0.18 + 300, 40, noite ? "#123B33" : "#4E9C7E");
+  const relevo = Math.max(1, chao / 380);   // tela alta: morros mais altos
+  morros(g.dist * 0.08, 74 * relevo, noite ? "#0E2A2C" : "#79B99B");
+  morros(g.dist * 0.18 + 300, 40 * relevo, noite ? "#123B33" : "#4E9C7E");
   /* mar */
   c.fillStyle = noite ? "#0B3350" : "#3E8FB8"; c.fillRect(0, chao - 30, w, 30);
   c.strokeStyle = noite ? "#2B6585" : "#BFE3F2"; c.lineWidth = 2;
@@ -7168,6 +7185,11 @@ function jogoDesenhar(c, g, noite){
   for(let x = -(g.dist % 44); x < w; x += 44) c.fillRect(x, chao, 3, h - chao);
   g.obst.forEach(o => jogoObstaculo(c, o, chao));
   jogoSiri(c, g, chao);
+  if(g.escudo){
+    c.beginPath(); c.arc(JG_X, chao - 24 - g.y, 39, 0, Math.PI * 2);
+    c.fillStyle = "rgba(127,224,194,.22)"; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = noite ? "#7FE0C2" : "#0E7C66"; c.stroke();
+  }
   c.fillStyle = noite ? "#FFFFFF" : "#0B2E28";
   c.font = "700 22px ui-monospace, Menlo, monospace"; c.textAlign = "left";
   c.fillText(jogoMetros(g) + " m", 14, 32);
@@ -7222,12 +7244,20 @@ function jogoSiri(c, g, chao){
 }
 /* ---- jogo: fim do núcleo ---- */
 
-const JOGO_RODADA = 3, JOGO_MINIMO = 2;
+const JOGO_RODADA = 1;                      // uma questão por batida
+const JOGO_BONUS = 50, JOGO_ONUS = 50;      // metros que ganha acertando e perde errando
 let JG = null, JG_RODANDO = false, JG_QUADRO = 0, JG_ANTES = null, JG_AVISO = "";
 const JG_USADOS = new Set();   // questões já pedidas pelo jogo nesta abertura
 
 function jogoLiberado(){ return !window.DADOS && (SOU_APROVADOR || E.jogoLiberado === true); }
-function jogoDados(){ return E.jogo || (E.jogo = {recorde:0, devendo:null, retomar:0}); }
+/* devendo: {pontos} enquanto a questão não é respondida; retomar: {pontos,
+   escudo} depois dela, até a partida recomeçar */
+function jogoDados(){
+  const j = E.jogo || (E.jogo = {recorde:0, devendo:null, retomar:null});
+  if(typeof j.retomar === "number") j.retomar = j.retomar ? {pontos: j.retomar} : null;   // formato da v381
+  return j;
+}
+const jogoRegra = () => "Acertou: +" + JOGO_BONUS + " m e um escudo. Errou: −" + JOGO_ONUS + " m.";
 
 function jogoPintarPainel(titulo, texto, botao, acao){
   const p = document.getElementById("jogo-painel");
@@ -7246,33 +7276,50 @@ function jogoQuadroAtual(){
 function jogoRecordeNaTela(){
   document.getElementById("jogo-recorde").textContent = "Recorde: " + jogoDados().recorde + " m";
 }
+/* o canvas ocupa o resto da tela; em tela de celular o desenho é ampliado
+   até 1,2x (mais que isso encurta o tempo de reação) */
+function jogoMedir(){
+  const cv = document.getElementById("jogo-canvas");
+  const w = cv.parentElement.clientWidth || 340;
+  const h = cv.parentElement.clientHeight || Math.max(420, window.innerHeight - 60);
+  const escala = window.devicePixelRatio || 1, zoom = Math.min(1.2, Math.max(1, w / 325));
+  cv.width = Math.round(w * escala); cv.height = Math.round(h * escala);
+  cv.getContext("2d").setTransform(escala * zoom, 0, 0, escala * zoom, 0, 0);
+  return {w: w / zoom, h: h / zoom};
+}
+function jogoPainelDaBatida(metros){
+  jogoPintarPainel("Bateu aos " + metros + " m", "Responda 1 questão para continuar. " + jogoRegra(),
+    "Responder a questão", jogoResponder);
+}
 function pintarJogo(){
   if(!jogoLiberado()){ ir("inicio"); return; }
-  const j = jogoDados(), cv = document.getElementById("jogo-canvas");
-  const w = cv.parentElement.clientWidth || 340;
-  const h = Math.round(Math.max(300, Math.min(440, window.innerHeight * 0.55)));
-  const escala = window.devicePixelRatio || 1;
-  cv.width = Math.round(w * escala); cv.height = Math.round(h * escala);
-  cv.style.height = h + "px";
-  cv.getContext("2d").setTransform(escala, 0, 0, escala, 0, 0);
-  JG = jogoNovo(w, h, j.devendo ? j.devendo.pontos : j.retomar);
+  const j = jogoDados(), m = jogoMedir();
+  const volta = j.devendo || j.retomar;
+  JG = jogoNovo(m.w, m.h, volta ? volta.pontos : 0, !j.devendo && j.retomar && j.retomar.escudo);
   jogoQuadroAtual();
   jogoRecordeNaTela();
-  const pede = JOGO_RODADA + " questões, precisa acertar " + JOGO_MINIMO + ".";
   if(j.devendo){
-    jogoPintarPainel("Bateu aos " + j.devendo.pontos + " m", (JG_AVISO ? JG_AVISO + " " : "") + "Para continuar: " + pede,
-      "Responder " + JOGO_RODADA + " questões", jogoResponder);
+    jogoPainelDaBatida(j.devendo.pontos);
   } else if(j.retomar){
-    jogoPintarPainel("Liberado!", JG_AVISO || "Você pode continuar de onde parou.",
-      "Continuar de " + j.retomar + " m", jogoCorrer);
+    const titulo = JG_AVISO === "certo" ? "Acertou!" : JG_AVISO === "errado" ? "Errou" : "Liberado!";
+    const texto = JG_AVISO === "certo" ? "+" + JOGO_BONUS + " m e um escudo: a próxima batida não conta."
+      : JG_AVISO === "errado" ? "Você perdeu " + JOGO_ONUS + " m."
+      : JG_AVISO || (j.retomar.escudo ? "Você ainda tem o escudo." : "Você pode continuar de onde parou.");
+    jogoPintarPainel(titulo, texto, "Continuar de " + j.retomar.pontos + " m", jogoCorrer);
   } else {
-    jogoPintarPainel("Siri no Cais", "Toque para pular. Quando bater: " + pede, "Jogar", jogoCorrer);
+    jogoPintarPainel("Siri no Cais", "Toque para pular. Quando bater, vem 1 questão. " + jogoRegra(), "Jogar", jogoCorrer);
   }
   JG_AVISO = "";
 }
+window.addEventListener("resize", ()=>{
+  if(TELA !== "jogo" || !JG) return;
+  const m = jogoMedir();
+  JG.w = m.w; JG.h = m.h; JG.chao = jogoChao(m.h);
+  jogoQuadroAtual();
+});
 function jogoCorrer(){
   if(!JG || JG_RODANDO) return;
-  jogoDados().retomar = 0; salvar();
+  jogoDados().retomar = null; salvar();
   jogoPintarPainel("");
   JG_RODANDO = true; JG_ANTES = null;
   JG_QUADRO = requestAnimationFrame(jogoLaco);
@@ -7289,12 +7336,11 @@ function jogoLaco(ts){
 function jogoBateu(){
   JG_RODANDO = false;
   const j = jogoDados(), m = jogoMetros(JG);
-  j.devendo = {pontos: m}; j.retomar = 0;
+  j.devendo = {pontos: m}; j.retomar = null;
   j.recorde = Math.max(j.recorde, m);
   salvar();
   jogoRecordeNaTela();
-  jogoPintarPainel("Bateu aos " + m + " m", "Para continuar: " + JOGO_RODADA + " questões, precisa acertar " + JOGO_MINIMO + ".",
-    "Responder " + JOGO_RODADA + " questões", jogoResponder);
+  jogoPainelDaBatida(m);
 }
 /* saiu da tela: para o laço. Partida largada no meio não volta de onde estava */
 function jogoParar(){
@@ -7318,8 +7364,8 @@ document.addEventListener("keydown", e=>{
   if(TELA === "jogo" && JG_RODANDO && (e.code === "Space" || e.code === "ArrowUp")){ e.preventDefault(); jogoPular(JG); }
 });
 
-/* As 3 da rodada: a mesma fila do Estudar (revisão vencida, depois as novas
-   do dia). Evita repetir as que o jogo acabou de pedir; se faltar, repete, e
+/* A questão da batida: a mesma fila do Estudar (revisão vencida, depois as
+   novas do dia). Evita repetir as que o jogo acabou de pedir; se faltar, repete, e
    por último completa com cartão novo do plano (uma matéria por vez: só da
    matéria atual). */
 function jogoLote(){
@@ -7338,7 +7384,7 @@ function jogoResponder(){
   const lista = jogoLote();
   if(!lista.length){
     const j = jogoDados();
-    j.retomar = j.devendo ? j.devendo.pontos : 0; j.devendo = null; salvar();
+    j.retomar = j.devendo ? {pontos: j.devendo.pontos} : null; j.devendo = null; salvar();
     JG_AVISO = "Não há questão para hoje.";
     pintarJogo(); return;
   }
@@ -7349,12 +7395,14 @@ function jogoResponder(){
 }
 /* "acertar" é marcar a alternativa certa, com Sabia ou com Chutei */
 function jogoFimDaRodada(){
-  const certas = S.placar.sabia + S.placar.chutei, n = S.lista.length;
-  const precisa = Math.min(JOGO_MINIMO, n);
+  const certa = S.placar.sabia + S.placar.chutei > 0;
   const j = jogoDados();
   S = null;
-  if(certas >= precisa){ j.retomar = j.devendo ? j.devendo.pontos : 0; j.devendo = null; }
-  JG_AVISO = "Você acertou " + certas + " de " + n + ".";
+  if(j.devendo){
+    const pontos = certa ? j.devendo.pontos + JOGO_BONUS : Math.max(0, j.devendo.pontos - JOGO_ONUS);
+    j.retomar = {pontos, escudo: certa}; j.devendo = null;
+    JG_AVISO = certa ? "certo" : "errado";
+  }
   salvar();
   enviarNotaRanking();
   ir("jogo");
