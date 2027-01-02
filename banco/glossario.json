@@ -10,6 +10,9 @@
     "portugues"
   ],
   "siglas": {
+    "Sisnama": {
+      "nome": "Sistema Nacional do Meio Ambiente"
+    },
     "STJ": {
       "nome": "Superior Tribunal de Justiça"
     },
@@ -455,6 +458,16 @@
       "esfera": "federal",
       "nome": "mudou regras da prisão em flagrante e da preventiva",
       "ano": 2025
+    },
+    "Lei 15.150": {
+      "esfera": "federal",
+      "nome": "proibição de tatuagem estética em cães e gatos",
+      "ano": 2025
+    },
+    "Lei 15.587": {
+      "esfera": "federal",
+      "nome": "tráfico de animais silvestres",
+      "ano": 2026
     },
     "Lei 15.358": {
       "esfera": "federal",
