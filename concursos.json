@@ -474,7 +474,8 @@
           "topicos": [
             "Aplicação da lei penal", "Fato típico", "Exclusão da ilicitude", "Imputabilidade e concurso de pessoas", "Crimes contra a pessoa", "Crimes contra o patrimônio",
             "Crimes contra a Administração Pública",
-            "Princípios penais", "Erro de tipo e de proibição", "Punibilidade", "Crimes contra a dignidade sexual", "Crimes contra a incolumidade pública", "Crimes contra a fé pública"
+            "Princípios penais", "Erro de tipo e de proibição", "Punibilidade", "Crimes contra a dignidade sexual", "Crimes contra a incolumidade pública", "Crimes contra a fé pública",
+            "Tempo, lugar e território do crime", "Exclusão da culpabilidade"
           ]
         },
         {
@@ -483,7 +484,8 @@
           "de": ["guarda-municipal", "prf"],
           "topicos": [
             "Inquérito policial", "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas",
-            "Ação penal", "Provas no processo penal", "Identificação criminal"
+            "Ação penal", "Provas no processo penal", "Identificação criminal",
+            "Diligências investigatórias", "Atos processuais (Lei 9.099)"
           ]
         },
         {
@@ -492,7 +494,8 @@
           "de": ["guarda-municipal", "prf"],
           "topicos": [
             "Estatuto da Criança e do Adolescente", "Estatuto do Desarmamento", "Abuso de autoridade", "Crimes ambientais", "Juizados Especiais", "Proibição da tortura",
-            "Lei de Drogas", "Crimes hediondos", "Organização criminosa", "Documento de identificação", "Competências da PRF"
+            "Lei de Drogas", "Crimes hediondos", "Organização criminosa", "Documento de identificação", "Competências da PRF",
+            "Apreensão em crimes ambientais"
           ]
         },
         {
@@ -694,7 +697,9 @@
             "Prisão em flagrante", "Busca pessoal e domiciliar", "Cadeia de custódia", "Uso de algemas", "#81e0a7571f", "#bdbe33784e",
             "#246119993f", "#b9473f4905", "#89cae660ce", "#3fc8275515", "#7ecb469cb4",
             "Princípios penais", "Erro de tipo e de proibição", "Punibilidade", "Crimes contra a dignidade sexual", "Crimes contra a incolumidade pública", "Crimes contra a fé pública",
-            "Ação penal", "Provas no processo penal", "Identificação criminal"
+            "Ação penal", "Provas no processo penal", "Identificação criminal",
+            "Tempo, lugar e território do crime", "Exclusão da culpabilidade",
+            "Diligências investigatórias", "Atos processuais (Lei 9.099)"
           ],
           "_topicos": "Bloco III de 2021: Noções de Direito Penal e Direito Processual Penal, cobrados juntos no caderno (10 itens, 100 a 109). Penal: aplicação da lei penal, fato típico, ilicitude, imputabilidade e crimes contra a pessoa, o patrimônio e a Administração Pública (concurso de pessoas fica de fora). Processual: diligências do art. 6º do CPP, cadeia de custódia (preservação do local), busca, prisão em flagrante e algemas. Sem cartões ainda: crimes contra a dignidade sexual, a incolumidade e a fé pública, erro de tipo e de proibição, ação penal, provas em geral."
         },
@@ -709,7 +714,8 @@
             "#f68101ba64", "#e0f623ddb4", "#bce2721aa1", "#2ac1c3479e", "#dfd90b0fd6", "#3b9e48bd3e",
             "#60c4f96297", "#fb39387609", "#c6bd96f9c7", "#d2cf29c56c", "#0cbdc50127", "#b140c59141",
             "#1dc2e16beb", "#7ff45b8060",
-            "Lei de Drogas", "Crimes hediondos", "Organização criminosa", "Documento de identificação", "Competências da PRF"
+            "Lei de Drogas", "Crimes hediondos", "Organização criminosa", "Documento de identificação", "Competências da PRF",
+            "Apreensão em crimes ambientais"
           ],
           "_topicos": "Bloco III de 2021 (Legislação Especial, 6 itens, 110 a 115): ECA, Juizados Especiais (TCO), tortura, abuso de autoridade, crimes do Estatuto do Desarmamento (cap. IV) e da Lei 9.605/1998 (sem a infração administrativa do cap. VI). O SUSP (Lei 13.675/2018) também é daqui, mas os cartões dele moram em Direito Constitucional. Sem cartões ainda: identificação criminal, crimes hediondos, drogas e organização criminosa."
         },

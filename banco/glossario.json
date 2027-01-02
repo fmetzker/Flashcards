@@ -947,6 +947,35 @@
       "modelo": "Resolução federal nº {n} do Conselho Federal de Enfermagem",
       "ano": 2024
     },
+    "Resolução CONTRAN 973": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 993": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2023
+    },
+    "Resolução CONTRAN 911": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2022
+    },
+    "Resolução CONTRAN 110": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2000
+    },
+    "Resolução CONTRAN 735": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2018
+    },
+    "Resolução CONTRAN 1.004": {
+      "modelo": "Resolução federal nº {n} do CONTRAN (Conselho Nacional de Trânsito)",
+      "ano": 2023
+    },
+    "Decreto 7.724": {
+      "esfera": "federal",
+      "nome": "regulamento da Lei de Acesso à Informação",
+      "ano": 2012
+    },
     "Lei 15.358": {
       "esfera": "federal",
       "nome": "marco legal do combate ao crime organizado",
